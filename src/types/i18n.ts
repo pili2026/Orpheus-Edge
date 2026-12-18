@@ -870,5 +870,27 @@ export interface I18nMessages {
     applyAllTemplates: string
     applyTemplate: string
     edit: string
+    /** Read-only time-window limits (Talos `scheduled_constraints`). */
+    timeWindows: {
+      title: string
+      /** `{n}`: number of windows. */
+      tag: string
+      /** `{n}`: number of findings. */
+      findingsTag: string
+      lockedTag: string
+      unreadableTag: string
+      /** `{n}`: the window's 1-based position. */
+      window: string
+      managedNotice: string
+      locked: string
+      /** `{n}`: number of findings. */
+      findings: string
+      unreadable: string
+      everyDay: string
+      /** Monday .. Sunday (ISO 1 .. 7). */
+      weekdays: string[]
+      listSeparator: string
+      overnight: string
+    }
   }
 }

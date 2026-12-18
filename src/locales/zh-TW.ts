@@ -854,6 +854,23 @@ const zhTW: I18nMessages = {
     applyAllTemplates: '全部套用預設',
     applyTemplate: '套用預設',
     edit: '編輯',
+    timeWindows: {
+      title: '時段限制',
+      tag: '時段限制 ×{n}',
+      findingsTag: '{n} 項問題',
+      lockedTag: '鎖定中',
+      unreadableTag: '時段限制無法讀取',
+      window: '時段 {n}',
+      managedNotice:
+        '此實例的時段限制由雲端 Orpheus 管理，此處僅供檢視。在此儲存只會變更基礎限制，時段限制會保留。',
+      locked: '頻率鎖定中，時段限制不生效',
+      findings: '時段限制設定有 {n} 項問題',
+      unreadable: '時段限制設定無法讀取',
+      everyDay: '每天',
+      weekdays: ['週一', '週二', '週三', '週四', '週五', '週六', '週日'],
+      listSeparator: '、',
+      overnight: '（隔日）',
+    },
   },
 }
 

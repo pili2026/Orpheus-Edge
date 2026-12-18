@@ -162,7 +162,9 @@
                   <span v-else class="text-muted">—</span>
                 </template>
               </el-table-column>
-              <el-table-column :label="t.instanceConfig.constraint">
+              <!-- min-width: a phone shows about 150px beside the fixed actions column; the
+                   table scrolls rather than squeezing the range and its time-window tags. -->
+              <el-table-column :label="t.instanceConfig.constraint" min-width="150">
                 <template #default="{ row }">
                   <template v-if="!row.isEmpty">
                     <span v-if="row.instance.constraints?.RW_HZ">
@@ -174,6 +176,55 @@
                       <el-tag size="small" type="info" style="margin-left: 4px">default</el-tag>
                     </span>
                     <span v-else class="text-muted">60 Hz (system)</span>
+                    <span
+                      v-if="row.timeWindows"
+                      class="time-window-tags"
+                      data-testid="time-window-tags"
+                    >
+                      <el-tag
+                        v-if="row.timeWindows.state === 'unreadable'"
+                        type="danger"
+                        size="small"
+                        data-testid="time-windows-tag"
+                      >
+                        {{ t.instanceConfig.timeWindows.unreadableTag }}
+                      </el-tag>
+                      <template v-else>
+                        <el-tag
+                          :type="row.timeWindows.state === 'has_findings' ? 'warning' : 'primary'"
+                          size="small"
+                          data-testid="time-windows-tag"
+                        >
+                          {{
+                            t.instanceConfig.timeWindows.tag.replace(
+                              '{n}',
+                              String(row.timeWindows.windows?.length ?? 0),
+                            )
+                          }}
+                        </el-tag>
+                        <el-tag
+                          v-if="row.timeWindows.state === 'locked'"
+                          type="info"
+                          size="small"
+                          data-testid="time-windows-locked-tag"
+                        >
+                          {{ t.instanceConfig.timeWindows.lockedTag }}
+                        </el-tag>
+                        <el-tag
+                          v-if="row.timeWindows.findings.length > 0"
+                          type="warning"
+                          size="small"
+                          data-testid="time-windows-findings-tag"
+                        >
+                          {{
+                            t.instanceConfig.timeWindows.findingsTag.replace(
+                              '{n}',
+                              String(row.timeWindows.findings.length),
+                            )
+                          }}
+                        </el-tag>
+                      </template>
+                    </span>
                   </template>
                   <span v-else class="text-muted">—</span>
                 </template>
@@ -412,7 +463,11 @@ import { useConfigIOStore } from '@/stores/config_io'
 import { useInstanceConfigStore } from '@/stores/instance_config'
 import { usePinMappingStore } from '@/stores/pin_mapping'
 import { useRestartStore } from '@/stores/restart'
-import type { InstanceConfigRequest } from '@/stores/instance_config'
+import type {
+  InstanceConfigInfo,
+  InstanceConfigRequest,
+  ScheduledConstraintsInfo,
+} from '@/stores/instance_config'
 import type { ConfigType } from '@/types/config'
 
 // ===== Stores =====
@@ -480,9 +535,16 @@ const addInstanceForm = ref({
 type DeviceEntry = {
   model: string
   slaveId: string
-  instance: InstanceConfigRequest
+  instance: InstanceConfigInfo
   defaultConstraint?: { min: number; max: number }
   isEmpty: boolean
+  /** Time-window limits to tag in the list; null when absent (older Talos) or `none`. */
+  timeWindows: ScheduledConstraintsInfo | null
+}
+
+const visibleTimeWindows = (instance: InstanceConfigInfo): ScheduledConstraintsInfo | null => {
+  const info = instance.scheduled_constraints
+  return info && info.state !== 'none' ? info : null
 }
 
 const buildEntries = (models: string[]): DeviceEntry[] => {
@@ -499,6 +561,7 @@ const buildEntries = (models: string[]): DeviceEntry[] => {
         instance: { initialization: null, constraints: null, pins: null },
         defaultConstraint: deviceConfig.default_constraints?.RW_HZ,
         isEmpty: true,
+        timeWindows: null,
       })
     } else {
       for (const [slaveId, instance] of Object.entries(deviceConfig.instances)) {
@@ -508,6 +571,7 @@ const buildEntries = (models: string[]): DeviceEntry[] => {
           instance,
           defaultConstraint: deviceConfig.default_constraints?.RW_HZ,
           isEmpty: false,
+          timeWindows: visibleTimeWindows(instance),
         })
       }
     }
@@ -619,6 +683,7 @@ const handleAddInstanceDirect = async (
       slaveId: String(slaveId),
       instance: { initialization: null, constraints: null, pins: null },
       isEmpty: false,
+      timeWindows: null,
     }
     if (type === 'inverter') openInverterDialog(newRow)
     else openPinDialog(newRow, type)
@@ -757,6 +822,13 @@ onMounted(async () => {
 .text-muted {
   color: #909399;
   font-size: 13px;
+}
+.time-window-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: 4px;
+  vertical-align: middle;
 }
 .restarting-content {
   display: flex;

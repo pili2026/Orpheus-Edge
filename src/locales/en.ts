@@ -873,6 +873,23 @@ const en: I18nMessages = {
     applyAllTemplates: 'Apply All Defaults',
     applyTemplate: 'Apply Default',
     edit: 'Edit',
+    timeWindows: {
+      title: 'Time-window limits',
+      tag: 'Time-window limits ×{n}',
+      findingsTag: '{n} issue(s)',
+      lockedTag: 'Locked',
+      unreadableTag: 'Time-window limits unreadable',
+      window: 'Window {n}',
+      managedNotice:
+        "This instance's time-window limits are managed from cloud Orpheus and shown here read-only. Saving here changes the base limits only; the time-window limits are kept.",
+      locked: 'Frequency locked; time-window limits are not applied',
+      findings: 'Time-window limit settings have {n} issue(s)',
+      unreadable: 'Time-window limit settings could not be read',
+      everyDay: 'Every day',
+      weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      listSeparator: ', ',
+      overnight: ' (+1 day)',
+    },
   },
 }
 

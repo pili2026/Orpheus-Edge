@@ -30,10 +30,62 @@ export interface DeviceConfigRequest {
   instances: Record<string, InstanceConfigRequest>
 }
 
+// ----- Read side only (GET and PUT responses); never part of a PUT body -----
+
+/**
+ * Talos's config-level reading of an instance's stored time-window limits. It says
+ * nothing about whether a window is in force now: Talos reads the file, not the
+ * running state. Priority on the Talos side: unreadable > locked > has_findings >
+ * no_findings.
+ */
+export type ScheduledConstraintsState =
+  | 'none'
+  | 'no_findings'
+  | 'has_findings'
+  | 'locked'
+  | 'unreadable'
+
+export interface ScheduledConstraintBoundInfo {
+  /** `null`: not set, or a non-finite stored value (Talos reports that as a finding). */
+  min: number | null
+  max: number | null
+}
+
+export interface ScheduledConstraintWindowInfo {
+  /** ISO 1..7; `[]` = every day. */
+  weekdays: number[]
+  /** Times as stored ("08:00" or "08:00:00"); start > end runs overnight. */
+  intervals: { start: string; end: string }[]
+  constraints: Record<string, ScheduledConstraintBoundInfo>
+}
+
+export interface ScheduledConstraintFindingInfo {
+  problem: string
+  field: string
+  /** Talos's own English text. */
+  detail: string
+}
+
+export interface ScheduledConstraintsInfo {
+  state: ScheduledConstraintsState
+  /** `[]` for `none`; `null` for `unreadable`. */
+  windows: ScheduledConstraintWindowInfo[] | null
+  findings: ScheduledConstraintFindingInfo[]
+}
+
+/** An instance as Talos returns it. Absent `scheduled_constraints`: older Talos. */
+export interface InstanceConfigInfo extends InstanceConfigRequest {
+  scheduled_constraints?: ScheduledConstraintsInfo
+}
+
+export interface DeviceConfigInfo extends DeviceConfigRequest {
+  instances: Record<string, InstanceConfigInfo>
+}
+
 export interface InstanceConfigResponse {
   status: string
   global_defaults: Record<string, unknown> | null
-  devices: Record<string, DeviceConfigRequest>
+  devices: Record<string, DeviceConfigInfo>
   generation: number
   checksum: string | null
   modified_at: string | null

@@ -5,6 +5,16 @@
     width="480px"
     @close="$emit('update:visible', false)"
   >
+    <el-alert
+      v-if="timeWindows"
+      type="info"
+      :closable="false"
+      show-icon
+      class="time-windows-notice"
+      data-testid="time-windows-notice"
+      :title="tw.managedNotice"
+    />
+
     <el-form :model="form" label-width="140px">
       <el-form-item :label="t.instanceConfig.startupFreq">
         <el-input-number v-model="form.startupFreq" :min="0" :max="120" :step="0.5" />
@@ -30,6 +40,61 @@
       </template>
     </el-form>
 
+    <!-- Read-only: the windows are edited in cloud Orpheus, never from here. -->
+    <template v-if="timeWindows">
+      <el-divider />
+      <section class="time-windows" data-testid="time-windows">
+        <div class="time-windows-title">{{ tw.title }}</div>
+
+        <el-alert
+          v-if="timeWindows.state === 'locked'"
+          type="warning"
+          :closable="false"
+          show-icon
+          class="time-windows-state"
+          data-testid="time-windows-locked"
+          :title="tw.locked"
+        />
+
+        <el-alert
+          v-if="timeWindows.state === 'unreadable' || timeWindows.findings.length > 0"
+          :type="timeWindows.state === 'unreadable' ? 'error' : 'warning'"
+          :closable="false"
+          show-icon
+          class="time-windows-state"
+          data-testid="time-windows-problem"
+          :title="
+            timeWindows.state === 'unreadable'
+              ? tw.unreadable
+              : tw.findings.replace('{n}', String(timeWindows.findings.length))
+          "
+        >
+          <ul v-if="timeWindows.findings.length > 0" class="time-windows-findings">
+            <li
+              v-for="(finding, i) in timeWindows.findings"
+              :key="i"
+              data-testid="time-windows-finding"
+            >
+              {{ finding.field }}: {{ finding.detail }}
+            </li>
+          </ul>
+        </el-alert>
+
+        <ol v-if="windows.length > 0" class="time-windows-list">
+          <li v-for="(window, i) in windows" :key="i" data-testid="time-window">
+            <div class="time-window-label">{{ tw.window.replace('{n}', String(i + 1)) }}</div>
+            <div>
+              {{ formatWeekdays(window.weekdays, tw) }}
+              {{ window.intervals.map((iv) => formatInterval(iv, tw)).join(tw.listSeparator) }}
+            </div>
+            <div v-for="(bound, target) in window.constraints" :key="target">
+              {{ target }}: {{ formatBoundRange(bound, target === HZ_TARGET ? 'Hz' : undefined) }}
+            </div>
+          </li>
+        </ol>
+      </section>
+    </template>
+
     <template #footer>
       <el-button @click="$emit('update:visible', false)">{{ t.common.cancel }}</el-button>
       <el-button type="primary" :loading="isSaving" @click="handleSave">
@@ -40,9 +105,14 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, watch } from 'vue'
+import { computed, reactive, watch } from 'vue'
 import { useI18n } from '@/composables/useI18n'
-import type { InstanceConfigRequest } from '@/stores/instance_config'
+import type {
+  InstanceConfigRequest,
+  ScheduledConstraintsInfo,
+  ScheduledConstraintWindowInfo,
+} from '@/stores/instance_config'
+import { formatBoundRange, formatInterval, formatWeekdays } from '@/utils/time_window_limits'
 
 const props = defineProps<{
   visible: boolean
@@ -56,6 +126,23 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const tw = computed(() => t.value.instanceConfig.timeWindows)
+
+/** The target the base limits edit here; its range is shown in Hz. */
+const HZ_TARGET = 'RW_HZ'
+
+/**
+ * The row's time-window limits, or null when there is nothing to show: an older
+ * Talos that sends no `scheduled_constraints` (the dialog stays as it was), or
+ * `state: none`.
+ */
+const timeWindows = computed((): ScheduledConstraintsInfo | null => {
+  const info: ScheduledConstraintsInfo | undefined = props.row?.instance?.scheduled_constraints
+  return info && info.state !== 'none' ? info : null
+})
+
+/** `unreadable` sends `windows: null`: no windows are shown, only the problem. */
+const windows = computed((): ScheduledConstraintWindowInfo[] => timeWindows.value?.windows ?? [])
 
 const form = reactive({
   startupFreq: 50.0,
@@ -91,3 +178,34 @@ const handleSave = () => {
   emit('save', payload)
 }
 </script>
+
+<style scoped>
+.time-windows-notice {
+  margin-bottom: 16px;
+}
+.time-windows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.time-windows-title {
+  font-weight: 600;
+}
+.time-windows-findings {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.time-windows-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.time-window-label {
+  font-size: 13px;
+  color: var(--el-text-color-secondary);
+}
+</style>
