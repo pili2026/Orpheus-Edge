@@ -211,7 +211,7 @@
                           {{ t.instanceConfig.timeWindows.lockedTag }}
                         </el-tag>
                         <el-tag
-                          v-if="row.timeWindows.findings.length > 0"
+                          v-if="row.shownFindingCount > 0"
                           type="warning"
                           size="small"
                           data-testid="time-windows-findings-tag"
@@ -219,7 +219,7 @@
                           {{
                             t.instanceConfig.timeWindows.findingsTag.replace(
                               '{n}',
-                              String(row.timeWindows.findings.length),
+                              String(row.shownFindingCount),
                             )
                           }}
                         </el-tag>
@@ -469,6 +469,7 @@ import type {
   ScheduledConstraintsInfo,
 } from '@/stores/instance_config'
 import type { ConfigType } from '@/types/config'
+import { findingsToShow } from '@/utils/time_window_limits'
 
 // ===== Stores =====
 const { t } = storeToRefs(useUIStore())
@@ -540,6 +541,8 @@ type DeviceEntry = {
   isEmpty: boolean
   /** Time-window limits to tag in the list; null when absent (older Talos) or `none`. */
   timeWindows: ScheduledConstraintsInfo | null
+  /** Findings to count; locked leaves out Talos's `locked_instance`, shown as the lock tag. */
+  shownFindingCount: number
 }
 
 const visibleTimeWindows = (instance: InstanceConfigInfo): ScheduledConstraintsInfo | null => {
@@ -562,16 +565,19 @@ const buildEntries = (models: string[]): DeviceEntry[] => {
         defaultConstraint: deviceConfig.default_constraints?.RW_HZ,
         isEmpty: true,
         timeWindows: null,
+        shownFindingCount: 0,
       })
     } else {
       for (const [slaveId, instance] of Object.entries(deviceConfig.instances)) {
+        const timeWindows = visibleTimeWindows(instance)
         entries.push({
           model,
           slaveId,
           instance,
           defaultConstraint: deviceConfig.default_constraints?.RW_HZ,
           isEmpty: false,
-          timeWindows: visibleTimeWindows(instance),
+          timeWindows,
+          shownFindingCount: timeWindows ? findingsToShow(timeWindows).length : 0,
         })
       }
     }
@@ -684,6 +690,7 @@ const handleAddInstanceDirect = async (
       instance: { initialization: null, constraints: null, pins: null },
       isEmpty: false,
       timeWindows: null,
+      shownFindingCount: 0,
     }
     if (type === 'inverter') openInverterDialog(newRow)
     else openPinDialog(newRow, type)

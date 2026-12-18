@@ -6,6 +6,11 @@
  * here decides whether a window is in force.
  */
 
+import type {
+  ScheduledConstraintFindingInfo,
+  ScheduledConstraintsInfo,
+} from '@/stores/instance_config'
+
 export interface TimeWindowLabels {
   /** Monday .. Sunday, ISO weekday 1 .. 7. */
   weekdays: readonly string[]
@@ -86,4 +91,20 @@ export function formatBoundRange(
 ): string {
   const text = `${bound.min ?? NO_BOUND} ~ ${bound.max ?? NO_BOUND}`
   return unit ? `${text} ${unit}` : text
+}
+
+/**
+ * Talos's finding for a frequency-locked instance (Talos `ScheduledConstraintProblem`).
+ * It restates the lock that `state: locked` already shows.
+ */
+export const LOCKED_INSTANCE_PROBLEM = 'locked_instance' as const
+
+/**
+ * The findings to count and list. On a locked instance the lock notice stands in for
+ * Talos's `locked_instance` finding, so that one is left out; every other finding, and
+ * every finding in any other state, is kept.
+ */
+export function findingsToShow(info: ScheduledConstraintsInfo): ScheduledConstraintFindingInfo[] {
+  if (info.state !== 'locked') return info.findings
+  return info.findings.filter((f) => f.problem !== LOCKED_INSTANCE_PROBLEM)
 }

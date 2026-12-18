@@ -106,6 +106,9 @@ const findingTexts = (wrapper: Wrapper) =>
 const EN = en.instanceConfig.timeWindows
 const ZH = zhTW.instanceConfig.timeWindows
 
+/** Another finding a locked instance can carry besides Talos's `locked_instance`. */
+const OVERLAP = scheduledHasFindings().findings[0]!
+
 describe('InverterConstraintDialog: time-window limits', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -158,13 +161,39 @@ describe('InverterConstraintDialog: time-window limits', () => {
       expect(byTestId(wrapper, 'time-windows-locked').exists()).toBe(false)
     })
 
-    it('locked: the windows, and the lock wins', () => {
+    it("locked: the windows, and the lock notice in place of Talos's locked_instance finding", () => {
       const wrapper = mountDialog(scheduledLocked())
 
       expect(alertTitle(wrapper, 'time-windows-locked')).toBe(EN.locked)
       expect(windowTexts(wrapper)).toHaveLength(2)
-      // Talos reports the lock as a finding of its own; it is listed like any other.
-      expect(findingTexts(wrapper)).toHaveLength(1)
+      // No count and no repeated line for the lock.
+      expect(byTestId(wrapper, 'time-windows-problem').exists()).toBe(false)
+      expect(findingTexts(wrapper)).toEqual([])
+      expect(wrapper.text()).not.toContain('frequency-locked')
+    })
+
+    it('locked + overlap: the overlap is still counted and listed, the lock is not', () => {
+      const scheduled = scheduledLocked()
+      scheduled.findings.push(OVERLAP)
+      const wrapper = mountDialog(scheduled)
+
+      expect(alertTitle(wrapper, 'time-windows-locked')).toBe(EN.locked)
+      expect(alertTitle(wrapper, 'time-windows-problem')).toBe(
+        'Time-window limit settings have 1 issue(s)',
+      )
+      expect(findingTexts(wrapper)).toEqual([`${OVERLAP.field}: ${OVERLAP.detail}`])
+    })
+
+    it('outside locked, a locked_instance finding is counted like any other', () => {
+      const scheduled = scheduledHasFindings()
+      scheduled.findings.push(scheduledLocked().findings[0]!)
+      const wrapper = mountDialog(scheduled)
+
+      expect(byTestId(wrapper, 'time-windows-locked').exists()).toBe(false)
+      expect(alertTitle(wrapper, 'time-windows-problem')).toBe(
+        'Time-window limit settings have 3 issue(s)',
+      )
+      expect(findingTexts(wrapper)).toHaveLength(3)
     })
 
     it('unreadable: an error with Talos details, and no windows', () => {

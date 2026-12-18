@@ -192,6 +192,19 @@ describe('InstanceConfigView: time-window tags', () => {
 
     expect(tag(wrapper, 'time-windows-tag').text()).toBe('Time-window limits ×2')
     expect(tag(wrapper, 'time-windows-locked-tag').text()).toBe(tw.value.lockedTag)
+    // Talos's locked_instance finding restates the lock: no count for it.
+    expect(tag(wrapper, 'time-windows-findings-tag').exists()).toBe(false)
+  })
+
+  it('locked + overlap: the locked tag and a count of 1 for the overlap', async () => {
+    const scheduled = scheduledLocked()
+    scheduled.findings.push(scheduledHasFindings().findings[0]!)
+    showInstance(scheduled)
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(tag(wrapper, 'time-windows-locked-tag').text()).toBe(tw.value.lockedTag)
+    expect(tag(wrapper, 'time-windows-findings-tag').text()).toBe('1 issue(s)')
   })
 
   it('unreadable: one danger tag, no window count', async () => {

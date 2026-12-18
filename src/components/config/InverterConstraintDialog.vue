@@ -57,7 +57,7 @@
         />
 
         <el-alert
-          v-if="timeWindows.state === 'unreadable' || timeWindows.findings.length > 0"
+          v-if="timeWindows.state === 'unreadable' || findings.length > 0"
           :type="timeWindows.state === 'unreadable' ? 'error' : 'warning'"
           :closable="false"
           show-icon
@@ -66,15 +66,11 @@
           :title="
             timeWindows.state === 'unreadable'
               ? tw.unreadable
-              : tw.findings.replace('{n}', String(timeWindows.findings.length))
+              : tw.findings.replace('{n}', String(findings.length))
           "
         >
-          <ul v-if="timeWindows.findings.length > 0" class="time-windows-findings">
-            <li
-              v-for="(finding, i) in timeWindows.findings"
-              :key="i"
-              data-testid="time-windows-finding"
-            >
+          <ul v-if="findings.length > 0" class="time-windows-findings">
+            <li v-for="(finding, i) in findings" :key="i" data-testid="time-windows-finding">
               {{ finding.field }}: {{ finding.detail }}
             </li>
           </ul>
@@ -109,10 +105,16 @@ import { computed, reactive, watch } from 'vue'
 import { useI18n } from '@/composables/useI18n'
 import type {
   InstanceConfigRequest,
+  ScheduledConstraintFindingInfo,
   ScheduledConstraintsInfo,
   ScheduledConstraintWindowInfo,
 } from '@/stores/instance_config'
-import { formatBoundRange, formatInterval, formatWeekdays } from '@/utils/time_window_limits'
+import {
+  findingsToShow,
+  formatBoundRange,
+  formatInterval,
+  formatWeekdays,
+} from '@/utils/time_window_limits'
 
 const props = defineProps<{
   visible: boolean
@@ -143,6 +145,11 @@ const timeWindows = computed((): ScheduledConstraintsInfo | null => {
 
 /** `unreadable` sends `windows: null`: no windows are shown, only the problem. */
 const windows = computed((): ScheduledConstraintWindowInfo[] => timeWindows.value?.windows ?? [])
+
+/** Locked: the lock notice replaces Talos's `locked_instance` finding. */
+const findings = computed((): ScheduledConstraintFindingInfo[] =>
+  timeWindows.value ? findingsToShow(timeWindows.value) : [],
+)
 
 const form = reactive({
   startupFreq: 50.0,
