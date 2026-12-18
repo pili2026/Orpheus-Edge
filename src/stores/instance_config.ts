@@ -32,19 +32,6 @@ export interface DeviceConfigRequest {
 
 // ----- Read side only (GET and PUT responses); never part of a PUT body -----
 
-/**
- * Talos's config-level reading of an instance's stored time-window limits. It says
- * nothing about whether a window is in force now: Talos reads the file, not the
- * running state. Priority on the Talos side: unreadable > locked > has_findings >
- * no_findings.
- */
-export type ScheduledConstraintsState =
-  | 'none'
-  | 'no_findings'
-  | 'has_findings'
-  | 'locked'
-  | 'unreadable'
-
 export interface ScheduledConstraintBoundInfo {
   /** `null`: not set, or a non-finite stored value (Talos reports that as a finding). */
   min: number | null
@@ -60,6 +47,11 @@ export interface ScheduledConstraintWindowInfo {
 }
 
 export interface ScheduledConstraintFindingInfo {
+  /**
+   * On the wire: a `ScheduledConstraintProblem`, or a value a newer Talos added.
+   * Narrow it with `isScheduledConstraintProblem` (`@/utils/time_window_limits`);
+   * a finding with an unknown value is still shown.
+   */
   problem: string
   field: string
   /** Talos's own English text. */
@@ -67,7 +59,12 @@ export interface ScheduledConstraintFindingInfo {
 }
 
 export interface ScheduledConstraintsInfo {
-  state: ScheduledConstraintsState
+  /**
+   * On the wire: a `ScheduledConstraintsState`, or a value a newer Talos added.
+   * Narrow it with `isScheduledConstraintsState` (`@/utils/time_window_limits`);
+   * an unknown value is shown as unrecognised.
+   */
+  state: string
   /** `[]` for `none`; `null` for `unreadable`. */
   windows: ScheduledConstraintWindowInfo[] | null
   findings: ScheduledConstraintFindingInfo[]

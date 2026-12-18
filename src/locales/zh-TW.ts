@@ -866,6 +866,7 @@ const zhTW: I18nMessages = {
       locked: '頻率鎖定中，時段限制不生效',
       findings: '時段限制設定有 {n} 項問題',
       unreadable: '時段限制設定無法讀取',
+      unrecognisedState: '時段限制狀態無法辨識',
       everyDay: '每天',
       weekdays: ['週一', '週二', '週三', '週四', '週五', '週六', '週日'],
       listSeparator: '、',

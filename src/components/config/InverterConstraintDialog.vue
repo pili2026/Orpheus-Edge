@@ -6,7 +6,7 @@
     @close="$emit('update:visible', false)"
   >
     <el-alert
-      v-if="timeWindows"
+      v-if="view"
       type="info"
       :closable="false"
       show-icon
@@ -41,13 +41,13 @@
     </el-form>
 
     <!-- Read-only: the windows are edited in cloud Orpheus, never from here. -->
-    <template v-if="timeWindows">
+    <template v-if="view">
       <el-divider />
       <section class="time-windows" data-testid="time-windows">
         <div class="time-windows-title">{{ tw.title }}</div>
 
         <el-alert
-          v-if="timeWindows.state === 'locked'"
+          v-if="view.display.locked"
           type="warning"
           :closable="false"
           show-icon
@@ -57,27 +57,23 @@
         />
 
         <el-alert
-          v-if="timeWindows.state === 'unreadable' || findings.length > 0"
-          :type="timeWindows.state === 'unreadable' ? 'error' : 'warning'"
+          v-if="problemTitle !== null"
+          :type="view.display.problemType"
           :closable="false"
           show-icon
           class="time-windows-state"
           data-testid="time-windows-problem"
-          :title="
-            timeWindows.state === 'unreadable'
-              ? tw.unreadable
-              : tw.findings.replace('{n}', String(findings.length))
-          "
+          :title="problemTitle"
         >
-          <ul v-if="findings.length > 0" class="time-windows-findings">
-            <li v-for="(finding, i) in findings" :key="i" data-testid="time-windows-finding">
+          <ul v-if="view.findings.length > 0" class="time-windows-findings">
+            <li v-for="(finding, i) in view.findings" :key="i" data-testid="time-windows-finding">
               {{ finding.field }}: {{ finding.detail }}
             </li>
           </ul>
         </el-alert>
 
-        <ol v-if="windows.length > 0" class="time-windows-list">
-          <li v-for="(window, i) in windows" :key="i" data-testid="time-window">
+        <ol v-if="view.windows.length > 0" class="time-windows-list">
+          <li v-for="(window, i) in view.windows" :key="i" data-testid="time-window">
             <div class="time-window-label">{{ tw.window.replace('{n}', String(i + 1)) }}</div>
             <div>
               {{ formatWeekdays(window.weekdays, tw) }}
@@ -103,17 +99,12 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue'
 import { useI18n } from '@/composables/useI18n'
-import type {
-  InstanceConfigRequest,
-  ScheduledConstraintFindingInfo,
-  ScheduledConstraintsInfo,
-  ScheduledConstraintWindowInfo,
-} from '@/stores/instance_config'
+import type { InstanceConfigRequest } from '@/stores/instance_config'
 import {
-  findingsToShow,
   formatBoundRange,
   formatInterval,
   formatWeekdays,
+  timeWindowsView,
 } from '@/utils/time_window_limits'
 
 const props = defineProps<{
@@ -136,20 +127,30 @@ const HZ_TARGET = 'RW_HZ'
 /**
  * The row's time-window limits, or null when there is nothing to show: an older
  * Talos that sends no `scheduled_constraints` (the dialog stays as it was), or
- * `state: none`.
+ * `state: none`. Unreadable and unrecognised states list no windows.
  */
-const timeWindows = computed((): ScheduledConstraintsInfo | null => {
-  const info: ScheduledConstraintsInfo | undefined = props.row?.instance?.scheduled_constraints
-  return info && info.state !== 'none' ? info : null
+const view = computed(() => timeWindowsView(props.row?.instance?.scheduled_constraints))
+
+/** The problem alert's headline; null: no alert. Locked: the lock notice stands in for `locked_instance`. */
+const problemTitle = computed((): string | null => {
+  const v = view.value
+  if (!v) return null
+  const problem = v.display.problem
+  switch (problem) {
+    case 'findings':
+      return v.findings.length > 0
+        ? tw.value.findings.replace('{n}', String(v.findings.length))
+        : null
+    case 'unreadable':
+      return tw.value.unreadable
+    case 'unrecognised':
+      return tw.value.unrecognisedState
+    default: {
+      const exhaustive: never = problem
+      return exhaustive
+    }
+  }
 })
-
-/** `unreadable` sends `windows: null`: no windows are shown, only the problem. */
-const windows = computed((): ScheduledConstraintWindowInfo[] => timeWindows.value?.windows ?? [])
-
-/** Locked: the lock notice replaces Talos's `locked_instance` finding. */
-const findings = computed((): ScheduledConstraintFindingInfo[] =>
-  timeWindows.value ? findingsToShow(timeWindows.value) : [],
-)
 
 const form = reactive({
   startupFreq: 50.0,

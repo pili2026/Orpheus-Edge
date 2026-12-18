@@ -182,48 +182,36 @@
                       data-testid="time-window-tags"
                     >
                       <el-tag
-                        v-if="row.timeWindows.state === 'unreadable'"
-                        type="danger"
+                        :type="row.timeWindows.display.tagType"
                         size="small"
                         data-testid="time-windows-tag"
                       >
-                        {{ t.instanceConfig.timeWindows.unreadableTag }}
+                        {{ timeWindowsTagText(row.timeWindows) }}
                       </el-tag>
-                      <template v-else>
-                        <el-tag
-                          :type="row.timeWindows.state === 'has_findings' ? 'warning' : 'primary'"
-                          size="small"
-                          data-testid="time-windows-tag"
-                        >
-                          {{
-                            t.instanceConfig.timeWindows.tag.replace(
-                              '{n}',
-                              String(row.timeWindows.windows?.length ?? 0),
-                            )
-                          }}
-                        </el-tag>
-                        <el-tag
-                          v-if="row.timeWindows.state === 'locked'"
-                          type="info"
-                          size="small"
-                          data-testid="time-windows-locked-tag"
-                        >
-                          {{ t.instanceConfig.timeWindows.lockedTag }}
-                        </el-tag>
-                        <el-tag
-                          v-if="row.shownFindingCount > 0"
-                          type="warning"
-                          size="small"
-                          data-testid="time-windows-findings-tag"
-                        >
-                          {{
-                            t.instanceConfig.timeWindows.findingsTag.replace(
-                              '{n}',
-                              String(row.shownFindingCount),
-                            )
-                          }}
-                        </el-tag>
-                      </template>
+                      <el-tag
+                        v-if="row.timeWindows.display.locked"
+                        type="info"
+                        size="small"
+                        data-testid="time-windows-locked-tag"
+                      >
+                        {{ t.instanceConfig.timeWindows.lockedTag }}
+                      </el-tag>
+                      <el-tag
+                        v-if="
+                          row.timeWindows.display.tag === 'count' &&
+                          row.timeWindows.findings.length > 0
+                        "
+                        type="warning"
+                        size="small"
+                        data-testid="time-windows-findings-tag"
+                      >
+                        {{
+                          t.instanceConfig.timeWindows.findingsTag.replace(
+                            '{n}',
+                            String(row.timeWindows.findings.length),
+                          )
+                        }}
+                      </el-tag>
                     </span>
                   </template>
                   <span v-else class="text-muted">—</span>
@@ -463,13 +451,9 @@ import { useConfigIOStore } from '@/stores/config_io'
 import { useInstanceConfigStore } from '@/stores/instance_config'
 import { usePinMappingStore } from '@/stores/pin_mapping'
 import { useRestartStore } from '@/stores/restart'
-import type {
-  InstanceConfigInfo,
-  InstanceConfigRequest,
-  ScheduledConstraintsInfo,
-} from '@/stores/instance_config'
+import type { InstanceConfigInfo, InstanceConfigRequest } from '@/stores/instance_config'
 import type { ConfigType } from '@/types/config'
-import { findingsToShow } from '@/utils/time_window_limits'
+import { timeWindowsView, type TimeWindowsView } from '@/utils/time_window_limits'
 
 // ===== Stores =====
 const { t } = storeToRefs(useUIStore())
@@ -540,14 +524,25 @@ type DeviceEntry = {
   defaultConstraint?: { min: number; max: number }
   isEmpty: boolean
   /** Time-window limits to tag in the list; null when absent (older Talos) or `none`. */
-  timeWindows: ScheduledConstraintsInfo | null
-  /** Findings to count; locked leaves out Talos's `locked_instance`, shown as the lock tag. */
-  shownFindingCount: number
+  timeWindows: TimeWindowsView | null
 }
 
-const visibleTimeWindows = (instance: InstanceConfigInfo): ScheduledConstraintsInfo | null => {
-  const info = instance.scheduled_constraints
-  return info && info.state !== 'none' ? info : null
+/** The main tag: the window count, or the unreadable / unrecognised headline. */
+const timeWindowsTagText = (view: TimeWindowsView): string => {
+  const labels = t.value.instanceConfig.timeWindows
+  const tag = view.display.tag
+  switch (tag) {
+    case 'count':
+      return labels.tag.replace('{n}', String(view.windows.length))
+    case 'unreadable':
+      return labels.unreadableTag
+    case 'unrecognised':
+      return labels.unrecognisedState
+    default: {
+      const exhaustive: never = tag
+      return exhaustive
+    }
+  }
 }
 
 const buildEntries = (models: string[]): DeviceEntry[] => {
@@ -565,19 +560,16 @@ const buildEntries = (models: string[]): DeviceEntry[] => {
         defaultConstraint: deviceConfig.default_constraints?.RW_HZ,
         isEmpty: true,
         timeWindows: null,
-        shownFindingCount: 0,
       })
     } else {
       for (const [slaveId, instance] of Object.entries(deviceConfig.instances)) {
-        const timeWindows = visibleTimeWindows(instance)
         entries.push({
           model,
           slaveId,
           instance,
           defaultConstraint: deviceConfig.default_constraints?.RW_HZ,
           isEmpty: false,
-          timeWindows,
-          shownFindingCount: timeWindows ? findingsToShow(timeWindows).length : 0,
+          timeWindows: timeWindowsView(instance.scheduled_constraints),
         })
       }
     }
@@ -690,7 +682,6 @@ const handleAddInstanceDirect = async (
       instance: { initialization: null, constraints: null, pins: null },
       isEmpty: false,
       timeWindows: null,
-      shownFindingCount: 0,
     }
     if (type === 'inverter') openInverterDialog(newRow)
     else openPinDialog(newRow, type)

@@ -9,7 +9,39 @@
 import type {
   ScheduledConstraintFindingInfo,
   ScheduledConstraintsInfo,
+  ScheduledConstraintWindowInfo,
 } from '@/stores/instance_config'
+
+// The known values live here, not in the store module: a spec that mocks the store
+// must not lose them, and this module stays free of Pinia at runtime.
+
+/**
+ * Talos's config-level reading of an instance's stored time-window limits. It says
+ * nothing about whether a window is in force now: Talos reads the file, not the
+ * running state. Priority on the Talos side: unreadable > locked > has_findings >
+ * no_findings.
+ */
+export const SCHEDULED_CONSTRAINTS_STATES = [
+  'none',
+  'no_findings',
+  'has_findings',
+  'locked',
+  'unreadable',
+] as const
+export type ScheduledConstraintsState = (typeof SCHEDULED_CONSTRAINTS_STATES)[number]
+
+/** Talos's `ScheduledConstraintProblem` values (Talos `scheduled_constraint_lint.py`). */
+export const SCHEDULED_CONSTRAINT_PROBLEMS = [
+  'unreadable',
+  'not_on_instance',
+  'locked_instance',
+  'bound_missing',
+  'bound_non_finite',
+  'bound_inverted',
+  'overlap',
+  'unknown_target',
+] as const
+export type ScheduledConstraintProblem = (typeof SCHEDULED_CONSTRAINT_PROBLEMS)[number]
 
 export interface TimeWindowLabels {
   /** Monday .. Sunday, ISO weekday 1 .. 7. */
@@ -93,18 +125,120 @@ export function formatBoundRange(
   return unit ? `${text} ${unit}` : text
 }
 
+/** Narrows Talos's `state` to a state this build knows. */
+export function isScheduledConstraintsState(value: string): value is ScheduledConstraintsState {
+  return SCHEDULED_CONSTRAINTS_STATES.some((state) => state === value)
+}
+
+/** Narrows a finding's `problem` to a Talos `ScheduledConstraintProblem` this build knows. */
+export function isScheduledConstraintProblem(value: string): value is ScheduledConstraintProblem {
+  return SCHEDULED_CONSTRAINT_PROBLEMS.some((problem) => problem === value)
+}
+
 /**
  * Talos's finding for a frequency-locked instance (Talos `ScheduledConstraintProblem`).
  * It restates the lock that `state: locked` already shows.
  */
-export const LOCKED_INSTANCE_PROBLEM = 'locked_instance' as const
+export const LOCKED_INSTANCE_PROBLEM: ScheduledConstraintProblem = 'locked_instance'
+
+/** A finding with an unknown `problem` is never one: it is kept and shown. */
+const isLockedInstanceFinding = (finding: ScheduledConstraintFindingInfo): boolean =>
+  isScheduledConstraintProblem(finding.problem) && finding.problem === LOCKED_INSTANCE_PROBLEM
+
+/** How the dialog and the instance list show one state. */
+export interface TimeWindowsDisplay {
+  /** The list's main tag: the window count, or a headline in its place. */
+  tag: 'count' | 'unreadable' | 'unrecognised'
+  tagType: 'primary' | 'warning' | 'danger'
+  /** Whether the windows are listed; an unreadable or unrecognised state lists none. */
+  listWindows: boolean
+  /** The lock notice (dialog) and lock tag (list); it stands in for `locked_instance`. */
+  locked: boolean
+  /** The dialog's problem alert: `findings` only when there is a finding to show. */
+  problem: 'findings' | 'unreadable' | 'unrecognised'
+  problemType: 'warning' | 'error'
+}
+
+/** Every state this build knows; `null`: nothing is shown (`none`). */
+const STATE_DISPLAY: Record<ScheduledConstraintsState, TimeWindowsDisplay | null> = {
+  none: null,
+  no_findings: {
+    tag: 'count',
+    tagType: 'primary',
+    listWindows: true,
+    locked: false,
+    problem: 'findings',
+    problemType: 'warning',
+  },
+  has_findings: {
+    tag: 'count',
+    tagType: 'warning',
+    listWindows: true,
+    locked: false,
+    problem: 'findings',
+    problemType: 'warning',
+  },
+  locked: {
+    tag: 'count',
+    tagType: 'primary',
+    listWindows: true,
+    locked: true,
+    problem: 'findings',
+    problemType: 'warning',
+  },
+  unreadable: {
+    tag: 'unreadable',
+    tagType: 'danger',
+    listWindows: false,
+    locked: false,
+    problem: 'unreadable',
+    problemType: 'error',
+  },
+}
 
 /**
- * The findings to count and list. On a locked instance the lock notice stands in for
- * Talos's `locked_instance` finding, so that one is left out; every other finding, and
- * every finding in any other state, is kept.
+ * A state this build does not know (a newer Talos). It is never read as valid windows:
+ * a warning, Talos's findings, and no window list.
  */
-export function findingsToShow(info: ScheduledConstraintsInfo): ScheduledConstraintFindingInfo[] {
-  if (info.state !== 'locked') return info.findings
-  return info.findings.filter((f) => f.problem !== LOCKED_INSTANCE_PROBLEM)
+const UNRECOGNISED_DISPLAY: TimeWindowsDisplay = {
+  tag: 'unrecognised',
+  tagType: 'warning',
+  listWindows: false,
+  locked: false,
+  problem: 'unrecognised',
+  problemType: 'warning',
+}
+
+/** What the dialog and the list show for one instance's time-window limits. */
+export interface TimeWindowsView {
+  display: TimeWindowsDisplay
+  /** The windows to list; `[]` when the state lists none. */
+  windows: ScheduledConstraintWindowInfo[]
+  /**
+   * The findings to count and list. On a locked instance the lock notice stands in for
+   * Talos's `locked_instance` finding, so that one is left out; every other finding, an
+   * unknown `problem` included, is kept.
+   */
+  findings: ScheduledConstraintFindingInfo[]
+}
+
+/**
+ * `null` when there is nothing to show: an older Talos that sends no
+ * `scheduled_constraints` (the screen stays as it was), or `state: none`.
+ */
+export function timeWindowsView(
+  info: ScheduledConstraintsInfo | undefined,
+): TimeWindowsView | null {
+  if (!info) return null
+  const display = isScheduledConstraintsState(info.state)
+    ? STATE_DISPLAY[info.state]
+    : UNRECOGNISED_DISPLAY
+  if (!display) return null
+  return {
+    display,
+    windows: display.listWindows ? (info.windows ?? []) : [],
+    findings: display.locked
+      ? info.findings.filter((f) => !isLockedInstanceFinding(f))
+      : info.findings,
+  }
 }

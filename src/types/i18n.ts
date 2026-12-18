@@ -886,6 +886,8 @@ export interface I18nMessages {
       /** `{n}`: number of findings. */
       findings: string
       unreadable: string
+      /** A state this build does not know (a newer Talos): list tag and dialog headline. */
+      unrecognisedState: string
       everyDay: string
       /** Monday .. Sunday (ISO 1 .. 7). */
       weekdays: string[]

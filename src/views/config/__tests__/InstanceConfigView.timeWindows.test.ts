@@ -7,6 +7,7 @@ import { useUIStore } from '@/stores/ui'
 import type {
   DriverModelInfo,
   InstanceConfigInfo,
+  InstanceConfigRequest,
   InstanceConfigResponse,
   ScheduledConstraintsInfo,
 } from '@/stores/instance_config'
@@ -14,9 +15,11 @@ import type { PinMappingModelInfo } from '@/stores/pin_mapping'
 import {
   scheduledHasFindings,
   scheduledLocked,
+  scheduledLockedWithOverlap,
   scheduledNoFindings,
   scheduledNone,
   scheduledUnreadable,
+  scheduledUnrecognised,
 } from '@/test-utils/scheduledConstraints'
 import {
   STUBS,
@@ -58,7 +61,9 @@ const instanceState = {
 const instanceActions = {
   fetchConfig: vi.fn(async () => undefined),
   fetchDriverModels: vi.fn(async () => undefined),
-  updateInstance: vi.fn(async () => undefined),
+  updateInstance: vi.fn<
+    (model: string, slaveId: string, body: InstanceConfigRequest) => Promise<void>
+  >(async () => undefined),
 }
 const pinMappingState = { models: ref<PinMappingModelInfo[]>([]) }
 const pinMappingActions = { fetchModels: vi.fn(async () => undefined) }
@@ -197,12 +202,11 @@ describe('InstanceConfigView: time-window tags', () => {
   })
 
   it('locked + overlap: the locked tag and a count of 1 for the overlap', async () => {
-    const scheduled = scheduledLocked()
-    scheduled.findings.push(scheduledHasFindings().findings[0]!)
-    showInstance(scheduled)
+    showInstance(scheduledLockedWithOverlap())
     const wrapper = mountView()
     await flushPromises()
 
+    expect(tag(wrapper, 'time-windows-tag').text()).toBe('Time-window limits ×3')
     expect(tag(wrapper, 'time-windows-locked-tag').text()).toBe(tw.value.lockedTag)
     expect(tag(wrapper, 'time-windows-findings-tag').text()).toBe('1 issue(s)')
   })
@@ -215,6 +219,21 @@ describe('InstanceConfigView: time-window tags', () => {
     expect(tags(wrapper).findAll('span[data-type]')).toHaveLength(1)
     expect(tag(wrapper, 'time-windows-tag').text()).toBe(tw.value.unreadableTag)
     expect(tag(wrapper, 'time-windows-tag').attributes('data-type')).toBe('danger')
+  })
+
+  it('a state this build does not know: one warning tag, no window count, no lock', async () => {
+    showInstance(scheduledUnrecognised())
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(tags(wrapper).findAll('span[data-type]')).toHaveLength(1)
+    expect(tag(wrapper, 'time-windows-tag').text()).toBe('Unrecognised time-window limit state')
+    expect(tag(wrapper, 'time-windows-tag').attributes('data-type')).toBe('warning')
+    expect(wrapper.text()).not.toContain('Time-window limits ×')
+
+    useUIStore().setLocale('zh-TW')
+    await flushPromises()
+    expect(tag(wrapper, 'time-windows-tag').text()).toBe('時段限制狀態無法辨識')
   })
 
   it('zh-TW: 時段限制, never 排程', async () => {
@@ -240,5 +259,28 @@ describe('InstanceConfigView: time-window tags', () => {
     const row = wrapper.findComponent(InverterConstraintDialogStub).props('row')
     expect(row.instance.scheduled_constraints).toEqual(scheduled)
     expect(confirm).not.toHaveBeenCalled()
+  })
+
+  it('saving from the dialog sends the dialog payload alone, never the row windows (AC4)', async () => {
+    showInstance(scheduledLocked())
+    const wrapper = mountView()
+    await flushPromises()
+
+    await buttonByText(wrapper, t.value.instanceConfig.edit).trigger('click')
+    await flushPromises()
+    // What InverterConstraintDialog emits: the base-limit form alone.
+    const payload = {
+      initialization: { startup_frequency: 50, auto_turn_on: false },
+      constraints: { RW_HZ: { min: 35, max: 55 } },
+      use_default_constraints: false,
+    }
+    wrapper.findComponent(InverterConstraintDialogStub).vm.$emit('save', payload)
+    await flushPromises()
+
+    expect(instanceActions.updateInstance).toHaveBeenCalledTimes(1)
+    const [model, slaveId, body] = instanceActions.updateInstance.mock.calls[0]!
+    expect([model, slaveId]).toEqual(['INV1', '1'])
+    expect(body).toStrictEqual(payload)
+    expect(Object.keys(body)).not.toContain('scheduled_constraints')
   })
 })

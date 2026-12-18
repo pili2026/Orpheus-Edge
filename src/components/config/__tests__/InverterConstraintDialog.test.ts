@@ -9,9 +9,11 @@ import zhTW from '@/locales/zh-TW'
 import {
   scheduledHasFindings,
   scheduledLocked,
+  scheduledLockedWithOverlap,
   scheduledNoFindings,
   scheduledNone,
   scheduledUnreadable,
+  scheduledUnrecognised,
 } from '@/test-utils/scheduledConstraints'
 
 // ==================== Time-window limits, read-only ====================
@@ -106,8 +108,7 @@ const findingTexts = (wrapper: Wrapper) =>
 const EN = en.instanceConfig.timeWindows
 const ZH = zhTW.instanceConfig.timeWindows
 
-/** Another finding a locked instance can carry besides Talos's `locked_instance`. */
-const OVERLAP = scheduledHasFindings().findings[0]!
+const findingLine = (f: { field: string; detail: string }) => `${f.field}: ${f.detail}`
 
 describe('InverterConstraintDialog: time-window limits', () => {
   beforeEach(() => {
@@ -148,15 +149,18 @@ describe('InverterConstraintDialog: time-window limits', () => {
       const wrapper = mountDialog(scheduledHasFindings())
 
       expect(windowTexts(wrapper)).toHaveLength(3)
-      expect(windowTexts(wrapper)[2]).toBe('Window 3Sat, Sun 09:00–10:00RW_HZ: 30 ~ — Hz')
+      expect(windowTexts(wrapper)[2]).toBe('Window 3Fri, Sat 11:00–13:00RW_HZ: 30 ~ — Hz')
       const problem = byTestId(wrapper, 'time-windows-problem')
       expect(problem.attributes('data-type')).toBe('warning')
       expect(alertTitle(wrapper, 'time-windows-problem')).toBe(
         'Time-window limit settings have 2 issue(s)',
       )
+      // Talos's order: bound findings, then overlaps.
       expect(findingTexts(wrapper)).toEqual([
-        'scheduled_constraints: entries [0] and [1] overlap on Mon 22:00-24:00',
         'scheduled_constraints[2].constraints.RW_HZ: max is non-finite (inf)',
+        'scheduled_constraints: entries scheduled_constraints[0] (weekdays [1, 2, 3, 4, 5] ' +
+          '08:00-12:00) and scheduled_constraints[2] (weekdays [5, 6] 11:00-13:00) overlap; ' +
+          'both interval ends are inclusive',
       ])
       expect(byTestId(wrapper, 'time-windows-locked').exists()).toBe(false)
     })
@@ -173,15 +177,28 @@ describe('InverterConstraintDialog: time-window limits', () => {
     })
 
     it('locked + overlap: the overlap is still counted and listed, the lock is not', () => {
-      const scheduled = scheduledLocked()
-      scheduled.findings.push(OVERLAP)
+      const scheduled = scheduledLockedWithOverlap()
       const wrapper = mountDialog(scheduled)
 
       expect(alertTitle(wrapper, 'time-windows-locked')).toBe(EN.locked)
+      expect(windowTexts(wrapper)).toHaveLength(3)
       expect(alertTitle(wrapper, 'time-windows-problem')).toBe(
         'Time-window limit settings have 1 issue(s)',
       )
-      expect(findingTexts(wrapper)).toEqual([`${OVERLAP.field}: ${OVERLAP.detail}`])
+      expect(findingTexts(wrapper)).toEqual([findingLine(scheduled.findings[1]!)])
+    })
+
+    it('a finding whose problem this build does not know is still counted and listed', () => {
+      const unknown = {
+        problem: 'some_future_problem',
+        field: 'scheduled_constraints',
+        detail: 'x',
+      }
+      for (const scheduled of [scheduledHasFindings(), scheduledLocked()]) {
+        scheduled.findings.push(unknown)
+        const wrapper = mountDialog(scheduled)
+        expect(findingTexts(wrapper)).toContain(findingLine(unknown))
+      }
     })
 
     it('outside locked, a locked_instance finding is counted like any other', () => {
@@ -202,22 +219,52 @@ describe('InverterConstraintDialog: time-window limits', () => {
       const problem = byTestId(wrapper, 'time-windows-problem')
       expect(problem.attributes('data-type')).toBe('error')
       expect(alertTitle(wrapper, 'time-windows-problem')).toBe(EN.unreadable)
-      expect(findingTexts(wrapper)).toEqual([
-        "scheduled_constraints[0].intervals[0].start: '25:00' is not a time of day",
-      ])
+      expect(findingTexts(wrapper)).toEqual([findingLine(scheduledUnreadable().findings[0]!)])
+      expect(findingTexts(wrapper)[0]).toContain("(got '25:00')")
       expect(windowTexts(wrapper)).toEqual([])
       expect(alertTitle(wrapper, 'time-windows-notice')).toBe(EN.managedNotice)
     })
 
-    it('never says a window is in force now', () => {
-      for (const scheduled of [
-        scheduledNoFindings(),
-        scheduledHasFindings(),
-        scheduledLocked(),
-        scheduledUnreadable(),
-      ]) {
-        const text = mountDialog(scheduled).text()
-        expect(text).not.toMatch(/in effect|active|now\b/i)
+    it('a state this build does not know: a warning, Talos details, and no windows', () => {
+      const scheduled = scheduledUnrecognised()
+      const wrapper = mountDialog(scheduled)
+
+      const problem = byTestId(wrapper, 'time-windows-problem')
+      expect(problem.attributes('data-type')).toBe('warning')
+      expect(alertTitle(wrapper, 'time-windows-problem')).toBe(EN.unrecognisedState)
+      expect(alertTitle(wrapper, 'time-windows-problem')).toBe(
+        'Unrecognised time-window limit state',
+      )
+      // Talos sent windows, but they are not read as valid windows.
+      expect(scheduled.windows).toHaveLength(2)
+      expect(windowTexts(wrapper)).toEqual([])
+      expect(findingTexts(wrapper)).toEqual([findingLine(scheduled.findings[0]!)])
+      expect(byTestId(wrapper, 'time-windows-locked').exists()).toBe(false)
+      expect(alertTitle(wrapper, 'time-windows-notice')).toBe(EN.managedNotice)
+    })
+
+    it('never says a window is in force now, in en or zh-TW', async () => {
+      const states = [
+        scheduledNoFindings,
+        scheduledHasFindings,
+        scheduledLocked,
+        scheduledLockedWithOverlap,
+        scheduledUnreadable,
+        scheduledUnrecognised,
+      ]
+      for (const [messages, forbidden] of [
+        [en, /in effect|active|now\b|currently/i],
+        [zhTW, /目前|生效中|正在|現在|當前/],
+      ] as const) {
+        t.value = messages
+        for (const scheduled of states) {
+          const wrapper = mountDialog(scheduled())
+          await flushPromises()
+          expect(
+            wrapper.text(),
+            `${messages === en ? 'en' : 'zh-TW'} ${scheduled.name}`,
+          ).not.toMatch(forbidden)
+        }
       }
     })
   })
@@ -234,6 +281,15 @@ describe('InverterConstraintDialog: time-window limits', () => {
       '時段 2每天 22:00–06:00（隔日）RW_HZ: 40 ~ 50.5 Hz',
     ])
     expect(wrapper.text()).not.toContain('排程')
+  })
+
+  it('zh-TW wording for a state this build does not know', async () => {
+    t.value = zhTW
+    const wrapper = mountDialog(scheduledUnrecognised())
+    await flushPromises()
+
+    expect(alertTitle(wrapper, 'time-windows-problem')).toBe('時段限制狀態無法辨識')
+    expect(windowTexts(wrapper)).toEqual([])
   })
 
   describe('save', () => {

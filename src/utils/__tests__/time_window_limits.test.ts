@@ -1,7 +1,25 @@
 import { describe, expect, it } from 'vitest'
 import en from '@/locales/en'
 import zhTW from '@/locales/zh-TW'
-import { formatBoundRange, formatInterval, formatWeekdays } from '@/utils/time_window_limits'
+import {
+  SCHEDULED_CONSTRAINT_PROBLEMS,
+  SCHEDULED_CONSTRAINTS_STATES,
+  formatBoundRange,
+  formatInterval,
+  formatWeekdays,
+  isScheduledConstraintProblem,
+  isScheduledConstraintsState,
+  timeWindowsView,
+} from '@/utils/time_window_limits'
+import {
+  scheduledHasFindings,
+  scheduledLocked,
+  scheduledLockedWithOverlap,
+  scheduledNoFindings,
+  scheduledNone,
+  scheduledUnreadable,
+  scheduledUnrecognised,
+} from '@/test-utils/scheduledConstraints'
 
 const EN = en.instanceConfig.timeWindows
 const ZH = zhTW.instanceConfig.timeWindows
@@ -78,5 +96,98 @@ describe('formatBoundRange', () => {
 
   it('no unit, no suffix', () => {
     expect(formatBoundRange({ min: 0, max: 1 })).toBe('0 ~ 1')
+  })
+})
+
+describe('state and problem guards', () => {
+  it('know exactly the values Talos PR 262 sends', () => {
+    expect([...SCHEDULED_CONSTRAINTS_STATES]).toEqual([
+      'none',
+      'no_findings',
+      'has_findings',
+      'locked',
+      'unreadable',
+    ])
+    expect([...SCHEDULED_CONSTRAINT_PROBLEMS]).toEqual([
+      'unreadable',
+      'not_on_instance',
+      'locked_instance',
+      'bound_missing',
+      'bound_non_finite',
+      'bound_inverted',
+      'overlap',
+      'unknown_target',
+    ])
+    for (const state of SCHEDULED_CONSTRAINTS_STATES)
+      expect(isScheduledConstraintsState(state)).toBe(true)
+    for (const problem of SCHEDULED_CONSTRAINT_PROBLEMS) {
+      expect(isScheduledConstraintProblem(problem)).toBe(true)
+    }
+  })
+
+  it('reject anything else, case and whitespace included', () => {
+    for (const value of ['', 'Locked', ' locked', 'some_future_state', 'NONE']) {
+      expect(isScheduledConstraintsState(value)).toBe(false)
+    }
+    for (const value of ['', 'Overlap', 'some_future_problem']) {
+      expect(isScheduledConstraintProblem(value)).toBe(false)
+    }
+  })
+})
+
+describe('timeWindowsView', () => {
+  it('nothing to show: field absent (older Talos) or none', () => {
+    expect(timeWindowsView(undefined)).toBeNull()
+    expect(timeWindowsView(scheduledNone())).toBeNull()
+  })
+
+  it('no_findings / has_findings / locked list the windows', () => {
+    expect(timeWindowsView(scheduledNoFindings())?.windows).toHaveLength(2)
+    expect(timeWindowsView(scheduledHasFindings())?.windows).toHaveLength(3)
+    expect(timeWindowsView(scheduledLocked())?.windows).toHaveLength(2)
+  })
+
+  it('locked leaves out locked_instance and keeps every other finding', () => {
+    expect(timeWindowsView(scheduledLocked())?.findings).toEqual([])
+    const withOverlap = scheduledLockedWithOverlap()
+    expect(timeWindowsView(withOverlap)?.findings).toEqual([withOverlap.findings[1]])
+    const unknown = { problem: 'some_future_problem', field: 'f', detail: 'd' }
+    const locked = scheduledLocked()
+    locked.findings.push(unknown)
+    expect(timeWindowsView(locked)?.findings).toEqual([unknown])
+  })
+
+  it('outside locked, every finding is kept, locked_instance and unknown problems included', () => {
+    const scheduled = scheduledHasFindings()
+    scheduled.findings.push(scheduledLocked().findings[0]!, {
+      problem: 'some_future_problem',
+      field: 'f',
+      detail: 'd',
+    })
+    expect(timeWindowsView(scheduled)?.findings).toHaveLength(4)
+  })
+
+  it('unreadable lists no windows', () => {
+    const view = timeWindowsView(scheduledUnreadable())
+    expect(view?.display.tag).toBe('unreadable')
+    expect(view?.display.problem).toBe('unreadable')
+    expect(view?.windows).toEqual([])
+    expect(view?.findings).toHaveLength(1)
+  })
+
+  it('a state this build does not know is unrecognised, never shown like no_findings', () => {
+    const view = timeWindowsView(scheduledUnrecognised())
+    expect(view).not.toBeNull()
+    expect(view?.display).toEqual({
+      tag: 'unrecognised',
+      tagType: 'warning',
+      listWindows: false,
+      locked: false,
+      problem: 'unrecognised',
+      problemType: 'warning',
+    })
+    expect(view?.windows).toEqual([])
+    expect(view?.findings).toEqual(scheduledUnrecognised().findings)
+    expect(view?.display).not.toEqual(timeWindowsView(scheduledNoFindings())?.display)
   })
 })

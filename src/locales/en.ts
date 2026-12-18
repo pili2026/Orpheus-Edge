@@ -885,6 +885,7 @@ const en: I18nMessages = {
       locked: 'Frequency locked; time-window limits are not applied',
       findings: 'Time-window limit settings have {n} issue(s)',
       unreadable: 'Time-window limit settings could not be read',
+      unrecognisedState: 'Unrecognised time-window limit state',
       everyDay: 'Every day',
       weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
       listSeparator: ', ',
