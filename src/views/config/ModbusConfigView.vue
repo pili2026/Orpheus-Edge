@@ -292,11 +292,12 @@ import DeviceDialog from '@/components/config/DeviceDialog.vue'
 import BackupDialog from '@/components/config/BackupDialog.vue'
 import { useTalosRestart } from '@/composables/useTalosRestart'
 import { useRestartStore } from '@/stores/restart'
+import { formatLocalizedDateTime } from '@/utils/formatter'
 
 type TagType = 'success' | 'info' | 'warning' | 'danger' | ''
 
 // ===== Stores =====
-const { t } = storeToRefs(useUIStore())
+const { t, locale } = storeToRefs(useUIStore())
 const configStore = useConfigStore()
 const configIOStore = useConfigIOStore()
 const instanceConfigStore = useInstanceConfigStore()
@@ -465,7 +466,7 @@ const getSourceType = (source: string): TagType => {
   return map[source] ?? 'info'
 }
 
-const formatTimestamp = (ts: string) => (ts ? new Date(ts).toLocaleString() : 'N/A')
+const formatTimestamp = (ts: string) => (ts ? formatLocalizedDateTime(ts, locale.value) : 'N/A')
 
 const getDeviceCountForBus = (busName: string) =>
   devices.value.filter((d) => d.bus === busName).length

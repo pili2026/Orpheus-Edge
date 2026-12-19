@@ -453,10 +453,11 @@ import { usePinMappingStore } from '@/stores/pin_mapping'
 import { useRestartStore } from '@/stores/restart'
 import type { InstanceConfigInfo, InstanceConfigRequest } from '@/stores/instance_config'
 import type { ConfigType } from '@/types/config'
+import { formatLocalizedDateTime } from '@/utils/formatter'
 import { timeWindowsView, type TimeWindowsView } from '@/utils/time_window_limits'
 
 // ===== Stores =====
-const { t } = storeToRefs(useUIStore())
+const { t, locale } = storeToRefs(useUIStore())
 const store = useInstanceConfigStore()
 const configIOStore = useConfigIOStore()
 const pinMappingStore = usePinMappingStore()
@@ -738,7 +739,8 @@ const handleSavePins = async (payload: InstanceConfigRequest) => {
 }
 
 // ===== Helpers =====
-const formatTimestamp = (ts: string | null) => (ts ? new Date(ts).toLocaleString() : 'N/A')
+const formatTimestamp = (ts: string | null) =>
+  ts ? formatLocalizedDateTime(ts, locale.value) : 'N/A'
 
 // ===== Lifecycle =====
 onMounted(async () => {
