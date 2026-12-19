@@ -72,8 +72,7 @@ const mountView = () =>
     },
   })
 
-const metadataText = (wrapper: ReturnType<typeof mountView>) =>
-  wrapper.get('.metadata-grid').text()
+const metadataText = (wrapper: ReturnType<typeof mountView>) => wrapper.get('.metadata-grid').text()
 
 describe('InstanceConfigView last modified', () => {
   beforeEach(() => {

@@ -11,7 +11,7 @@ import type { DeviceDetails } from '@/types'
 
 const { getAllDevices, getDeviceConstraints } = vi.hoisted(() => ({
   getAllDevices: vi.fn(async () => ({ devices: [] })),
-  getDeviceConstraints: vi.fn(async (_deviceId: string): Promise<unknown> => null),
+  getDeviceConstraints: vi.fn<(deviceId: string) => Promise<unknown>>(async () => null),
 }))
 
 vi.mock('@/services/device', () => ({ deviceService: { getAllDevices, getDeviceConstraints } }))
