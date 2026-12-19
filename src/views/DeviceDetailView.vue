@@ -136,13 +136,17 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { storeToRefs } from 'pinia'
 import { useDashboard } from '@/composables/useDashboard'
+import { useUIStore } from '@/stores/ui'
+import { formatLocalizedDateTime } from '@/utils/formatter'
 import { Loading, Refresh, MagicStick, Monitor } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import type { ECharts } from 'echarts'
 
 const route = useRoute()
 const router = useRouter()
+const { locale } = storeToRefs(useUIStore())
 
 // Share WebSocket data from Dashboard
 const { devices } = useDashboard()
@@ -327,7 +331,7 @@ const formatValue = (value: number | undefined) => {
 // Format timestamp
 const formatTimestamp = (ts: string) => {
   if (!ts) return 'N/A'
-  return new Date(ts).toLocaleString('en-US', {
+  return formatLocalizedDateTime(ts, locale.value, {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',

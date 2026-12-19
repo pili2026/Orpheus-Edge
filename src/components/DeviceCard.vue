@@ -47,7 +47,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { storeToRefs } from 'pinia'
 import { Clock, Monitor } from '@element-plus/icons-vue'
+import { useUIStore } from '@/stores/ui'
+import { formatLocalizedDateTime } from '@/utils/formatter'
 
 interface Props {
   device: any
@@ -57,6 +60,8 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   clickable: true,
 })
+
+const { locale } = storeToRefs(useUIStore())
 
 const deviceName = computed(() => {
   return props.device.displayName || props.device.deviceId || 'Unknown'
@@ -99,8 +104,7 @@ const formatValue = (value: number | undefined, unit: string = '') => {
 
 const formatTimestamp = (ts: string) => {
   if (!ts) return 'N/A'
-  const date = new Date(ts)
-  return date.toLocaleString('en-US', {
+  return formatLocalizedDateTime(ts, locale.value, {
     month: '2-digit',
     day: '2-digit',
     hour: '2-digit',

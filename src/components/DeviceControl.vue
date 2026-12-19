@@ -180,7 +180,7 @@
           <el-timeline-item
             v-for="(op, index) in operationHistory.slice(0, 20)"
             :key="index"
-            :timestamp="op.timestamp"
+            :timestamp="formatLocalizedDateTime(op.timestamp, locale)"
             :type="op.success ? 'success' : 'danger'"
           >
             {{ op.message }}
@@ -207,8 +207,9 @@ import { useWebSocket } from '@/composables/useWebSocket'
 import { useDataStore } from '@/stores/data'
 import { useI18n } from '@/composables/useI18n'
 import type { PrimitiveValue } from '@/types'
+import { formatLocalizedDateTime } from '@/utils/formatter'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { isConnected, connectionConfig, writeParameter } = useWebSocket()
 const dataStore = useDataStore()
 
@@ -219,7 +220,8 @@ const inverterForm = ref({ hz: 50, force: false })
 const localValues = ref<Record<string, number | boolean>>({})
 const loadingStates = ref<Record<string, boolean>>({})
 
-const operationHistory = ref<Array<{ timestamp: string; message: string; success: boolean }>>([])
+// timestamp is kept as a Date so the history follows a language switch.
+const operationHistory = ref<Array<{ timestamp: Date; message: string; success: boolean }>>([])
 
 const currentDeviceId = computed<string>(() => connectionConfig.value?.deviceId || '')
 
@@ -469,7 +471,7 @@ const handleResetAll = async () => {
 
 const addOperationHistory = (message: string, success: boolean) => {
   operationHistory.value.unshift({
-    timestamp: new Date().toLocaleString('en-US'),
+    timestamp: new Date(),
     message,
     success,
   })
