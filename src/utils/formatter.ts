@@ -1,6 +1,7 @@
 /**
  * 格式化工具函數
  */
+import type { Language } from '@/types'
 
 /**
  * 格式化數值，保留指定小數位數
@@ -42,6 +43,19 @@ export function formatTimestamp(timestamp: string | number | Date): string {
     console.error('Failed to format timestamp:', error)
     return 'Invalid Date'
   }
+}
+
+/**
+ * A date and time in the UI language's conventions. Without an explicit locale,
+ * toLocaleString follows the browser's language, so an English UI on a zh-TW
+ * browser would show 「下午」.
+ */
+export function formatLocalizedDateTime(
+  timestamp: string | number | Date,
+  locale: Language,
+  options?: Intl.DateTimeFormatOptions,
+): string {
+  return new Date(timestamp).toLocaleString(locale, options)
 }
 
 /**
@@ -213,6 +227,7 @@ export default {
   formatNumber,
   formatValueWithUnit,
   formatTimestamp,
+  formatLocalizedDateTime,
   formatTimeShort,
   formatRelativeTime,
   formatBoolean,
