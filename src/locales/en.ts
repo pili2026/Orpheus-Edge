@@ -873,6 +873,11 @@ const en: I18nMessages = {
     applyAllTemplates: 'Apply All Defaults',
     applyTemplate: 'Apply Default',
     edit: 'Edit',
+    constraintNone: 'No frequency limit',
+    constraintDefaultTag: 'model default',
+    constraintHintDefault: 'No instance limit; the model default {min} ~ {max} Hz applies.',
+    constraintHintNone:
+      'No instance limit, and this instance does not use the model default: no frequency limit applies.',
     timeWindows: {
       title: 'Time-window limits',
       tag: 'Time-window limits ×{n}',

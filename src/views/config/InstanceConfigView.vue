@@ -167,15 +167,21 @@
               <el-table-column :label="t.instanceConfig.constraint" min-width="150">
                 <template #default="{ row }">
                   <template v-if="!row.isEmpty">
-                    <span v-if="row.instance.constraints?.RW_HZ">
-                      {{ row.instance.constraints.RW_HZ.min }} ~
-                      {{ row.instance.constraints.RW_HZ.max }} Hz
+                    <span v-if="row.appliedLimit.source === 'own'" data-testid="constraint-own">
+                      {{ row.appliedLimit.min }} ~ {{ row.appliedLimit.max }} Hz
                     </span>
-                    <span v-else-if="row.defaultConstraint">
-                      {{ row.defaultConstraint.min }} ~ {{ row.defaultConstraint.max }} Hz
-                      <el-tag size="small" type="info" style="margin-left: 4px">default</el-tag>
+                    <span
+                      v-else-if="row.appliedLimit.source === 'default'"
+                      data-testid="constraint-default"
+                    >
+                      {{ row.appliedLimit.min }} ~ {{ row.appliedLimit.max }} Hz
+                      <el-tag size="small" type="info" style="margin-left: 4px">{{
+                        t.instanceConfig.constraintDefaultTag
+                      }}</el-tag>
                     </span>
-                    <span v-else class="text-muted">60 Hz (system)</span>
+                    <span v-else class="text-muted" data-testid="constraint-none">{{
+                      t.instanceConfig.constraintNone
+                    }}</span>
                     <span
                       v-if="row.timeWindows"
                       class="time-window-tags"
@@ -453,6 +459,7 @@ import { usePinMappingStore } from '@/stores/pin_mapping'
 import { useRestartStore } from '@/stores/restart'
 import type { InstanceConfigInfo, InstanceConfigRequest } from '@/stores/instance_config'
 import type { ConfigType } from '@/types/config'
+import { appliedHzLimit, type AppliedHzLimit } from '@/utils/applied_hz_limit'
 import { timeWindowsView, type TimeWindowsView } from '@/utils/time_window_limits'
 
 // ===== Stores =====
@@ -522,6 +529,8 @@ type DeviceEntry = {
   slaveId: string
   instance: InstanceConfigInfo
   defaultConstraint?: { min: number; max: number }
+  /** The RW_HZ limit Talos applies; what the list shows. */
+  appliedLimit: AppliedHzLimit
   isEmpty: boolean
   /** Time-window limits to tag in the list; null when absent (older Talos) or `none`. */
   timeWindows: TimeWindowsView | null
@@ -553,11 +562,13 @@ const buildEntries = (models: string[]): DeviceEntry[] => {
     if (!deviceConfig) continue
 
     if (Object.keys(deviceConfig.instances).length === 0) {
+      const instance: InstanceConfigInfo = { initialization: null, constraints: null, pins: null }
       entries.push({
         model,
         slaveId: '—',
-        instance: { initialization: null, constraints: null, pins: null },
+        instance,
         defaultConstraint: deviceConfig.default_constraints?.RW_HZ,
+        appliedLimit: appliedHzLimit(instance, deviceConfig.default_constraints?.RW_HZ),
         isEmpty: true,
         timeWindows: null,
       })
@@ -568,6 +579,7 @@ const buildEntries = (models: string[]): DeviceEntry[] => {
           slaveId,
           instance,
           defaultConstraint: deviceConfig.default_constraints?.RW_HZ,
+          appliedLimit: appliedHzLimit(instance, deviceConfig.default_constraints?.RW_HZ),
           isEmpty: false,
           timeWindows: timeWindowsView(instance.scheduled_constraints),
         })
@@ -676,13 +688,10 @@ const handleAddInstanceDirect = async (
     restartStore.markPending('instance')
     await store.fetchConfig()
 
-    const newRow: DeviceEntry = {
-      model,
-      slaveId: String(slaveId),
-      instance: { initialization: null, constraints: null, pins: null },
-      isEmpty: false,
-      timeWindows: null,
-    }
+    // The row as the list builds it from the refetched config, so the dialog sees
+    // what Talos stored for the new instance (use_default_constraints included).
+    const newRow = buildEntries([model]).find((e) => !e.isEmpty && e.slaveId === String(slaveId))
+    if (!newRow) throw new Error(`instance ${model}/${slaveId} missing after refetch`)
     if (type === 'inverter') openInverterDialog(newRow)
     else openPinDialog(newRow, type)
   } catch {

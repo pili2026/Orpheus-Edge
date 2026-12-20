@@ -20,7 +20,6 @@ export interface PinConfig {
 export interface InstanceConfigRequest {
   initialization?: Record<string, unknown> | null
   constraints?: Record<string, ConstraintConfigRequest> | null
-  use_default_constraints?: boolean
   pins?: Record<string, PinConfig> | null
 }
 
@@ -72,6 +71,13 @@ export interface ScheduledConstraintsInfo {
 
 /** An instance as Talos returns it. Absent `scheduled_constraints`: older Talos. */
 export interface InstanceConfigInfo extends InstanceConfigRequest {
+  /**
+   * Read side only: the Edge never sends it, and Talos keeps the stored value on a
+   * PUT without it. true = falls back to the model default when the instance has no
+   * own limit; false or null = no fallback; absent (older Talos) = treat as true,
+   * which is what Talos reports for an absent key.
+   */
+  use_default_constraints?: boolean | null
   scheduled_constraints?: ScheduledConstraintsInfo
 }
 

@@ -30,6 +30,16 @@
         <el-switch v-model="form.enableConstraint" />
       </el-form-item>
 
+      <el-alert
+        v-if="!form.enableConstraint && hintText !== null"
+        type="info"
+        :closable="false"
+        show-icon
+        class="constraint-hint"
+        data-testid="constraint-hint"
+        :title="hintText"
+      />
+
       <template v-if="form.enableConstraint">
         <el-form-item :label="t.instanceConfig.minHz">
           <el-input-number v-model="form.minHz" :min="0" :max="120" :step="0.5" />
@@ -100,6 +110,7 @@
 import { computed, reactive, watch } from 'vue'
 import { useI18n } from '@/composables/useI18n'
 import type { InstanceConfigRequest } from '@/stores/instance_config'
+import { fallbackHzLimit } from '@/utils/applied_hz_limit'
 import {
   formatBoundRange,
   formatInterval,
@@ -174,14 +185,39 @@ watch(
   { immediate: true },
 )
 
+/**
+ * With the switch off, the limit that applies once saved: the save clears the
+ * instance's own limit and leaves Talos's stored `use_default_constraints` as it is.
+ * Null: no row.
+ */
+const hintText = computed((): string | null => {
+  const row = props.row
+  if (!row) return null
+  const applied = fallbackHzLimit(row.instance?.use_default_constraints, row.defaultConstraint)
+  const labels = t.value.instanceConfig
+  switch (applied.source) {
+    case 'default':
+      return labels.constraintHintDefault
+        .replace('{min}', String(applied.min))
+        .replace('{max}', String(applied.max))
+    case 'none':
+      return labels.constraintHintNone
+    default: {
+      const exhaustive: never = applied
+      return exhaustive
+    }
+  }
+})
+
 const handleSave = () => {
+  // No use_default_constraints: the Edge never sends it, so Talos keeps the stored
+  // value (InstanceConfigRequest has no such key).
   const payload: InstanceConfigRequest = {
     initialization: {
       startup_frequency: form.startupFreq,
       auto_turn_on: form.autoTurnOn,
     },
     constraints: form.enableConstraint ? { RW_HZ: { min: form.minHz, max: form.maxHz } } : null,
-    use_default_constraints: !form.enableConstraint,
   }
   emit('save', payload)
 }
@@ -190,6 +226,9 @@ const handleSave = () => {
 <style scoped>
 .time-windows-notice {
   margin-bottom: 16px;
+}
+.constraint-hint {
+  margin-bottom: 18px;
 }
 .time-windows {
   display: flex;

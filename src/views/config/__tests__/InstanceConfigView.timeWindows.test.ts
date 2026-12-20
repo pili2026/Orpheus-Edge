@@ -272,7 +272,6 @@ describe('InstanceConfigView: time-window tags', () => {
     const payload = {
       initialization: { startup_frequency: 50, auto_turn_on: false },
       constraints: { RW_HZ: { min: 35, max: 55 } },
-      use_default_constraints: false,
     }
     wrapper.findComponent(InverterConstraintDialogStub).vm.$emit('save', payload)
     await flushPromises()
