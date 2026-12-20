@@ -362,7 +362,12 @@ const WIFI_MENU_TITLES = { 'zh-TW': 'WiFi 網絡', en: 'WiFi Networks' } as cons
 const wifiMenu = (page: Page) =>
   page.locator('.el-dropdown__popper', { has: page.locator('.dropdown-header') })
 
-/** The app starts in zh-TW and does not restore a saved language, so switch in the UI. */
+/**
+ * The app starts in zh-TW and does not restore a saved language, so switch in the UI.
+ *
+ * EXCEPTION: the app restores a saved language at startup (e2e/language.spec.ts).
+ * Each test starts with empty storage, so it still starts in zh-TW here.
+ */
 async function switchToEnglish(page: Page, width: number) {
   const drawer = page.locator('.app-nav-drawer')
   if (width < 768) {
