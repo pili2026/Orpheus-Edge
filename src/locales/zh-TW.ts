@@ -854,6 +854,10 @@ const zhTW: I18nMessages = {
     applyAllTemplates: '全部套用預設',
     applyTemplate: '套用預設',
     edit: '編輯',
+    constraintNone: '無頻率限制',
+    constraintDefaultTag: '型號預設',
+    constraintHintDefault: '未設定個別限制，將套用型號預設 {min} ~ {max} Hz。',
+    constraintHintNone: '未設定個別限制，且此實例不使用型號預設：不套用任何頻率限制。',
     timeWindows: {
       title: '時段限制',
       tag: '時段限制 ×{n}',

@@ -73,7 +73,6 @@ describe('instance_config store: scheduled_constraints across a save', () => {
     const body: InstanceConfigRequest = {
       initialization: { startup_frequency: 50, auto_turn_on: false },
       constraints: { RW_HZ: { min: 35, max: 55 } },
-      use_default_constraints: false,
     }
     await store.updateInstance('INV1', '1', body)
 

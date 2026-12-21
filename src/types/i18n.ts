@@ -870,6 +870,14 @@ export interface I18nMessages {
     applyAllTemplates: string
     applyTemplate: string
     edit: string
+    /** List: no RW_HZ limit applies (Talos has no floor beneath it). */
+    constraintNone: string
+    /** List: tag beside a range that comes from the model default. */
+    constraintDefaultTag: string
+    /** Dialog, limit switched off, model default applies. `{min}`, `{max}`: Hz. */
+    constraintHintDefault: string
+    /** Dialog, limit switched off, no limit applies. */
+    constraintHintNone: string
     /** Read-only time-window limits (Talos `scheduled_constraints`). */
     timeWindows: {
       title: string

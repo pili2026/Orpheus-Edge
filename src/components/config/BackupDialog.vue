@@ -107,6 +107,7 @@ import { useUIStore } from '@/stores/ui'
 import { useBackupStore, type Json, type JsonObject } from '@/stores/backup'
 import yaml from 'js-yaml'
 import type { ConfigType } from '@/types/config'
+import { formatLocalizedDateTime } from '@/utils/formatter'
 
 // ===== Props & Emits =====
 interface Props {
@@ -123,7 +124,7 @@ const emit = defineEmits<{
 }>()
 
 // ===== Stores =====
-const { t } = storeToRefs(useUIStore())
+const { t, locale } = storeToRefs(useUIStore())
 const backupStore = useBackupStore()
 
 // ===== State =====
@@ -210,7 +211,7 @@ const handleRestoreFromPreview = async () => {
 // ===== Helpers =====
 const formatTimestamp = (ts?: string | null) => {
   if (!ts) return 'N/A'
-  return new Date(ts).toLocaleString()
+  return formatLocalizedDateTime(ts, locale.value)
 }
 
 const formatSize = (bytes: number) => {

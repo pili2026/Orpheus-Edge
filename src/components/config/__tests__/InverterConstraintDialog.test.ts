@@ -307,7 +307,6 @@ describe('InverterConstraintDialog: time-window limits', () => {
       expect(emitted![0]![0]).toEqual({
         initialization: { startup_frequency: 50, auto_turn_on: true },
         constraints: { RW_HZ: { min: 35, max: 55 } },
-        use_default_constraints: false,
       })
       expect(Object.keys(emitted![0]![0] as object)).not.toContain('scheduled_constraints')
       expect(scheduled).toEqual(before)

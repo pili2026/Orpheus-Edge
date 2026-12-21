@@ -117,7 +117,7 @@
         {{ connectionConfig?.deviceId || '-' }}
       </el-descriptions-item>
       <el-descriptions-item :label="t.connection.connectionTime">
-        {{ connectionTime || '-' }}
+        {{ connectionTimeText }}
       </el-descriptions-item>
       <el-descriptions-item :label="t.connection.messagesReceived">
         {{ stats?.messages_received || 0 }}
@@ -156,7 +156,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, onMounted, onBeforeUnmount, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Connection, CloseBold, Refresh } from '@element-plus/icons-vue'
 import { useWebSocket } from '@/composables/useWebSocket'
@@ -167,9 +167,10 @@ import type { Device, DeviceDetails } from '@/types'
 import api from '@/services/api'
 import { deviceService } from '@/services/device'
 import { websocketService } from '@/services/websocket'
+import { formatLocalizedDateTime } from '@/utils/formatter'
 
 // ==================== Composables ====================
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { isConnected, isConnecting, connectionConfig, stats, connect, disconnect } = useWebSocket()
 const dataStore = useDataStore()
 
@@ -189,9 +190,18 @@ const availableParameters = computed(() => {
   return dataStore.deviceParameters[deviceId] || []
 })
 
-const connectionTime = ref<string>('')
+// null: not connected. Kept as a Date so the text follows a language switch.
+const connectionTime = ref<Date | null>(null)
+const connectionTimeText = computed(() =>
+  connectionTime.value ? formatLocalizedDateTime(connectionTime.value, locale.value) : '-',
+)
 const deviceDetails = ref<DeviceDetails | null>(null)
 const detailsLoading = ref(false)
+
+// Talos reports the limits in effect now, and a time window can start or end while this
+// page stays open, so the selected device's limits are read again on this interval.
+const CONSTRAINTS_REFRESH_INTERVAL_MS = 60_000
+let constraintsRefreshTimer: ReturnType<typeof setInterval> | null = null
 
 // ==================== Load device list ====================
 const loadDevices = async () => {
@@ -229,7 +239,7 @@ const handleConnect = async () => {
       autoReconnect: form.value.autoReconnect,
     })
 
-    connectionTime.value = new Date().toLocaleString('zh-TW')
+    connectionTime.value = new Date()
   } catch (error) {
     const err = error as Error
     ElMessage.error(`${t.value.connection.connectionFailed}: ${err.message}`)
@@ -239,7 +249,7 @@ const handleConnect = async () => {
 const handleDisconnect = async () => {
   try {
     await disconnect()
-    connectionTime.value = ''
+    connectionTime.value = null
     ElMessage.info(t.value.connection.disconnectSuccess)
   } catch (error) {
     const err = error as Error
@@ -275,7 +285,10 @@ const loadDeviceConstraints = async (deviceId: string) => {
   }
   detailsLoading.value = true
   try {
-    deviceDetails.value = await deviceService.getDeviceConstraints(deviceId)
+    const details = await deviceService.getDeviceConstraints(deviceId)
+    // A reply for a device that is no longer selected must not replace the current one.
+    if (form.value.deviceId !== deviceId) return
+    deviceDetails.value = details
     console.log('[ConnectionControl] Loaded device details:', deviceDetails.value)
     console.log('[ConnectionControl] Device constraints:', deviceDetails.value?.constraints)
     console.log(
@@ -296,19 +309,36 @@ const loadDeviceConstraints = async (deviceId: string) => {
 watch(
   () => form.value.deviceId,
   (newDeviceId) => {
+    stopConstraintsRefresh()
     if (newDeviceId) {
       loadDeviceConstraints(newDeviceId)
+      startConstraintsRefresh(newDeviceId)
     } else {
       deviceDetails.value = null
     }
   },
 )
 
+function startConstraintsRefresh(deviceId: string) {
+  constraintsRefreshTimer = setInterval(
+    () => loadDeviceConstraints(deviceId),
+    CONSTRAINTS_REFRESH_INTERVAL_MS,
+  )
+}
+
+function stopConstraintsRefresh() {
+  if (constraintsRefreshTimer === null) return
+  clearInterval(constraintsRefreshTimer)
+  constraintsRefreshTimer = null
+}
+
 // ==================== Lifecycle ====================
 onMounted(() => {
   // Automatically load device list
   loadDevices()
 })
+
+onBeforeUnmount(stopConstraintsRefresh)
 </script>
 
 <style scoped lang="scss">

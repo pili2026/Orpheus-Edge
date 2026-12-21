@@ -222,6 +222,15 @@ describe('InstanceConfigView', () => {
     it('adding an instance directly (single slave id) writes and marks pending', async () => {
       const wrapper = mountView()
       await flushPromises()
+      // The refetch returns the new instance, as Talos stores it; the dialog row is built from it.
+      instanceActions.fetchConfig.mockImplementationOnce(async () => {
+        instanceState.config.value!.devices.INV2!.instances['5'] = {
+          initialization: null,
+          constraints: null,
+          use_default_constraints: true,
+          pins: null,
+        }
+      })
 
       await buttonByText(wrapper, t.value.instanceConfig.addInstance).trigger('click')
       await flushPromises()
