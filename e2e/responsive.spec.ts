@@ -12,6 +12,7 @@ import {
   serveWifi,
   serveWifiPage,
 } from './fixtures/wifi'
+import { serveInstanceConfig, serveModbusConfig } from './fixtures/settings'
 
 // ==================== Responsive shell, every route, every viewport ====================
 //
@@ -56,14 +57,10 @@ const CONTENT_OVERFLOW_SKIPS: Record<string, Record<string, string>> = {
  * The same rules as (c): only page content, and a listed route that (f) no longer
  * flags fails the run. (f) is skipped nowhere else.
  * /config/instance is not listed: without a backend its tables do not render, so (f)
- * passes there; its squeezed table (f2) shows with fixtures only, under T4b.
+ * passes there. The settings pages with data are checked by their own tests below.
  */
 const CLIPPED_CONTENT_SKIPS: Record<string, Record<string, string>> = {
   'phone-390x844': {
-    // Redirects to /config/modbus, so it carries the same table.
-    '/config': 'T4b: ModbusConfigView bus table (fixed actions column leaves 130px of 200px)',
-    '/config/modbus':
-      'T4b: ModbusConfigView bus table (fixed actions column leaves 130px of 200px)',
     '/config/mqtt': 'T4a — system and MQTT settings on phones: MqttConfigView Runtime Status card',
     '/provision': 'T2b: ProvisionView edit form and MQTT registration buttons',
   },
@@ -540,7 +537,7 @@ async function settleAnimations(page: Page) {
 }
 
 /** (a), (c), (d) and (f) for the page as it is now; `state` names it in each message. */
-async function expectWifiPageFits(page: Page, state: string) {
+async function expectPageFits(page: Page, state: string) {
   const m = await page.evaluate(() => {
     const content = document.querySelector('.app-content')!
     return {
@@ -590,12 +587,12 @@ test('/debug/wifi with Wi-Fi data fits and clips nothing', async ({ page }) => {
     )
     await expect(page.locator('.wifi-status-details')).toBeVisible()
     await expect(page.locator('.configured-networks-card')).toContainText('TALOS-RESCUE')
-    await expectWifiPageFits(page, 'two columns')
+    await expectPageFits(page, 'two columns')
     return
   }
 
   await expect(page.locator('.wifi-summary-row')).toContainText(LONG_SSID)
-  await expectWifiPageFits(page, 'loaded')
+  await expectPageFits(page, 'loaded')
 
   // A full-length IPv6 address on the summary row: it ellipsizes like the SSID; the
   // full address is in the card the row expands. The page keeps it from here on.
@@ -606,7 +603,7 @@ test('/debug/wifi with Wi-Fi data fits and clips nothing', async ({ page }) => {
   await page.locator('.toolbar .el-button').click()
   const summaryIp = page.locator('.wifi-summary-row-ip')
   await expect(summaryIp).toHaveText(IPV6_ADDRESS)
-  await expectWifiPageFits(page, 'loaded, with a full-length IPv6 address')
+  await expectPageFits(page, 'loaded, with a full-length IPv6 address')
   await expect(summaryIp).toHaveCSS('text-overflow', 'ellipsis')
   // An IP that cannot shrink overflows its line without clipping anything (f) sees: it
   // runs over the badge, and the SSID beside it shrinks to nothing.
@@ -627,7 +624,7 @@ test('/debug/wifi with Wi-Fi data fits and clips nothing', async ({ page }) => {
   await page.locator('.configured-collapse .el-collapse-item__header').click()
   await expect(page.locator('.configured-networks-card')).toContainText('TALOS-RESCUE')
   await settleAnimations(page)
-  await expectWifiPageFits(page, 'status and configured networks expanded')
+  await expectPageFits(page, 'status and configured networks expanded')
 
   await page.locator('button.wifi-network-row', { hasText: LONG_SSID }).click()
   const sheet = page.locator('.connect-sheet')
@@ -636,7 +633,7 @@ test('/debug/wifi with Wi-Fi data fits and clips nothing', async ({ page }) => {
   await expect(sheet.locator('input[type="password"]')).toBeVisible()
   await settleAnimations(page)
   await expect(sheet).toBeInViewport({ ratio: 1 })
-  await expectWifiPageFits(page, 'connect sheet open')
+  await expectPageFits(page, 'connect sheet open')
 
   // Connect results, in both places one can show, for the 32-character SSID: a definite
   // rejection in the sheet; an acceptance (with its poll alert) and no response under the
@@ -666,7 +663,7 @@ test('/debug/wifi with Wi-Fi data fits and clips nothing', async ({ page }) => {
   await expect(sheetResult.locator('.connect-result-badge')).toHaveText('REJECTED')
   await expect(sheet.locator('input[type="password"]')).toHaveValue('pw-1')
   await settleAnimations(page)
-  await expectWifiPageFits(page, 'rejection in the sheet')
+  await expectPageFits(page, 'rejection in the sheet')
   const header = await sheet
     .locator('.el-drawer__header')
     .evaluate((el) => ({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }))
@@ -701,7 +698,7 @@ test('/debug/wifi with Wi-Fi data fits and clips nothing', async ({ page }) => {
   await expect(pageResult.locator('.connect-result-badge')).toHaveText('ACCEPTED')
   await expect(pageResult.locator('.el-alert', { hasText: LONG_SSID })).toBeVisible()
   await settleAnimations(page)
-  await expectWifiPageFits(page, 'acceptance under the summary row')
+  await expectPageFits(page, 'acceptance under the summary row')
 
   // (iii) No response closes the sheet too; "Result unknown" shows under the summary row.
   answer = 'no response'
@@ -713,5 +710,50 @@ test('/debug/wifi with Wi-Fi data fits and clips nothing', async ({ page }) => {
   await expect(pageResult.locator('.connect-result-badge.el-tag--info')).toBeVisible()
   await expect(pageResult.locator('.connect-result-reason')).toBeVisible()
   await settleAnimations(page)
-  await expectWifiPageFits(page, 'no response under the summary row')
+  await expectPageFits(page, 'no response under the summary row')
 })
+
+// ==================== Settings lists with data, one test per page and viewport ====================
+//
+// Without a backend /config/modbus and /config/instance render no rows, so the per-route
+// test cannot see a squeezed table or a card that clips. Here each page is served data
+// (e2e/fixtures/settings.ts) and every tab is checked with (a), (c), (d) and (f); none is
+// skippable. Below 768px every list is cards, one per row; from 768px up, tables.
+
+const SETTINGS_PAGES = [
+  { path: '/config/modbus', serve: serveModbusConfig, rowsByTab: { buses: 2, devices: 4 } },
+  {
+    path: '/config/instance',
+    serve: serveInstanceConfig,
+    // Two inverter instances, one AI and one DI module; three pin-mapping models.
+    rowsByTab: { instance: 4, pin_mapping: 3 },
+  },
+] as const
+
+for (const { path, serve, rowsByTab } of SETTINGS_PAGES) {
+  test(`${path} with data fits and clips nothing on every tab`, async ({ page }) => {
+    await stubBackend(page)
+    await serve(page)
+    await page.goto(path)
+    await settle(page)
+    const { width } = page.viewportSize()!
+
+    for (const [tab, rows] of Object.entries(rowsByTab)) {
+      await page.locator(`#tab-${tab}`).click()
+      const pane = page.locator(`#pane-${tab}`)
+      await expect(pane).toBeVisible()
+      if (width < 768) {
+        await expect(pane.locator('.config-record'), `${tab}: one card per row`).toHaveCount(rows)
+        await expect(pane.locator('.el-table'), `${tab}: no table below 768px`).toHaveCount(0)
+      } else {
+        await expect(
+          pane.locator('.el-table__body-wrapper tbody tr'),
+          `${tab}: one table row per row`,
+        ).toHaveCount(rows)
+        await expect(pane.locator('.config-record'), `${tab}: no cards from 768px`).toHaveCount(0)
+      }
+      await settleAnimations(page)
+      await expectPageFits(page, `${path}, ${tab} tab`)
+    }
+  })
+}

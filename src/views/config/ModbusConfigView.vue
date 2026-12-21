@@ -614,6 +614,7 @@ const getDeviceTypeColor = (type: string): TagType => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   margin-bottom: 20px;
 }
 .header-left {
@@ -628,6 +629,7 @@ const getDeviceTypeColor = (type: string): TagType => {
 }
 .header-right {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 .metadata-card {
