@@ -1,5 +1,5 @@
 import { mount, flushPromises, enableAutoUnmount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, defineComponent, h, ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import InstanceConfigView from '@/views/config/InstanceConfigView.vue'
@@ -30,6 +30,17 @@ import {
   PinMappingViewDialogStub,
   buttonByText,
 } from './configViewHarness'
+import { installMatchMedia, type MatchMediaStub } from '@/test-utils/matchMedia'
+
+// The settings views pick tables or cards by useBreakpoint, which needs matchMedia.
+// Every test here runs at a laptop width, where the tables render.
+let media: MatchMediaStub
+beforeAll(() => {
+  media = installMatchMedia(1366)
+})
+afterAll(() => {
+  media.uninstall()
+})
 
 // ==================== Time-window tags in the inverter list ====================
 //

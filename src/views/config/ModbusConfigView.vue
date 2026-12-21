@@ -141,7 +141,42 @@
           </el-button>
         </div>
 
-        <el-table :data="busList" stripe style="width: 100%">
+        <ConfigRecordList
+          v-if="isXs"
+          :records="busList"
+          :record-key="(bus) => bus.name"
+          data-testid="bus-records"
+        >
+          <template #title="{ record }">{{ record.name }}</template>
+          <template #fields="{ record }">
+            <ConfigRecordField :label="t.config.bus.port">{{ record.port }}</ConfigRecordField>
+            <ConfigRecordField :label="t.config.bus.baudrate">
+              {{ record.baudrate }}
+            </ConfigRecordField>
+            <ConfigRecordField :label="t.config.bus.timeout">{{
+              record.timeout
+            }}</ConfigRecordField>
+            <ConfigRecordField :label="t.config.bus.devices">
+              {{ getDeviceCountForBus(record.name) }}
+            </ConfigRecordField>
+          </template>
+          <template #actions="{ record }">
+            <el-button size="small" :icon="Edit" @click="showBusDialog(record)">
+              {{ t.config.bus.edit }}
+            </el-button>
+            <el-popconfirm
+              :title="t.config.bus.deleteConfirm"
+              @confirm="handleDeleteBus(record.name)"
+            >
+              <template #reference>
+                <el-button size="small" type="danger" :icon="Delete">
+                  {{ t.config.bus.delete }}
+                </el-button>
+              </template>
+            </el-popconfirm>
+          </template>
+        </ConfigRecordList>
+        <el-table v-else :data="busList" stripe style="width: 100%">
           <el-table-column prop="name" :label="t.config.bus.name" width="150" />
           <el-table-column prop="port" :label="t.config.bus.port" width="200" />
           <el-table-column prop="baudrate" :label="t.config.bus.baudrate" width="120" />
@@ -179,7 +214,45 @@
           </el-button>
         </div>
 
-        <el-table :data="devices" stripe style="width: 100%">
+        <ConfigRecordList
+          v-if="isXs"
+          :records="devices"
+          :record-key="(device) => `${device.model}:${device.slave_id}`"
+          data-testid="device-records"
+        >
+          <template #title="{ record }">{{ getDeviceDisplayName(record) }}</template>
+          <template #fields="{ record }">
+            <ConfigRecordField :label="t.config.device.model">{{ record.model }}</ConfigRecordField>
+            <ConfigRecordField :label="t.config.device.type">
+              <el-tag :type="getDeviceTypeColor(record.type)" size="small">
+                {{ getDeviceTypeLabel(record.type) }}
+              </el-tag>
+            </ConfigRecordField>
+            <ConfigRecordField :label="t.config.device.slaveId">
+              {{ record.slave_id }}
+            </ConfigRecordField>
+            <ConfigRecordField :label="t.config.device.bus">{{ record.bus }}</ConfigRecordField>
+            <ConfigRecordField :label="t.config.device.purpose">
+              {{ getModeString(record.modes, 'purpose') }}
+            </ConfigRecordField>
+          </template>
+          <template #actions="{ record }">
+            <el-button size="small" :icon="Edit" @click="openDeviceDialog(record)">
+              {{ t.config.bus.edit }}
+            </el-button>
+            <el-popconfirm
+              :title="t.config.device.deleteConfirm"
+              @confirm="handleDeleteDevice(record.model, record.slave_id)"
+            >
+              <template #reference>
+                <el-button size="small" type="danger" :icon="Delete">
+                  {{ t.config.bus.delete }}
+                </el-button>
+              </template>
+            </el-popconfirm>
+          </template>
+        </ConfigRecordList>
+        <el-table v-else :data="devices" stripe style="width: 100%">
           <el-table-column :label="t.config.device.displayName" width="220">
             <template #default="{ row }">
               {{ getDeviceDisplayName(row) }}
@@ -290,6 +363,9 @@ import { useConfigIOStore } from '@/stores/config_io'
 import { useInstanceConfigStore } from '@/stores/instance_config'
 import DeviceDialog from '@/components/config/DeviceDialog.vue'
 import BackupDialog from '@/components/config/BackupDialog.vue'
+import ConfigRecordField from '@/components/config/ConfigRecordField.vue'
+import ConfigRecordList from '@/components/config/ConfigRecordList.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useTalosRestart } from '@/composables/useTalosRestart'
 import { useRestartStore } from '@/stores/restart'
 
@@ -302,6 +378,11 @@ const configIOStore = useConfigIOStore()
 const instanceConfigStore = useInstanceConfigStore()
 const restartStore = useRestartStore()
 const { metadata, devices, busList, isLoading } = storeToRefs(configStore)
+
+// ===== Layout =====
+// xs: the bus and device tables render as cards (ConfigRecordList); sm and up keep the tables.
+const { tier } = useBreakpoint()
+const isXs = computed(() => tier.value === 'xs')
 
 // ===== Restart (shared) =====
 const restartI18n = computed(() => ({

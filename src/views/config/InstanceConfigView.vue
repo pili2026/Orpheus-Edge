@@ -135,7 +135,57 @@
             <template #header>
               <span class="section-title">{{ t.instanceConfig.inverters }}</span>
             </template>
-            <el-table :data="inverterEntries" stripe style="width: 100%">
+            <ConfigRecordList
+              v-if="isXs"
+              :records="inverterEntries"
+              :record-key="entryKey"
+              data-testid="inverter-records"
+            >
+              <template #title="{ record }">{{ record.model }}</template>
+              <template #fields="{ record }">
+                <ConfigRecordField :label="t.instanceConfig.slaveId">
+                  <span v-if="record.isEmpty" class="text-muted">{{
+                    t.instanceConfig.noInstance
+                  }}</span>
+                  <span v-else>{{ record.slaveId }}</span>
+                </ConfigRecordField>
+                <template v-if="!record.isEmpty">
+                  <ConfigRecordField :label="t.instanceConfig.startupFreq">
+                    {{ record.instance.initialization?.startup_frequency ?? '—' }}
+                  </ConfigRecordField>
+                  <ConfigRecordField :label="t.instanceConfig.autoTurnOn">
+                    <el-tag
+                      :type="record.instance.initialization?.auto_turn_on ? 'success' : 'info'"
+                      size="small"
+                    >
+                      {{ record.instance.initialization?.auto_turn_on ? 'ON' : 'OFF' }}
+                    </el-tag>
+                  </ConfigRecordField>
+                  <ConfigRecordField :label="t.instanceConfig.constraint">
+                    <InverterConstraintSummary
+                      :instance="record.instance"
+                      :default-constraint="record.defaultConstraint"
+                      :time-windows="record.timeWindows"
+                    />
+                  </ConfigRecordField>
+                </template>
+              </template>
+              <template #actions="{ record }">
+                <el-button
+                  v-if="record.isEmpty"
+                  size="small"
+                  type="primary"
+                  :icon="Plus"
+                  @click="openAddInstanceDialog(record, 'inverter')"
+                >
+                  {{ t.instanceConfig.addInstance }}
+                </el-button>
+                <el-button v-else size="small" :icon="Edit" @click="openInverterDialog(record)">
+                  {{ t.instanceConfig.edit }}
+                </el-button>
+              </template>
+            </ConfigRecordList>
+            <el-table v-else :data="inverterEntries" stripe style="width: 100%">
               <el-table-column prop="model" :label="t.instanceConfig.model" width="160" />
               <el-table-column :label="t.instanceConfig.slaveId" width="120">
                 <template #default="{ row }">
@@ -166,54 +216,12 @@
                    table scrolls rather than squeezing the range and its time-window tags. -->
               <el-table-column :label="t.instanceConfig.constraint" min-width="150">
                 <template #default="{ row }">
-                  <template v-if="!row.isEmpty">
-                    <span v-if="row.instance.constraints?.RW_HZ">
-                      {{ row.instance.constraints.RW_HZ.min }} ~
-                      {{ row.instance.constraints.RW_HZ.max }} Hz
-                    </span>
-                    <span v-else-if="row.defaultConstraint">
-                      {{ row.defaultConstraint.min }} ~ {{ row.defaultConstraint.max }} Hz
-                      <el-tag size="small" type="info" style="margin-left: 4px">default</el-tag>
-                    </span>
-                    <span v-else class="text-muted">60 Hz (system)</span>
-                    <span
-                      v-if="row.timeWindows"
-                      class="time-window-tags"
-                      data-testid="time-window-tags"
-                    >
-                      <el-tag
-                        :type="row.timeWindows.display.tagType"
-                        size="small"
-                        data-testid="time-windows-tag"
-                      >
-                        {{ timeWindowsTagText(row.timeWindows) }}
-                      </el-tag>
-                      <el-tag
-                        v-if="row.timeWindows.display.locked"
-                        type="info"
-                        size="small"
-                        data-testid="time-windows-locked-tag"
-                      >
-                        {{ t.instanceConfig.timeWindows.lockedTag }}
-                      </el-tag>
-                      <el-tag
-                        v-if="
-                          row.timeWindows.display.tag === 'count' &&
-                          row.timeWindows.findings.length > 0
-                        "
-                        type="warning"
-                        size="small"
-                        data-testid="time-windows-findings-tag"
-                      >
-                        {{
-                          t.instanceConfig.timeWindows.findingsTag.replace(
-                            '{n}',
-                            String(row.timeWindows.findings.length),
-                          )
-                        }}
-                      </el-tag>
-                    </span>
-                  </template>
+                  <InverterConstraintSummary
+                    v-if="!row.isEmpty"
+                    :instance="row.instance"
+                    :default-constraint="row.defaultConstraint"
+                    :time-windows="row.timeWindows"
+                  />
                   <span v-else class="text-muted">—</span>
                 </template>
               </el-table-column>
@@ -241,7 +249,41 @@
             <template #header>
               <span class="section-title">{{ t.instanceConfig.aiModules }}</span>
             </template>
-            <el-table :data="aiModuleEntries" stripe style="width: 100%">
+            <ConfigRecordList
+              v-if="isXs"
+              :records="aiModuleEntries"
+              :record-key="entryKey"
+              data-testid="ai-module-records"
+            >
+              <template #title="{ record }">{{ record.model }}</template>
+              <template #fields="{ record }">
+                <ConfigRecordField :label="t.instanceConfig.slaveId">
+                  <span v-if="record.isEmpty" class="text-muted">{{
+                    t.instanceConfig.noInstance
+                  }}</span>
+                  <span v-else>{{ record.slaveId }}</span>
+                </ConfigRecordField>
+                <ConfigRecordField v-if="!record.isEmpty" :label="t.instanceConfig.pins">
+                  <span v-if="hasPins(record)">{{ pinNamesText(record) }}</span>
+                  <span v-else class="text-muted">—</span>
+                </ConfigRecordField>
+              </template>
+              <template #actions="{ record }">
+                <el-button
+                  v-if="record.isEmpty"
+                  size="small"
+                  type="primary"
+                  :icon="Plus"
+                  @click="openAddInstanceDialog(record, 'ai')"
+                >
+                  {{ t.instanceConfig.addInstance }}
+                </el-button>
+                <el-button v-else size="small" :icon="Edit" @click="openPinDialog(record, 'ai')">
+                  {{ t.instanceConfig.editPins }}
+                </el-button>
+              </template>
+            </ConfigRecordList>
+            <el-table v-else :data="aiModuleEntries" stripe style="width: 100%">
               <el-table-column prop="model" :label="t.instanceConfig.model" width="160" />
               <el-table-column :label="t.instanceConfig.slaveId" width="100">
                 <template #default="{ row }">
@@ -254,9 +296,7 @@
               <el-table-column :label="t.instanceConfig.pins">
                 <template #default="{ row }">
                   <span v-if="row.isEmpty" class="text-muted">—</span>
-                  <span v-else-if="row.instance.pins && Object.keys(row.instance.pins).length > 0">
-                    {{ Object.keys(row.instance.pins).join(', ') }}
-                  </span>
+                  <span v-else-if="hasPins(row)">{{ pinNamesText(row) }}</span>
                   <span v-else class="text-muted">—</span>
                 </template>
               </el-table-column>
@@ -284,7 +324,41 @@
             <template #header>
               <span class="section-title">{{ t.instanceConfig.diModules }}</span>
             </template>
-            <el-table :data="diModuleEntries" stripe style="width: 100%">
+            <ConfigRecordList
+              v-if="isXs"
+              :records="diModuleEntries"
+              :record-key="entryKey"
+              data-testid="di-module-records"
+            >
+              <template #title="{ record }">{{ record.model }}</template>
+              <template #fields="{ record }">
+                <ConfigRecordField :label="t.instanceConfig.slaveId">
+                  <span v-if="record.isEmpty" class="text-muted">{{
+                    t.instanceConfig.noInstance
+                  }}</span>
+                  <span v-else>{{ record.slaveId }}</span>
+                </ConfigRecordField>
+                <ConfigRecordField v-if="!record.isEmpty" :label="t.instanceConfig.pins">
+                  <span v-if="hasPins(record)">{{ pinRemarksText(record) }}</span>
+                  <span v-else class="text-muted">—</span>
+                </ConfigRecordField>
+              </template>
+              <template #actions="{ record }">
+                <el-button
+                  v-if="record.isEmpty"
+                  size="small"
+                  type="primary"
+                  :icon="Plus"
+                  @click="openAddInstanceDialog(record, 'di')"
+                >
+                  {{ t.instanceConfig.addInstance }}
+                </el-button>
+                <el-button v-else size="small" :icon="Edit" @click="openPinDialog(record, 'di')">
+                  {{ t.instanceConfig.editPins }}
+                </el-button>
+              </template>
+            </ConfigRecordList>
+            <el-table v-else :data="diModuleEntries" stripe style="width: 100%">
               <el-table-column prop="model" :label="t.instanceConfig.model" width="160" />
               <el-table-column :label="t.instanceConfig.slaveId" width="100">
                 <template #default="{ row }">
@@ -297,13 +371,7 @@
               <el-table-column :label="t.instanceConfig.pins">
                 <template #default="{ row }">
                   <span v-if="row.isEmpty" class="text-muted">—</span>
-                  <span v-else-if="row.instance.pins && Object.keys(row.instance.pins).length > 0">
-                    {{
-                      Object.entries(row.instance.pins)
-                        .map(([k, v]: [string, any]) => `${k}: ${v.remark ?? '—'}`)
-                        .join(', ')
-                    }}
-                  </span>
+                  <span v-else-if="hasPins(row)">{{ pinRemarksText(row) }}</span>
                   <span v-else class="text-muted">—</span>
                 </template>
               </el-table-column>
@@ -331,7 +399,46 @@
       <!-- Tab 2: Pin Mapping -->
       <el-tab-pane label="Pin Mapping" name="pin_mapping">
         <div v-loading="pinMappingStore.isLoading" style="min-height: 200px">
-          <el-table :data="pinMappingStore.models" stripe style="width: 100%">
+          <ConfigRecordList
+            v-if="isXs"
+            :records="pinMappingStore.models"
+            :record-key="(model) => model.model"
+            data-testid="pin-mapping-records"
+          >
+            <template #title="{ record }">{{ record.model }}</template>
+            <!-- No 描述 field: the table's 描述 falls back to the model, since Talos's model
+                 list carries no description, and the card's title already shows the model. -->
+            <template #fields="{ record }">
+              <ConfigRecordField label="來源">
+                <el-tag :type="record.source === 'override' ? 'success' : 'info'" size="small">
+                  {{ record.source }}
+                </el-tag>
+              </ConfigRecordField>
+            </template>
+            <template #actions="{ record }">
+              <el-button size="small" :icon="View" @click="openPinMappingDialog(record.model)">
+                {{ t.common.view }}
+              </el-button>
+              <el-button
+                size="small"
+                :icon="Download"
+                @click="handleExportPinMapping(record.model)"
+              >
+                {{ t.config.exportConfig }}
+              </el-button>
+              <el-upload
+                :show-file-list="false"
+                accept=".yml,.yaml"
+                :before-upload="(file: File) => handleImportPinMapping(file, record.model)"
+                style="display: inline-block"
+              >
+                <el-button size="small" :icon="Upload" :loading="configIOStore.isImporting">
+                  {{ t.config.importConfig }}
+                </el-button>
+              </el-upload>
+            </template>
+          </ConfigRecordList>
+          <el-table v-else :data="pinMappingStore.models" stripe style="width: 100%">
             <el-table-column prop="model" label="Model" width="200" />
             <el-table-column label="來源" width="120">
               <template #default="{ row }">
@@ -442,9 +549,13 @@ import {
 import { ElMessage } from 'element-plus'
 
 import BackupDialog from '@/components/config/BackupDialog.vue'
+import ConfigRecordField from '@/components/config/ConfigRecordField.vue'
+import ConfigRecordList from '@/components/config/ConfigRecordList.vue'
 import InverterConstraintDialog from '@/components/config/InverterConstraintDialog.vue'
+import InverterConstraintSummary from '@/components/config/InverterConstraintSummary.vue'
 import PinConfigDialog from '@/components/config/PinConfigDialog.vue'
 import PinMappingViewDialog from '@/components/config/PinMappingViewDialog.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useTalosRestart } from '@/composables/useTalosRestart'
 import { useUIStore } from '@/stores/ui'
 import { useConfigIOStore } from '@/stores/config_io'
@@ -461,6 +572,11 @@ const store = useInstanceConfigStore()
 const configIOStore = useConfigIOStore()
 const pinMappingStore = usePinMappingStore()
 const restartStore = useRestartStore()
+
+// ===== Layout =====
+// xs: each table's rows render as cards (ConfigRecordList); sm and up keep the tables.
+const { tier } = useBreakpoint()
+const isXs = computed(() => tier.value === 'xs')
 
 // ===== Tab =====
 const activeTab = ref<'instance' | 'pin_mapping'>('instance')
@@ -527,24 +643,6 @@ type DeviceEntry = {
   timeWindows: TimeWindowsView | null
 }
 
-/** The main tag: the window count, or the unreadable / unrecognised headline. */
-const timeWindowsTagText = (view: TimeWindowsView): string => {
-  const labels = t.value.instanceConfig.timeWindows
-  const tag = view.display.tag
-  switch (tag) {
-    case 'count':
-      return labels.tag.replace('{n}', String(view.windows.length))
-    case 'unreadable':
-      return labels.unreadableTag
-    case 'unrecognised':
-      return labels.unrecognisedState
-    default: {
-      const exhaustive: never = tag
-      return exhaustive
-    }
-  }
-}
-
 const buildEntries = (models: string[]): DeviceEntry[] => {
   if (!store.config) return []
   const entries: DeviceEntry[] = []
@@ -580,6 +678,19 @@ const buildEntries = (models: string[]): DeviceEntry[] => {
 const inverterEntries = computed(() => buildEntries(store.inverterModels))
 const aiModuleEntries = computed(() => buildEntries(store.aiModels))
 const diModuleEntries = computed(() => buildEntries(store.diModels))
+
+const entryKey = (entry: DeviceEntry) => `${entry.model}:${entry.slaveId}`
+
+const hasPins = (entry: DeviceEntry) => Object.keys(entry.instance.pins ?? {}).length > 0
+
+/** AI module pins as the list shows them: the pin names. */
+const pinNamesText = (entry: DeviceEntry) => Object.keys(entry.instance.pins ?? {}).join(', ')
+
+/** DI module pins as the list shows them: each pin with its remark. */
+const pinRemarksText = (entry: DeviceEntry) =>
+  Object.entries(entry.instance.pins ?? {})
+    .map(([pin, pinConfig]) => `${pin}: ${pinConfig.remark ?? '—'}`)
+    .join(', ')
 
 // ===== Actions =====
 const handleRefresh = async () => {
@@ -820,13 +931,6 @@ onMounted(async () => {
 .text-muted {
   color: #909399;
   font-size: 13px;
-}
-.time-window-tags {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-left: 4px;
-  vertical-align: middle;
 }
 .restarting-content {
   display: flex;
