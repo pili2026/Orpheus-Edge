@@ -1,16 +1,16 @@
 <template>
   <el-dialog
     :model-value="visible"
-    :title="isEdit ? t.config.device.editDevice : t.config.device.addDevice"
+    :title="isEdit ? t('config.device.editDevice') : t('config.device.addDevice')"
     width="700px"
     @close="handleClose"
   >
     <el-form ref="formRef" :model="form" :rules="rules" label-width="120px" label-position="left">
       <!-- ===== Step 1: Select Type（for filter）===== -->
-      <el-form-item :label="t.config.device.selectType" prop="typeFilter">
+      <el-form-item :label="t('config.device.selectType')" prop="typeFilter">
         <el-select
           v-model="form.typeFilter"
-          :placeholder="t.config.device.selectTypePlaceholder"
+          :placeholder="t('config.device.selectTypePlaceholder')"
           @change="handleTypeFilterChange"
           style="width: 100%"
           clearable
@@ -32,11 +32,11 @@
       </el-form-item>
 
       <!-- ===== Step 2: Select Model ===== -->
-      <el-form-item :label="t.config.device.selectModel" prop="selectedDriver">
+      <el-form-item :label="t('config.device.selectModel')" prop="selectedDriver">
         <el-select
           v-model="form.selectedDriver"
           filterable
-          :placeholder="t.config.device.selectModelPlaceholder"
+          :placeholder="t('config.device.selectModelPlaceholder')"
           :disabled="!form.typeFilter && filteredDrivers.length === 0"
           @change="handleDriverChange"
           style="width: 100%"
@@ -54,35 +54,35 @@
           </el-option>
         </el-select>
         <div v-if="!form.typeFilter" class="form-item-tip">
-          {{ t.config.device.selectTypeFirst }}
+          {{ t('config.device.selectTypeFirst') }}
         </div>
       </el-form-item>
 
       <!-- ===== Auto-filled Fields ===== -->
-      <el-divider content-position="left">{{ t.config.device.autoFilled }}</el-divider>
+      <el-divider content-position="left">{{ t('config.device.autoFilled') }}</el-divider>
 
-      <el-form-item :label="t.config.device.model">
+      <el-form-item :label="t('config.device.model')">
         <el-input
           v-model="form.model"
           readonly
           disabled
-          :placeholder="t.config.device.willAutoFill"
+          :placeholder="t('config.device.willAutoFill')"
         />
       </el-form-item>
 
-      <el-form-item :label="t.config.device.type">
+      <el-form-item :label="t('config.device.type')">
         <el-tag v-if="form.type" :type="getDriverTypeColor(form.type)">
           {{ getDriverTypeLabel(form.type) }}
         </el-tag>
-        <span v-else class="placeholder-text">{{ t.config.device.willAutoFill }}</span>
+        <span v-else class="placeholder-text">{{ t('config.device.willAutoFill') }}</span>
       </el-form-item>
 
-      <el-form-item :label="t.config.device.driverFile">
+      <el-form-item :label="t('config.device.driverFile')">
         <el-input
           v-model="form.model_file"
           readonly
           disabled
-          :placeholder="t.config.device.willAutoFill"
+          :placeholder="t('config.device.willAutoFill')"
         >
           <template #prefix>
             <el-icon><Document /></el-icon>
@@ -91,13 +91,13 @@
       </el-form-item>
 
       <!-- ===== Manual Input Fields ===== -->
-      <el-divider content-position="left">{{ t.config.device.manualInput }}</el-divider>
+      <el-divider content-position="left">{{ t('config.device.manualInput') }}</el-divider>
 
       <!-- Bus Select -->
-      <el-form-item :label="t.config.device.bus" prop="bus">
+      <el-form-item :label="t('config.device.bus')" prop="bus">
         <el-select
           v-model="form.bus"
-          :placeholder="t.config.device.busRequired"
+          :placeholder="t('config.device.busRequired')"
           style="width: 100%"
         >
           <el-option
@@ -114,7 +114,7 @@
         </el-select>
       </el-form-item>
 
-      <el-form-item :label="t.config.device.slaveId" prop="slave_id">
+      <el-form-item :label="t('config.device.slaveId')" prop="slave_id">
         <el-input-number
           v-model="form.slave_id"
           :min="1"
@@ -126,14 +126,15 @@
         <el-alert v-if="duplicateDevice" type="error" :closable="false" style="margin-top: 8px">
           <template #title>
             <el-icon style="vertical-align: middle"><WarningFilled /></el-icon>
-            {{ t.config.device.duplicateSlaveId }}
+            {{ t('config.device.duplicateSlaveId') }}
           </template>
           <div class="duplicate-detail">
             {{
-              t.config.device.duplicateSlaveIdDetail
-                .replace('{bus}', form.bus)
-                .replace('{slaveId}', form.slave_id.toString())
-                .replace('{device}', getDeviceDisplayName(duplicateDevice))
+              t('config.device.duplicateSlaveIdDetail', {
+                bus: form.bus,
+                slaveId: form.slave_id,
+                device: getDeviceDisplayName(duplicateDevice),
+              })
             }}
           </div>
         </el-alert>
@@ -142,7 +143,7 @@
       <!-- ===== Modes (Optional) ===== -->
       <el-divider content-position="left">
         <el-button text @click="modesExpanded = !modesExpanded" style="font-size: 14px">
-          {{ t.config.device.modes.title }}
+          {{ t('config.device.modes.title') }}
           <el-icon style="margin-left: 4px">
             <component :is="modesExpanded ? ArrowUp : ArrowDown" />
           </el-icon>
@@ -151,39 +152,39 @@
 
       <el-collapse-transition>
         <div v-show="modesExpanded" class="modes-section">
-          <el-form-item :label="t.config.device.modes.name">
+          <el-form-item :label="t('config.device.modes.name')">
             <el-input
               v-model="form.modes.name"
-              :placeholder="t.config.device.modes.namePlaceholder"
+              :placeholder="t('config.device.modes.namePlaceholder')"
             />
-            <div class="form-item-tip">{{ t.config.device.modes.nameTip }}</div>
+            <div class="form-item-tip">{{ t('config.device.modes.nameTip') }}</div>
           </el-form-item>
 
-          <el-form-item :label="t.config.device.modes.purpose">
+          <el-form-item :label="t('config.device.modes.purpose')">
             <el-input
               v-model="form.modes.purpose"
-              :placeholder="t.config.device.modes.purposePlaceholder"
+              :placeholder="t('config.device.modes.purposePlaceholder')"
             />
-            <div class="form-item-tip">{{ t.config.device.modes.purposeTip }}</div>
+            <div class="form-item-tip">{{ t('config.device.modes.purposeTip') }}</div>
           </el-form-item>
 
-          <el-form-item :label="t.config.device.modes.customFields">
+          <el-form-item :label="t('config.device.modes.customFields')">
             <el-input
               v-model="form.modes.custom"
               type="textarea"
               :rows="3"
-              :placeholder="t.config.device.modes.customPlaceholder"
+              :placeholder="t('config.device.modes.customPlaceholder')"
             />
-            <div class="form-item-tip">{{ t.config.device.modes.customTip }}</div>
+            <div class="form-item-tip">{{ t('config.device.modes.customTip') }}</div>
           </el-form-item>
         </div>
       </el-collapse-transition>
     </el-form>
 
     <template #footer>
-      <el-button @click="handleClose">{{ t.config.common.cancel }}</el-button>
+      <el-button @click="handleClose">{{ t('config.common.cancel') }}</el-button>
       <el-button type="primary" @click="handleSubmit" :disabled="!canSubmit">
-        {{ t.config.common.save }}
+        {{ t('config.common.save') }}
       </el-button>
     </template>
   </el-dialog>
@@ -191,10 +192,9 @@
 
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import { storeToRefs } from 'pinia'
+import { useI18n } from 'vue-i18n'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { Document, ArrowDown, ArrowUp, WarningFilled } from '@element-plus/icons-vue'
-import { useUIStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/modbus_config'
 import type { ModbusDevice } from '@/stores/modbus_config'
 import axios from 'axios'
@@ -216,7 +216,7 @@ const emit = defineEmits<{
 }>()
 
 // ===== Stores =====
-const { t } = storeToRefs(useUIStore())
+const { t, te } = useI18n()
 const configStore = useConfigStore()
 
 // ===== Data =====
@@ -252,14 +252,14 @@ const availableBuses = computed(() => configStore.busList)
 
 const availableTypes = computed(() => {
   const types = [
-    { value: 'inverter', label: t.value.config.device.types.inverter, color: 'warning' },
-    { value: 'power_meter', label: t.value.config.device.types.power_meter, color: 'success' },
-    { value: 'ai_module', label: t.value.config.device.types.ai_module, color: 'info' },
-    { value: 'di_module', label: t.value.config.device.types.di_module, color: 'info' },
-    { value: 'io_module', label: t.value.config.device.types.io_module, color: '' },
-    { value: 'sensor', label: t.value.config.device.types.sensor, color: 'primary' },
-    { value: 'panel_meter', label: t.value.config.device.types.panel_meter, color: 'primary' },
-    { value: 'other', label: t.value.config.device.types.other, color: 'info' },
+    { value: 'inverter', label: t('config.device.types.inverter'), color: 'warning' },
+    { value: 'power_meter', label: t('config.device.types.power_meter'), color: 'success' },
+    { value: 'ai_module', label: t('config.device.types.ai_module'), color: 'info' },
+    { value: 'di_module', label: t('config.device.types.di_module'), color: 'info' },
+    { value: 'io_module', label: t('config.device.types.io_module'), color: '' },
+    { value: 'sensor', label: t('config.device.types.sensor'), color: 'primary' },
+    { value: 'panel_meter', label: t('config.device.types.panel_meter'), color: 'primary' },
+    { value: 'other', label: t('config.device.types.other'), color: 'info' },
   ]
   return types.filter((type) => getDriverCountByType(type.value) > 0)
 })
@@ -298,10 +298,10 @@ const getDriverCountByType = (type: string): number => {
 }
 
 const rules = computed<FormRules>(() => ({
-  typeFilter: [{ required: true, message: t.value.config.device.selectTypeRequired }],
-  selectedDriver: [{ required: true, message: t.value.config.device.selectDriverRequired }],
-  slave_id: [{ required: true, message: t.value.config.device.slaveIdRequired }],
-  bus: [{ required: true, message: t.value.config.device.busRequired }],
+  typeFilter: [{ required: true, message: t('config.device.selectTypeRequired') }],
+  selectedDriver: [{ required: true, message: t('config.device.selectDriverRequired') }],
+  slave_id: [{ required: true, message: t('config.device.slaveIdRequired') }],
+  bus: [{ required: true, message: t('config.device.busRequired') }],
 }))
 
 // ===== Methods =====
@@ -334,7 +334,9 @@ const handleDriverChange = (modelName: string) => {
 }
 
 const getDriverTypeLabel = (type: string): string => {
-  return t.value.config.device.types[type] || type
+  // The type comes from Talos; one this build has no name for is shown as sent.
+  const key = `config.device.types.${type}`
+  return te(key) ? t(key) : type
 }
 
 const getDriverTypeColor = (type: string): string => {
@@ -363,10 +365,9 @@ const handleSubmit = async () => {
 
     if (duplicateDevice.value) {
       ElMessage.error(
-        t.value.config.device.duplicateSlaveIdError.replace(
-          '{device}',
-          getDeviceDisplayName(duplicateDevice.value),
-        ),
+        t('config.device.duplicateSlaveIdError', {
+          device: getDeviceDisplayName(duplicateDevice.value),
+        }),
       )
       return
     }
@@ -380,7 +381,7 @@ const handleSubmit = async () => {
         const customFields = JSON.parse(form.value.modes.custom)
         Object.assign(modes, customFields)
       } catch (error) {
-        ElMessage.error(t.value.config.device.modes.invalidJson)
+        ElMessage.error(t('config.device.modes.invalidJson'))
         return
       }
     }

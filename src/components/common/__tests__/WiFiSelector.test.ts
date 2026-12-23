@@ -11,7 +11,7 @@ vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 import api from '@/services/api'
 import WiFiSelector from '@/components/common/WiFiSelector.vue'
 import { useUIStore } from '@/stores/ui'
-import en from '@/locales/en'
+import en from '@/i18n/locales/en'
 
 const getMock = vi.mocked(api.get)
 

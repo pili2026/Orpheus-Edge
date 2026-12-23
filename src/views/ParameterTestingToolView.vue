@@ -4,15 +4,15 @@
     <el-card class="header-card" shadow="never">
       <div class="header-content">
         <div class="title-section">
-          <h2>{{ t.parameterTool.title }}</h2>
-          <el-tag type="info" size="small">{{ t.parameterTool.subtitle }}</el-tag>
+          <h2>{{ t('parameterTool.title') }}</h2>
+          <el-tag type="info" size="small">{{ t('parameterTool.subtitle') }}</el-tag>
         </div>
         <el-button
           :icon="Refresh"
           circle
           @click="loadDevices"
           :loading="loadingDevices"
-          :title="t.parameterTool.refresh"
+          :title="t('parameterTool.refresh')"
         />
       </div>
     </el-card>
@@ -21,7 +21,7 @@
     <el-card class="device-selection" shadow="hover">
       <template #header>
         <div class="card-header">
-          <span>{{ t.parameterTool.deviceSelection }}</span>
+          <span>{{ t('parameterTool.deviceSelection') }}</span>
           <el-tag v-if="selectedDevice" type="success" size="small">
             {{ selectedDevice.device_id }}
           </el-tag>
@@ -30,7 +30,7 @@
 
       <el-select
         v-model="selectedDeviceId"
-        :placeholder="t.parameterTool.selectDevice"
+        :placeholder="t('parameterTool.selectDevice')"
         size="large"
         filterable
         @change="onDeviceChange"
@@ -59,14 +59,14 @@
         <template #header>
           <div class="card-header">
             <el-icon><Document /></el-icon>
-            <span>{{ t.parameterTool.readSingle }}</span>
+            <span>{{ t('parameterTool.readSingle') }}</span>
           </div>
         </template>
 
         <div class="operation-form">
           <el-select
             v-model="singleParameter"
-            :placeholder="t.parameterTool.selectParameter"
+            :placeholder="t('parameterTool.selectParameter')"
             filterable
             allow-create
             style="width: 100%"
@@ -86,7 +86,7 @@
             :disabled="!singleParameter"
             style="width: 100%"
           >
-            {{ t.parameterTool.read }}
+            {{ t('parameterTool.read') }}
           </el-button>
 
           <!-- Single Read Result -->
@@ -130,14 +130,14 @@
         <template #header>
           <div class="card-header">
             <el-icon><List /></el-icon>
-            <span>{{ t.parameterTool.readMultiple }}</span>
+            <span>{{ t('parameterTool.readMultiple') }}</span>
           </div>
         </template>
 
         <div class="operation-form">
           <el-select
             v-model="multipleParameters"
-            :placeholder="t.parameterTool.selectParameters"
+            :placeholder="t('parameterTool.selectParameters')"
             filterable
             multiple
             allow-create
@@ -160,14 +160,14 @@
             :disabled="multipleParameters.length === 0"
             style="width: 100%"
           >
-            {{ t.parameterTool.read }} ({{ multipleParameters.length }})
+            {{ t('parameterTool.read') }} ({{ multipleParameters.length }})
           </el-button>
 
           <!-- Multiple Read Results -->
           <div v-if="multipleResult" class="result-box">
             <el-alert :type="getMultipleResultType(multipleResult)" :closable="false" show-icon>
               <template #title>
-                {{ t.parameterTool.readResults }}: {{ multipleResult.success_count }} /
+                {{ t('parameterTool.readResults') }}: {{ multipleResult.success_count }} /
                 {{ multipleResult.parameters.length }}
               </template>
             </el-alert>
@@ -208,14 +208,14 @@
         <template #header>
           <div class="card-header">
             <el-icon><Edit /></el-icon>
-            <span>{{ t.parameterTool.write }}</span>
+            <span>{{ t('parameterTool.write') }}</span>
           </div>
         </template>
 
         <div class="operation-form">
           <el-select
             v-model="writeParameter"
-            :placeholder="t.parameterTool.selectParameter"
+            :placeholder="t('parameterTool.selectParameter')"
             filterable
             allow-create
             style="width: 100%"
@@ -230,7 +230,7 @@
 
           <el-input-number
             v-model="writeValue"
-            :placeholder="t.parameterTool.enterValue"
+            :placeholder="t('parameterTool.enterValue')"
             :controls="true"
             :precision="2"
             style="width: 100%"
@@ -238,9 +238,9 @@
 
           <div class="write-options">
             <el-checkbox v-model="writeForce">
-              {{ t.parameterTool.forceWrite }}
+              {{ t('parameterTool.forceWrite') }}
             </el-checkbox>
-            <el-tooltip :content="t.parameterTool.forceWriteTooltip" placement="top">
+            <el-tooltip :content="t('parameterTool.forceWriteTooltip')" placement="top">
               <el-icon class="info-icon"><QuestionFilled /></el-icon>
             </el-tooltip>
           </div>
@@ -252,31 +252,31 @@
             :disabled="!writeParameter || writeValue === null"
             style="width: 100%"
           >
-            {{ t.parameterTool.write }}
+            {{ t('parameterTool.write') }}
           </el-button>
 
           <!-- Write Result -->
           <div v-if="writeResult" class="result-box">
             <el-alert type="success" :closable="false" show-icon>
               <template #title>
-                {{ t.parameterTool.writeSuccess }}
+                {{ t('parameterTool.writeSuccess') }}
               </template>
               <div class="write-details">
                 <div class="detail-row">
-                  <span class="label">{{ t.parameterTool.parameter }}:</span>
+                  <span class="label">{{ t('parameterTool.parameter') }}:</span>
                   <span class="value">{{ writeResult.parameter }}</span>
                 </div>
                 <div class="detail-row">
-                  <span class="label">{{ t.parameterTool.previousValue }}:</span>
+                  <span class="label">{{ t('parameterTool.previousValue') }}:</span>
                   <span class="value">{{ writeResult.previous_value ?? 'N/A' }}</span>
                 </div>
                 <div class="detail-row">
-                  <span class="label">{{ t.parameterTool.newValue }}:</span>
+                  <span class="label">{{ t('parameterTool.newValue') }}:</span>
                   <span class="value">{{ writeResult.new_value }}</span>
                 </div>
                 <div v-if="writeResult.was_forced" class="detail-row">
                   <el-tag type="warning" size="small">
-                    {{ t.parameterTool.forcedWrite }}
+                    {{ t('parameterTool.forcedWrite') }}
                   </el-tag>
                 </div>
               </div>
@@ -289,7 +289,7 @@
     <!-- Empty State -->
     <el-empty
       v-if="!selectedDeviceId"
-      :description="t.parameterTool.selectDeviceFirst"
+      :description="t('parameterTool.selectDeviceFirst')"
       :image-size="150"
     />
   </div>
@@ -300,7 +300,7 @@ import { ref, computed, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Refresh, Document, List, Edit, QuestionFilled } from '@element-plus/icons-vue'
 import { useDeviceStore } from '@/stores/device'
-import { useI18n } from '@/composables/useI18n'
+import { useI18n } from 'vue-i18n'
 import { parameterService } from '@/services/parameter'
 import type {
   ReadParameterResponse,
@@ -337,9 +337,9 @@ async function loadDevices() {
   loadingDevices.value = true
   try {
     await deviceStore.loadAllDevices()
-    ElMessage.success(t.value.parameterTool.devicesLoaded)
+    ElMessage.success(t('parameterTool.devicesLoaded'))
   } catch (error) {
-    ElMessage.error(t.value.parameterTool.loadDevicesFailed)
+    ElMessage.error(t('parameterTool.loadDevicesFailed'))
     console.error('[Parameter Tool] Failed to load devices:', error)
   } finally {
     loadingDevices.value = false
@@ -360,10 +360,10 @@ async function onDeviceChange(deviceId: string) {
     writeParameter.value = ''
     writeValue.value = null
 
-    const message = t.value.parameterTool.deviceSelected.replace('{device}', deviceId)
+    const message = t('parameterTool.deviceSelected', { device: deviceId })
     ElMessage.success(message)
   } catch (error) {
-    ElMessage.error(t.value.parameterTool.loadDeviceDetailsFailed)
+    ElMessage.error(t('parameterTool.loadDeviceDetailsFailed'))
     console.error('[Parameter Tool] Failed to load device details:', error)
   }
 }
@@ -382,10 +382,10 @@ async function readSingleParameter() {
     singleResult.value = result
 
     if (result.parameter.is_valid && result.parameter.value !== -1) {
-      ElMessage.success(t.value.parameterTool.readSuccess)
+      ElMessage.success(t('parameterTool.readSuccess'))
     }
   } catch (error: any) {
-    ElMessage.error(error.message || t.value.parameterTool.readError)
+    ElMessage.error(error.message || t('parameterTool.readError'))
     console.error('[Parameter Tool] Failed to read parameter:', error)
   } finally {
     loadingSingle.value = false
@@ -406,17 +406,18 @@ async function readMultipleParameters() {
     multipleResult.value = result
 
     if (result.status === 'success') {
-      ElMessage.success(t.value.parameterTool.readSuccess)
+      ElMessage.success(t('parameterTool.readSuccess'))
     } else if (result.status === 'partial_success') {
-      const message = t.value.parameterTool.partialSuccess
-        .replace('{success}', result.success_count.toString())
-        .replace('{total}', result.parameters.length.toString())
+      const message = t('parameterTool.partialSuccess', {
+        success: result.success_count,
+        total: result.parameters.length,
+      })
       ElMessage.warning(message)
     } else {
-      ElMessage.error(t.value.parameterTool.readFailed)
+      ElMessage.error(t('parameterTool.readFailed'))
     }
   } catch (error: any) {
-    ElMessage.error(error.message || t.value.parameterTool.readError)
+    ElMessage.error(error.message || t('parameterTool.readError'))
     console.error('[Parameter Tool] Failed to read parameters:', error)
   } finally {
     loadingMultiple.value = false
@@ -437,9 +438,9 @@ async function writeParameterValue() {
       writeForce.value,
     )
     writeResult.value = result
-    ElMessage.success(t.value.parameterTool.writeSuccess)
+    ElMessage.success(t('parameterTool.writeSuccess'))
   } catch (error: any) {
-    ElMessage.error(error.message || t.value.parameterTool.writeError)
+    ElMessage.error(error.message || t('parameterTool.writeError'))
     console.error('[Parameter Tool] Failed to write parameter:', error)
   } finally {
     loadingWrite.value = false

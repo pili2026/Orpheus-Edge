@@ -1,4 +1,10 @@
-import { mount, flushPromises, DOMWrapper, type VueWrapper } from '@vue/test-utils'
+import {
+  mount,
+  flushPromises,
+  enableAutoUnmount,
+  DOMWrapper,
+  type VueWrapper,
+} from '@vue/test-utils'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import ElementPlus, { ElMessage, ElMessageBox } from 'element-plus'
@@ -18,11 +24,14 @@ vi.mock('@/composables/useAccessPath', () => ({
 
 import api from '@/services/api'
 import Panel from '@/components/wifi/ConfiguredWiFiNetworksPanel.vue'
-import { format } from '@/components/wifi/deleteNetworkConfirmation'
 import type { AccessPath } from '@/composables/useAccessPath'
+import { format } from '@/test-utils/fillMessage'
 import { useUIStore } from '@/stores/ui'
-import en from '@/locales/en'
-import zhTW from '@/locales/zh-TW'
+import en from '@/i18n/locales/en'
+import zhTW from '@/i18n/locales/zh-TW'
+
+// A panel left mounted would render again when the language is reset after the test.
+enableAutoUnmount(afterEach)
 
 const getMock = vi.mocked(api.get)
 const postMock = vi.mocked(api.post)

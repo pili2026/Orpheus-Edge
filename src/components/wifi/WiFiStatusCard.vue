@@ -2,9 +2,9 @@
   <el-card class="card wifi-status-card" shadow="never">
     <template #header>
       <div class="card-header">
-        <span>{{ s.title }}</span>
+        <span>{{ t('debugNetwork.wifiStatus.title') }}</span>
         <el-tag class="wifi-status-badge" :type="badgeType" effect="plain" size="small">
-          {{ s.badge[status.verdict] }}
+          {{ t(`debugNetwork.wifiStatus.badge.${status.verdict}`) }}
         </el-tag>
       </div>
     </template>
@@ -23,12 +23,14 @@
         <el-icon
           class="wifi-status-layer-icon"
           role="img"
-          :aria-label="s.layerState[row.state]"
-          :title="s.layerState[row.state]"
+          :aria-label="t(`debugNetwork.wifiStatus.layerState.${row.state}`)"
+          :title="t(`debugNetwork.wifiStatus.layerState.${row.state}`)"
         >
           <component :is="STATE_ICONS[row.state]" />
         </el-icon>
-        <span class="wifi-status-layer-name">{{ s.layers[row.id] }}</span>
+        <span class="wifi-status-layer-name">{{
+          t(`debugNetwork.wifiStatus.layers.${row.id}`)
+        }}</span>
         <span v-if="row.detail" class="wifi-status-layer-detail">{{ row.detail }}</span>
       </li>
     </ul>
@@ -58,8 +60,7 @@ import {
   QuestionFilled,
   RemoveFilled,
 } from '@element-plus/icons-vue'
-import { useI18n } from '@/composables/useI18n'
-import { format } from '@/components/wifi/deleteNetworkConfirmation'
+import { useI18n } from 'vue-i18n'
 import { wifiBadgeType } from '@/components/wifi/wifiStatusBadge'
 import type { LayerState, WifiStatus } from '@/utils/wifi_status'
 
@@ -74,7 +75,6 @@ const props = withDefaults(
 )
 
 const { t } = useI18n()
-const s = computed(() => t.value.debugNetwork.wifiStatus)
 
 const STATE_ICONS: Record<LayerState, Component> = {
   pass: CircleCheckFilled,
@@ -86,7 +86,7 @@ const STATE_ICONS: Record<LayerState, Component> = {
 const badgeType = computed(() => wifiBadgeType(props.status.verdict))
 
 const summary = computed(() =>
-  format(s.value.summary[props.status.summary.key], props.status.summary.values),
+  t(`debugNetwork.wifiStatus.summary.${props.status.summary.key}`, props.status.summary.values),
 )
 
 const layerRows = computed(() =>
@@ -96,7 +96,7 @@ const layerRows = computed(() =>
       id,
       state: layer.state,
       detail: layer.detail
-        ? format(s.value.layerDetail[layer.detail.key], layer.detail.values)
+        ? t(`debugNetwork.wifiStatus.layerDetail.${layer.detail.key}`, layer.detail.values)
         : '',
     }
   }),
@@ -104,18 +104,18 @@ const layerRows = computed(() =>
 
 const nextStep = computed(() => {
   const n = props.status.nextStep
-  return n ? format(s.value.nextStep[n.key], n.values) : ''
+  return n ? t(`debugNetwork.wifiStatus.nextStep.${n.key}`, n.values) : ''
 })
 
 const scanHint = computed(() => {
   const h = props.status.scanHint
-  return h ? format(s.value.scanHint[h.key], h.values) : ''
+  return h ? t(`debugNetwork.wifiStatus.scanHint.${h.key}`, h.values) : ''
 })
 
 const details = computed(() =>
   props.status.details.map((d) => ({
-    label: s.value.detailLabel[d.label],
-    value: 'key' in d ? format(s.value.detailValue[d.key], d.values) : d.value,
+    label: t(`debugNetwork.wifiStatus.detailLabel.${d.label}`),
+    value: 'key' in d ? t(`debugNetwork.wifiStatus.detailValue.${d.key}`, d.values) : d.value,
   })),
 )
 </script>

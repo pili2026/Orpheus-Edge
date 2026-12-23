@@ -1,27 +1,17 @@
 import { mount, flushPromises } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, ref } from 'vue'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { defineComponent, h } from 'vue'
 import InverterConstraintDialog from '@/components/config/InverterConstraintDialog.vue'
 import type { InstanceConfigInfo, InstanceConfigRequest } from '@/stores/instance_config'
-import type { I18nMessages } from '@/types/i18n'
-import en from '@/locales/en'
-import zhTW from '@/locales/zh-TW'
+import i18n from '@/i18n'
+import en from '@/i18n/locales/en'
+import zhTW from '@/i18n/locales/zh-TW'
 
 // ==================== use_default_constraints is Talos's to keep ====================
 //
 // The dialog never sends use_default_constraints: a PUT without it keeps the stored
 // value. With the limit switched off it says which limit will apply once saved:
 // the model default (only when the instance falls back to it) or none at all.
-
-const { locale } = vi.hoisted(() => ({ locale: { messages: null as unknown } }))
-
-const t = ref<I18nMessages>(en)
-locale.messages = t
-
-vi.mock('pinia', () => ({ storeToRefs: (s: unknown) => s }))
-vi.mock('@/stores/ui', () => ({
-  useUIStore: () => ({ t: locale.messages, locale: ref('en') }),
-}))
 
 const PassThroughStub = defineComponent({
   inheritAttrs: false,
@@ -108,7 +98,7 @@ const toggle = async (wrapper: Wrapper) => {
   await flushPromises()
 }
 const save = async (wrapper: Wrapper): Promise<InstanceConfigRequest> => {
-  const button = wrapper.findAll('button').find((b) => b.text() === t.value.common.save)
+  const button = wrapper.findAll('button').find((b) => b.text() === i18n.global.t('common.save'))
   expect(button, 'save button not found').toBeTruthy()
   await button!.trigger('click')
   const emitted = wrapper.emitted('save')
@@ -116,12 +106,12 @@ const save = async (wrapper: Wrapper): Promise<InstanceConfigRequest> => {
   return emitted![0]![0] as InstanceConfigRequest
 }
 
-const defaultHint = (messages: I18nMessages) =>
+const defaultHint = (messages: typeof en) =>
   messages.instanceConfig.constraintHintDefault.replace('{min}', '30').replace('{max}', '50')
 
 describe('InverterConstraintDialog: use_default_constraints', () => {
   beforeEach(() => {
-    t.value = en
+    i18n.global.locale.value = 'en'
   })
 
   describe('AC1: the save body never carries use_default_constraints', () => {
@@ -213,7 +203,7 @@ describe('InverterConstraintDialog: use_default_constraints', () => {
     })
 
     it('zh-TW wording', () => {
-      t.value = zhTW
+      i18n.global.locale.value = 'zh-TW'
       expect(hint(mountDialog(rowWith(true))).text()).toBe(
         '未設定個別限制，將套用型號預設 30 ~ 50 Hz。',
       )

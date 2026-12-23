@@ -8,22 +8,22 @@
       <el-input :model-value="String(selectedNetwork.security)" readonly />
     </el-form-item>
 
-    <el-form-item v-if="requiresPsk" :label="t.wifi.password || 'Password'">
+    <el-form-item v-if="requiresPsk" :label="t('wifi.password')">
       <el-input
         v-model="connectForm.psk"
         type="password"
         show-password
         clearable
-        :placeholder="t.wifi.passwordPlaceholder || 'Enter password'"
+        :placeholder="t('wifi.passwordPlaceholder')"
       />
     </el-form-item>
 
-    <el-form-item :label="t.debugNetwork.saveConfig || 'Save config'">
+    <el-form-item :label="t('debugNetwork.saveConfig')">
       <el-switch v-model="connectForm.save_config" />
     </el-form-item>
 
     <el-collapse v-model="advancedOpen" class="mb-12">
-      <el-collapse-item :title="t.debugNetwork.advanced || 'Advanced'" name="adv">
+      <el-collapse-item :title="t('debugNetwork.advanced')" name="adv">
         <el-form-item label="Priority (0-100)">
           <el-input-number v-model="connectForm.priority" :min="0" :max="100" :step="1" />
         </el-form-item>
@@ -44,18 +44,18 @@
         :disabled="connectDisabled"
         @click="emit('connect')"
       >
-        {{ t.wifi.connect || 'Connect' }}
+        {{ t('wifi.connect') }}
       </el-button>
 
       <el-button :disabled="loading" @click="emit('reset')">
-        {{ t.common.reset || 'Reset' }}
+        {{ t('common.reset') }}
       </el-button>
     </el-form-item>
   </el-form>
 </template>
 
 <script setup lang="ts">
-import { useI18n } from '@/composables/useI18n'
+import { useI18n } from 'vue-i18n'
 import type { WiFiNetwork } from '@/services/wifi'
 
 /**

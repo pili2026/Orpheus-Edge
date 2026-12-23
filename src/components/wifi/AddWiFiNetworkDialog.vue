@@ -6,7 +6,7 @@
        arrived after the dialog closed would have nowhere to be read. -->
   <el-dialog
     :model-value="modelValue"
-    :title="strings.title"
+    :title="t('wifi.addNetwork.title')"
     width="520px"
     append-to-body
     :close-on-click-modal="!submitting"
@@ -15,18 +15,18 @@
     :before-close="onBeforeClose"
     class="add-wifi-network-dialog"
   >
-    <p class="intro">{{ strings.intro }}</p>
+    <p class="intro">{{ t('wifi.addNetwork.intro') }}</p>
 
     <!-- With no loaded list the duplicate warning and the factory-default block
          cannot fire. Saying so is the point: a check skipped in silence reads as
          a check that passed. Submission stays allowed, because the gateway
          refuses a factory-default SSID on its own. -->
     <div v-if="!existingNetworksLoaded" class="form-notice stored-check-unavailable">
-      {{ strings.storedCheckUnavailable }}
+      {{ t('wifi.addNetwork.storedCheckUnavailable') }}
     </div>
 
     <el-form label-position="top" @submit.prevent>
-      <el-form-item :label="strings.ssid">
+      <el-form-item :label="t('wifi.addNetwork.ssid')">
         <el-input v-model="ssid" class="ssid-input" autocomplete="off" />
         <div v-if="ssidError" class="form-error ssid-error">{{ ssidError }}</div>
         <div v-for="warning in ssidWarnings" :key="warning" class="form-warning ssid-warning">
@@ -35,7 +35,7 @@
         </div>
       </el-form-item>
 
-      <el-form-item :label="strings.security">
+      <el-form-item :label="t('wifi.addNetwork.security')">
         <!-- The five values are wire values, shown exactly as Talos spells them. -->
         <el-select v-model="security" class="security-select">
           <el-option v-for="value in SAVE_SECURITIES" :key="value" :label="value" :value="value" />
@@ -43,7 +43,7 @@
         <div v-if="securityError" class="form-error security-error">{{ securityError }}</div>
       </el-form-item>
 
-      <el-form-item v-if="security !== 'OPEN'" :label="strings.passphrase">
+      <el-form-item v-if="security !== 'OPEN'" :label="t('wifi.addNetwork.passphrase')">
         <el-input
           v-model="passphrase"
           type="password"
@@ -80,7 +80,7 @@
 
     <template #footer>
       <el-button class="cancel-button" :disabled="submitting" @click="close">
-        {{ t.common.cancel }}
+        {{ t('common.cancel') }}
       </el-button>
       <el-button
         type="primary"
@@ -89,7 +89,7 @@
         :disabled="!canSubmit"
         @click="submit"
       >
-        {{ strings.submit }}
+        {{ t('wifi.addNetwork.submit') }}
       </el-button>
     </template>
   </el-dialog>
@@ -115,7 +115,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import axios, { AxiosError } from 'axios'
 import { ElMessage } from 'element-plus'
 import { WarningFilled } from '@element-plus/icons-vue'
-import { useI18n } from '@/composables/useI18n'
+import { useI18n } from 'vue-i18n'
 import {
   wifiApi,
   type WiFiConfiguredNetwork,
@@ -141,7 +141,6 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const strings = computed(() => t.value.wifi.addNetwork)
 
 const SAVE_SECURITIES: readonly WiFiSaveSecurity[] = [
   'OPEN',
@@ -166,12 +165,6 @@ interface Failure {
   detail: string | null
 }
 const failure = ref<Failure | null>(null)
-
-/** Fills `{name}` tokens in one pass, so a value that itself contains a token is left alone. */
-const format = (template: string, values: Record<string, string | number>): string =>
-  template.replace(/\{(\w+)\}/g, (token, name: string) =>
-    name in values ? String(values[name]) : token,
-  )
 
 /**
  * Talos refuses what Python's `str.isprintable()` rejects: every Unicode
@@ -198,29 +191,31 @@ const isFactoryDefault = computed(() => matchingRows.value.some((n) => n.is_fact
 
 // Tier 1 and Tier 3: each blocks submission and names its reason beside the field.
 const ssidError = computed<string | null>(() => {
-  if (ssid.value === '') return strings.value.ssidRequired
-  if (hasNonPrintable(ssid.value)) return strings.value.ssidNonPrintable
+  if (ssid.value === '') return t('wifi.addNetwork.ssidRequired')
+  if (hasNonPrintable(ssid.value)) return t('wifi.addNetwork.ssidNonPrintable')
   if (ssidBytes.value > SSID_MAX_BYTES) {
-    return format(strings.value.ssidTooLong, { bytes: ssidBytes.value, max: SSID_MAX_BYTES })
+    return t('wifi.addNetwork.ssidTooLong', { bytes: ssidBytes.value, max: SSID_MAX_BYTES })
   }
   // Tier 3: no request is issued for a factory-default SSID.
-  if (isFactoryDefault.value) return format(strings.value.factoryDefault, { ssid: ssid.value })
+  if (isFactoryDefault.value) return t('wifi.addNetwork.factoryDefault', { ssid: ssid.value })
   return null
 })
 
 const securityError = computed<string | null>(() =>
-  security.value === 'OPEN' && passphrase.value !== '' ? strings.value.passphraseOnOpen : null,
+  security.value === 'OPEN' && passphrase.value !== ''
+    ? t('wifi.addNetwork.passphraseOnOpen')
+    : null,
 )
 
 // Never names the length itself: I5 keeps every passphrase-related value out of the DOM.
 const passphraseError = computed<string | null>(() => {
   if (security.value === 'OPEN') return null
-  if (hasNonPrintable(passphrase.value)) return strings.value.passphraseNonPrintable
+  if (hasNonPrintable(passphrase.value)) return t('wifi.addNetwork.passphraseNonPrintable')
   if (
     passphraseLength.value < PASSPHRASE_MIN_LENGTH ||
     passphraseLength.value > PASSPHRASE_MAX_LENGTH
   ) {
-    return strings.value.passphraseLength
+    return t('wifi.addNetwork.passphraseLength')
   }
   return null
 })
@@ -228,20 +223,21 @@ const passphraseError = computed<string | null>(() => {
 // Tier 2: each warns beside its field and leaves submission allowed.
 const ssidWarnings = computed<string[]>(() => {
   const warnings: string[] = []
-  if (ssid.value !== '' && /^\s|\s$/u.test(ssid.value)) warnings.push(strings.value.ssidWhitespace)
+  if (ssid.value !== '' && /^\s|\s$/u.test(ssid.value))
+    warnings.push(t('wifi.addNetwork.ssidWhitespace'))
   if (matchingRows.value.length > 0 && !isFactoryDefault.value) {
     // Branches on the security chosen here, not on anything in the list: saving
     // an existing entry as OPEN removes its passphrase rather than replacing it.
     const existing =
-      security.value === 'OPEN' ? strings.value.ssidExistsOpen : strings.value.ssidExists
-    warnings.push(format(existing, { ssid: ssid.value }))
+      security.value === 'OPEN' ? 'wifi.addNetwork.ssidExistsOpen' : 'wifi.addNetwork.ssidExists'
+    warnings.push(t(existing, { ssid: ssid.value }))
   }
   return warnings
 })
 
 const passphraseWarnings = computed<string[]>(() =>
   security.value !== 'OPEN' && hasNonAscii(passphrase.value) && !hasNonPrintable(passphrase.value)
-    ? [strings.value.passphraseNonAscii]
+    ? [t('wifi.addNetwork.passphraseNonAscii')]
     : [],
 )
 
@@ -267,10 +263,11 @@ const buildRequest = (): WiFiSaveNetworkRequest =>
  * "updated".
  */
 const successMessage = (res: WiFiSaveNetworkResponse, sent: WiFiSaveSecurity): string => {
-  const updated = sent === 'OPEN' ? strings.value.savedUpdatedOpen : strings.value.savedUpdated
-  return format(res.created ? strings.value.savedCreated : updated, {
+  const updated =
+    sent === 'OPEN' ? 'wifi.addNetwork.savedUpdatedOpen' : 'wifi.addNetwork.savedUpdated'
+  return t(res.created ? 'wifi.addNetwork.savedCreated' : updated, {
     ssid: res.ssid,
-    interface: res.interface ?? strings.value.unknownInterface,
+    interface: res.interface ?? t('wifi.addNetwork.unknownInterface'),
   })
 }
 
@@ -279,13 +276,14 @@ const successMessage = (res: WiFiSaveNetworkResponse, sent: WiFiSaveSecurity): s
  * reached the gateway far enough that the list must be reloaded (I7).
  */
 const describeFailure = (e: unknown): { failure: Failure; reload: boolean } => {
-  const s = strings.value
-
   // Not an HTTP failure: `assertBodyStatusSucceeded` rejected a 200 whose body
   // said the save failed (I6), with the server's own message.
   if (!axios.isAxiosError(e)) {
     const detail = e instanceof Error ? e.message : String(e)
-    return { failure: { type: 'error', title: s.saveFailed, detail }, reload: true }
+    return {
+      failure: { type: 'error', title: t('wifi.addNetwork.saveFailed'), detail },
+      reload: true,
+    }
   }
 
   const response = e.response
@@ -294,12 +292,16 @@ const describeFailure = (e: unknown): { failure: Failure; reload: boolean } => {
     // client timeout claims neither success nor failure.
     if (e.code === AxiosError.ECONNABORTED || e.code === AxiosError.ETIMEDOUT) {
       return {
-        failure: { type: 'warning', title: s.timedOut, detail: s.timedOutDetail },
+        failure: {
+          type: 'warning',
+          title: t('wifi.addNetwork.timedOut'),
+          detail: t('wifi.addNetwork.timedOutDetail'),
+        },
         reload: true,
       }
     }
     return {
-      failure: { type: 'warning', title: s.outcomeUnknown, detail: e.message },
+      failure: { type: 'warning', title: t('wifi.addNetwork.outcomeUnknown'), detail: e.message },
       reload: true,
     }
   }
@@ -311,7 +313,11 @@ const describeFailure = (e: unknown): { failure: Failure; reload: boolean } => {
   switch (response.status) {
     case 400:
       return {
-        failure: { type: 'error', title: s.refused, detail: text(data.detail) ?? e.message },
+        failure: {
+          type: 'error',
+          title: t('wifi.addNetwork.refused'),
+          detail: text(data.detail) ?? e.message,
+        },
         reload: false,
       }
 
@@ -326,7 +332,7 @@ const describeFailure = (e: unknown): { failure: Failure; reload: boolean } => {
       return {
         failure: {
           type: 'error',
-          title: s.invalid,
+          title: t('wifi.addNetwork.invalid'),
           detail: reasons.length > 0 ? reasons.join('; ') : (text(data.message) ?? e.message),
         },
         reload: false,
@@ -339,7 +345,11 @@ const describeFailure = (e: unknown): { failure: Failure; reload: boolean } => {
       // The body is read from the response root: it is not nested under `detail`.
       if (data.status === 'error' && data.saved === false && typeof data.save_error === 'string') {
         return {
-          failure: { type: 'error', title: s.notPersisted, detail: data.save_error },
+          failure: {
+            type: 'error',
+            title: t('wifi.addNetwork.notPersisted'),
+            detail: data.save_error,
+          },
           reload: true,
         }
       }
@@ -347,7 +357,7 @@ const describeFailure = (e: unknown): { failure: Failure; reload: boolean } => {
       return {
         failure: {
           type: 'warning',
-          title: s.outcomeUnknown,
+          title: t('wifi.addNetwork.outcomeUnknown'),
           detail: text(data.message) ?? e.message,
         },
         reload: true,
@@ -357,7 +367,7 @@ const describeFailure = (e: unknown): { failure: Failure; reload: boolean } => {
       return {
         failure: {
           type: 'warning',
-          title: s.outcomeUnknown,
+          title: t('wifi.addNetwork.outcomeUnknown'),
           detail: text(data.message) ?? text(data.detail) ?? e.message,
         },
         reload: true,

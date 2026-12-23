@@ -2,7 +2,7 @@
   <el-card class="card" :class="{ 'is-wrapping': wrapValues }" shadow="never">
     <template #header>
       <div class="card-header">
-        <span>{{ t.debugNetwork.connectResult || 'Connect Result' }}</span>
+        <span>{{ t('debugNetwork.connectResult') }}</span>
         <el-tag
           v-if="connectResultTag"
           class="connect-result-badge"
@@ -15,10 +15,7 @@
       </div>
     </template>
 
-    <el-empty
-      v-if="!result"
-      :description="t.debugNetwork.noConnectResult || 'No connect attempt yet'"
-    />
+    <el-empty v-if="!result" :description="t('debugNetwork.noConnectResult')" />
 
     <template v-else>
       <el-alert
@@ -61,7 +58,7 @@
 
       <el-alert
         v-if="result.warnings?.length"
-        :title="t.common.warning || 'Warnings'"
+        :title="t('common.warning')"
         type="warning"
         show-icon
         :closable="false"
@@ -89,7 +86,7 @@
 </template>
 
 <script setup lang="ts">
-import { useI18n } from '@/composables/useI18n'
+import { useI18n } from 'vue-i18n'
 import type { WiFiConnectResponse } from '@/services/wifi'
 
 /**

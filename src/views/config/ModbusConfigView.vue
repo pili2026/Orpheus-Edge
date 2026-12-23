@@ -3,7 +3,7 @@
     <!-- Restart Loading Overlay -->
     <el-dialog
       v-model="showRestartingDialog"
-      :title="t.config.talos.restartingTitle"
+      :title="t('config.talos.restartingTitle')"
       width="380px"
       :close-on-click-modal="false"
       :close-on-press-escape="false"
@@ -14,8 +14,8 @@
         <el-icon class="is-loading restarting-icon" :size="56" color="#e6a23c">
           <component :is="RefreshRight" />
         </el-icon>
-        <p class="restarting-text">{{ t.config.talos.restartingMessage }}</p>
-        <p class="restarting-subtext">{{ t.config.talos.restartingSubtext }}</p>
+        <p class="restarting-text">{{ t('config.talos.restartingMessage') }}</p>
+        <p class="restarting-subtext">{{ t('config.talos.restartingSubtext') }}</p>
         <el-progress
           :percentage="restartProgress"
           :stroke-width="6"
@@ -26,7 +26,9 @@
         />
         <p class="restarting-countdown">
           {{
-            restartProgress < 100 ? t.config.talos.restartingSubtext : t.config.talos.restartSuccess
+            restartProgress < 100
+              ? t('config.talos.restartingSubtext')
+              : t('config.talos.restartSuccess')
           }}
         </p>
       </div>
@@ -41,7 +43,7 @@
       class="restart-alert"
       @close="dismissAlert"
     >
-      <template #title>{{ t.config.talos.alertTitle }}</template>
+      <template #title>{{ t('config.talos.alertTitle') }}</template>
       <template #default>
         <el-button
           type="warning"
@@ -50,7 +52,7 @@
           :loading="isRestarting"
           @click="restartNow"
         >
-          {{ t.config.talos.restartService }}
+          {{ t('config.talos.restartService') }}
         </el-button>
       </template>
     </el-alert>
@@ -58,9 +60,9 @@
     <!-- Header -->
     <div class="config-header">
       <div class="header-left">
-        <h2>{{ t.config.title }}</h2>
+        <h2>{{ t('config.title') }}</h2>
         <el-tag v-if="metadata" type="info" size="small">
-          {{ t.config.generation }}: {{ metadata.generation }}
+          {{ t('config.generation') }}: {{ metadata.generation }}
         </el-tag>
       </div>
 
@@ -71,15 +73,15 @@
           :loading="isRestarting"
           @click="confirmRestart"
         >
-          {{ t.config.talos.restartService }}
+          {{ t('config.talos.restartService') }}
         </el-button>
 
         <el-button :icon="Refresh" :loading="isLoading" @click="handleRefresh">
-          {{ t.config.refresh }}
+          {{ t('config.refresh') }}
         </el-button>
 
         <el-button :icon="Download" @click="handleExport">
-          {{ t.config.exportConfig }}
+          {{ t('config.exportConfig') }}
         </el-button>
 
         <el-upload
@@ -89,12 +91,12 @@
           style="display: inline-block"
         >
           <el-button :icon="Upload" :loading="configIOStore.isImporting">
-            {{ t.config.importConfig }}
+            {{ t('config.importConfig') }}
           </el-button>
         </el-upload>
 
         <el-button :icon="FolderOpened" @click="showBackupsDialog = true">
-          {{ t.config.backups }}
+          {{ t('config.backups') }}
         </el-button>
       </div>
     </div>
@@ -102,30 +104,30 @@
     <!-- Metadata Card -->
     <el-card v-if="metadata" class="metadata-card" shadow="never">
       <template #header>
-        <span>{{ t.config.metadata.title }}</span>
+        <span>{{ t('config.metadata.title') }}</span>
       </template>
 
       <div class="metadata-grid">
         <div class="metadata-item">
-          <span class="label">{{ t.config.metadata.generation }}:</span>
+          <span class="label">{{ t('config.metadata.generation') }}:</span>
           <span class="value">{{ metadata.generation }}</span>
         </div>
         <div class="metadata-item">
-          <span class="label">{{ t.config.metadata.source }}:</span>
+          <span class="label">{{ t('config.metadata.source') }}:</span>
           <el-tag :type="getSourceType(metadata.source)" size="small">
             {{ metadata.source }}
           </el-tag>
         </div>
         <div class="metadata-item">
-          <span class="label">{{ t.config.metadata.lastModified }}:</span>
+          <span class="label">{{ t('config.metadata.lastModified') }}:</span>
           <span class="value">{{ formatTimestamp(metadata.last_modified) }}</span>
         </div>
         <div class="metadata-item">
-          <span class="label">{{ t.config.metadata.modifiedBy }}:</span>
+          <span class="label">{{ t('config.metadata.modifiedBy') }}:</span>
           <span class="value">{{ metadata.last_modified_by }}</span>
         </div>
         <div class="metadata-item">
-          <span class="label">{{ t.config.metadata.checksum }}:</span>
+          <span class="label">{{ t('config.metadata.checksum') }}:</span>
           <span class="value mono">{{ metadata.checksum.substring(0, 16) }}...</span>
         </div>
       </div>
@@ -134,10 +136,10 @@
     <!-- Tabs -->
     <el-tabs v-model="activeTab" class="config-tabs">
       <!-- Buses Tab -->
-      <el-tab-pane :label="t.config.tabs.buses" name="buses">
+      <el-tab-pane :label="t('config.tabs.buses')" name="buses">
         <div class="tab-header">
           <el-button type="primary" :icon="Plus" @click="showBusDialog()">
-            {{ t.config.bus.addBus }}
+            {{ t('config.bus.addBus') }}
           </el-button>
         </div>
 
@@ -149,55 +151,55 @@
         >
           <template #title="{ record }">{{ record.name }}</template>
           <template #fields="{ record }">
-            <ConfigRecordField :label="t.config.bus.port">{{ record.port }}</ConfigRecordField>
-            <ConfigRecordField :label="t.config.bus.baudrate">
+            <ConfigRecordField :label="t('config.bus.port')">{{ record.port }}</ConfigRecordField>
+            <ConfigRecordField :label="t('config.bus.baudrate')">
               {{ record.baudrate }}
             </ConfigRecordField>
-            <ConfigRecordField :label="t.config.bus.timeout">{{
+            <ConfigRecordField :label="t('config.bus.timeout')">{{
               record.timeout
             }}</ConfigRecordField>
-            <ConfigRecordField :label="t.config.bus.devices">
+            <ConfigRecordField :label="t('config.bus.devices')">
               {{ getDeviceCountForBus(record.name) }}
             </ConfigRecordField>
           </template>
           <template #actions="{ record }">
             <el-button size="small" :icon="Edit" @click="showBusDialog(record)">
-              {{ t.config.bus.edit }}
+              {{ t('config.bus.edit') }}
             </el-button>
             <el-popconfirm
-              :title="t.config.bus.deleteConfirm"
+              :title="t('config.bus.deleteConfirm')"
               @confirm="handleDeleteBus(record.name)"
             >
               <template #reference>
                 <el-button size="small" type="danger" :icon="Delete">
-                  {{ t.config.bus.delete }}
+                  {{ t('config.bus.delete') }}
                 </el-button>
               </template>
             </el-popconfirm>
           </template>
         </ConfigRecordList>
         <el-table v-else :data="busList" stripe style="width: 100%">
-          <el-table-column prop="name" :label="t.config.bus.name" width="150" />
-          <el-table-column prop="port" :label="t.config.bus.port" width="200" />
-          <el-table-column prop="baudrate" :label="t.config.bus.baudrate" width="120" />
-          <el-table-column prop="timeout" :label="t.config.bus.timeout" width="120" />
-          <el-table-column :label="t.config.bus.devices" width="100">
+          <el-table-column prop="name" :label="t('config.bus.name')" width="150" />
+          <el-table-column prop="port" :label="t('config.bus.port')" width="200" />
+          <el-table-column prop="baudrate" :label="t('config.bus.baudrate')" width="120" />
+          <el-table-column prop="timeout" :label="t('config.bus.timeout')" width="120" />
+          <el-table-column :label="t('config.bus.devices')" width="100">
             <template #default="{ row }">
               {{ getDeviceCountForBus(row.name) }}
             </template>
           </el-table-column>
-          <el-table-column :label="t.config.bus.actions" fixed="right" width="180">
+          <el-table-column :label="t('config.bus.actions')" fixed="right" width="180">
             <template #default="{ row }">
               <el-button size="small" :icon="Edit" @click="showBusDialog(row)">
-                {{ t.config.bus.edit }}
+                {{ t('config.bus.edit') }}
               </el-button>
               <el-popconfirm
-                :title="t.config.bus.deleteConfirm"
+                :title="t('config.bus.deleteConfirm')"
                 @confirm="handleDeleteBus(row.name)"
               >
                 <template #reference>
                   <el-button size="small" type="danger" :icon="Delete">
-                    {{ t.config.bus.delete }}
+                    {{ t('config.bus.delete') }}
                   </el-button>
                 </template>
               </el-popconfirm>
@@ -207,10 +209,10 @@
       </el-tab-pane>
 
       <!-- Devices Tab -->
-      <el-tab-pane :label="t.config.tabs.devices" name="devices">
+      <el-tab-pane :label="t('config.tabs.devices')" name="devices">
         <div class="tab-header">
           <el-button type="primary" :icon="Plus" @click="openDeviceDialog()">
-            {{ t.config.device.addDevice }}
+            {{ t('config.device.addDevice') }}
           </el-button>
         </div>
 
@@ -222,69 +224,71 @@
         >
           <template #title="{ record }">{{ getDeviceDisplayName(record) }}</template>
           <template #fields="{ record }">
-            <ConfigRecordField :label="t.config.device.model">{{ record.model }}</ConfigRecordField>
-            <ConfigRecordField :label="t.config.device.type">
+            <ConfigRecordField :label="t('config.device.model')">{{
+              record.model
+            }}</ConfigRecordField>
+            <ConfigRecordField :label="t('config.device.type')">
               <el-tag :type="getDeviceTypeColor(record.type)" size="small">
                 {{ getDeviceTypeLabel(record.type) }}
               </el-tag>
             </ConfigRecordField>
-            <ConfigRecordField :label="t.config.device.slaveId">
+            <ConfigRecordField :label="t('config.device.slaveId')">
               {{ record.slave_id }}
             </ConfigRecordField>
-            <ConfigRecordField :label="t.config.device.bus">{{ record.bus }}</ConfigRecordField>
-            <ConfigRecordField :label="t.config.device.purpose">
+            <ConfigRecordField :label="t('config.device.bus')">{{ record.bus }}</ConfigRecordField>
+            <ConfigRecordField :label="t('config.device.purpose')">
               {{ getModeString(record.modes, 'purpose') }}
             </ConfigRecordField>
           </template>
           <template #actions="{ record }">
             <el-button size="small" :icon="Edit" @click="openDeviceDialog(record)">
-              {{ t.config.bus.edit }}
+              {{ t('config.bus.edit') }}
             </el-button>
             <el-popconfirm
-              :title="t.config.device.deleteConfirm"
+              :title="t('config.device.deleteConfirm')"
               @confirm="handleDeleteDevice(record.model, record.slave_id)"
             >
               <template #reference>
                 <el-button size="small" type="danger" :icon="Delete">
-                  {{ t.config.bus.delete }}
+                  {{ t('config.bus.delete') }}
                 </el-button>
               </template>
             </el-popconfirm>
           </template>
         </ConfigRecordList>
         <el-table v-else :data="devices" stripe style="width: 100%">
-          <el-table-column :label="t.config.device.displayName" width="220">
+          <el-table-column :label="t('config.device.displayName')" width="220">
             <template #default="{ row }">
               {{ getDeviceDisplayName(row) }}
             </template>
           </el-table-column>
-          <el-table-column prop="model" :label="t.config.device.model" width="160" />
-          <el-table-column :label="t.config.device.type" width="160">
+          <el-table-column prop="model" :label="t('config.device.model')" width="160" />
+          <el-table-column :label="t('config.device.type')" width="160">
             <template #default="{ row }">
               <el-tag :type="getDeviceTypeColor(row.type)" size="small">
                 {{ getDeviceTypeLabel(row.type) }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="slave_id" :label="t.config.device.slaveId" width="100" />
-          <el-table-column prop="bus" :label="t.config.device.bus" width="120" />
-          <el-table-column :label="t.config.device.purpose" width="180">
+          <el-table-column prop="slave_id" :label="t('config.device.slaveId')" width="100" />
+          <el-table-column prop="bus" :label="t('config.device.bus')" width="120" />
+          <el-table-column :label="t('config.device.purpose')" width="180">
             <template #default="{ row }">
               {{ getModeString(row.modes, 'purpose') }}
             </template>
           </el-table-column>
-          <el-table-column :label="t.config.bus.actions" fixed="right" width="180">
+          <el-table-column :label="t('config.bus.actions')" fixed="right" width="180">
             <template #default="{ row }">
               <el-button size="small" :icon="Edit" @click="openDeviceDialog(row)">
-                {{ t.config.bus.edit }}
+                {{ t('config.bus.edit') }}
               </el-button>
               <el-popconfirm
-                :title="t.config.device.deleteConfirm"
+                :title="t('config.device.deleteConfirm')"
                 @confirm="handleDeleteDevice(row.model, row.slave_id)"
               >
                 <template #reference>
                   <el-button size="small" type="danger" :icon="Delete">
-                    {{ t.config.bus.delete }}
+                    {{ t('config.bus.delete') }}
                   </el-button>
                 </template>
               </el-popconfirm>
@@ -297,30 +301,30 @@
     <!-- Bus Dialog -->
     <el-dialog
       v-model="busDialogVisible"
-      :title="busDialogMode === 'create' ? t.config.bus.addBus : t.config.bus.editBus"
+      :title="busDialogMode === 'create' ? t('config.bus.addBus') : t('config.bus.editBus')"
       width="500px"
     >
       <el-form :model="busForm" :rules="busRules" ref="busFormRef" label-width="120px">
-        <el-form-item :label="t.config.bus.name" prop="name">
+        <el-form-item :label="t('config.bus.name')" prop="name">
           <el-input
             v-model="busForm.name"
-            :placeholder="t.config.bus.namePlaceholder"
+            :placeholder="t('config.bus.namePlaceholder')"
             :disabled="busDialogMode === 'edit'"
           />
         </el-form-item>
-        <el-form-item :label="t.config.bus.port" prop="port">
-          <el-input v-model="busForm.port" :placeholder="t.config.bus.portPlaceholder" />
+        <el-form-item :label="t('config.bus.port')" prop="port">
+          <el-input v-model="busForm.port" :placeholder="t('config.bus.portPlaceholder')" />
         </el-form-item>
-        <el-form-item :label="t.config.bus.baudrate" prop="baudrate">
+        <el-form-item :label="t('config.bus.baudrate')" prop="baudrate">
           <el-input-number v-model="busForm.baudrate" :min="1200" :max="115200" :step="100" />
         </el-form-item>
-        <el-form-item :label="t.config.bus.timeout" prop="timeout">
+        <el-form-item :label="t('config.bus.timeout')" prop="timeout">
           <el-input-number v-model="busForm.timeout" :min="0.1" :max="10" :step="0.1" />
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="busDialogVisible = false">{{ t.config.common.cancel }}</el-button>
-        <el-button type="primary" @click="handleSaveBus">{{ t.config.common.save }}</el-button>
+        <el-button @click="busDialogVisible = false">{{ t('config.common.cancel') }}</el-button>
+        <el-button type="primary" @click="handleSaveBus">{{ t('config.common.save') }}</el-button>
       </template>
     </el-dialog>
 
@@ -346,6 +350,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useI18n } from 'vue-i18n'
 import {
   Plus,
   Edit,
@@ -373,7 +378,8 @@ import { formatLocalizedDateTime } from '@/utils/formatter'
 type TagType = 'success' | 'info' | 'warning' | 'danger' | ''
 
 // ===== Stores =====
-const { t, locale } = storeToRefs(useUIStore())
+const { t } = useI18n()
+const { locale } = storeToRefs(useUIStore())
 const configStore = useConfigStore()
 const configIOStore = useConfigIOStore()
 const instanceConfigStore = useInstanceConfigStore()
@@ -387,16 +393,16 @@ const isXs = computed(() => tier.value === 'xs')
 
 // ===== Restart (shared) =====
 const restartI18n = computed(() => ({
-  restartTitle: t.value.config.talos.restartTitle,
-  confirmRestartMessage: t.value.config.talos.confirmRestartMessage,
-  confirmText: t.value.common.confirm,
-  cancelText: t.value.common.cancel,
-  restartWarning: t.value.config.talos.restartWarning,
-  restartFailed: t.value.config.talos.restartFailed,
-  restartSuccess: t.value.config.talos.restartSuccess,
-  restartingTitle: t.value.config.talos.restartingTitle,
-  restartingMessage: t.value.config.talos.restartingMessage,
-  restartingSubtext: t.value.config.talos.restartingSubtext,
+  restartTitle: t('config.talos.restartTitle'),
+  confirmRestartMessage: t('config.talos.confirmRestartMessage'),
+  confirmText: t('common.confirm'),
+  cancelText: t('common.cancel'),
+  restartWarning: t('config.talos.restartWarning'),
+  restartFailed: t('config.talos.restartFailed'),
+  restartSuccess: t('config.talos.restartSuccess'),
+  restartingTitle: t('config.talos.restartingTitle'),
+  restartingMessage: t('config.talos.restartingMessage'),
+  restartingSubtext: t('config.talos.restartingSubtext'),
 }))
 
 const {
@@ -427,10 +433,10 @@ const isEditDevice = ref(false)
 
 // ===== Validation Rules =====
 const busRules = computed(() => ({
-  name: [{ required: true, message: t.value.config.bus.nameRequired }],
-  port: [{ required: true, message: t.value.config.bus.portRequired }],
-  baudrate: [{ required: true, message: t.value.config.bus.baudrateRequired }],
-  timeout: [{ required: true, message: t.value.config.bus.timeoutRequired }],
+  name: [{ required: true, message: t('config.bus.nameRequired') }],
+  port: [{ required: true, message: t('config.bus.portRequired') }],
+  baudrate: [{ required: true, message: t('config.bus.baudrateRequired') }],
+  timeout: [{ required: true, message: t('config.bus.timeoutRequired') }],
 }))
 
 // ===== Lifecycle =====
@@ -450,10 +456,10 @@ const handleImport = async (file: File) => {
   try {
     await configIOStore.importConfig('modbus_device', file)
     restartStore.markPending('modbus')
-    ElMessage.success(t.value.config.importSuccess)
+    ElMessage.success(t('config.importSuccess'))
     await handleRefresh()
   } catch {
-    ElMessage.error(t.value.config.importFailed)
+    ElMessage.error(t('config.importFailed'))
   }
   return false
 }
@@ -527,7 +533,7 @@ const handleDeviceSubmit = async (device: ModbusDevice) => {
     restartStore.markPending('modbus')
   } catch (err: unknown) {
     console.error('Failed to save device:', err)
-    ElMessage.error(t.value.config.device.saveFailed)
+    ElMessage.error(t('config.device.saveFailed'))
   }
 }
 
@@ -561,14 +567,14 @@ const getModeString = (modes: Record<string, unknown> | undefined, key: string):
 
 const getDeviceTypeLabel = (type: string): string => {
   const m: Record<string, string> = {
-    vfd: t.value.config.device.types.vfd,
-    inverter: t.value.config.device.types.vfd,
-    power_meter: t.value.config.device.types.powerMeter,
-    powerMeter: t.value.config.device.types.powerMeter,
-    analog_input: t.value.config.device.types.analogInput,
-    analogInput: t.value.config.device.types.analogInput,
-    sensor: t.value.config.device.types.sensor,
-    other: t.value.config.device.types.other,
+    vfd: t('config.device.types.vfd'),
+    inverter: t('config.device.types.vfd'),
+    power_meter: t('config.device.types.powerMeter'),
+    powerMeter: t('config.device.types.powerMeter'),
+    analog_input: t('config.device.types.analogInput'),
+    analogInput: t('config.device.types.analogInput'),
+    sensor: t('config.device.types.sensor'),
+    other: t('config.device.types.other'),
     di_module: 'DI',
     ai_module: 'AI',
     io_module: 'IO',

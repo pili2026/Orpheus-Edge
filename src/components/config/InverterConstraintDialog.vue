@@ -12,21 +12,21 @@
       show-icon
       class="time-windows-notice"
       data-testid="time-windows-notice"
-      :title="tw.managedNotice"
+      :title="t('instanceConfig.timeWindows.managedNotice')"
     />
 
     <el-form :model="form" label-width="140px">
-      <el-form-item :label="t.instanceConfig.startupFreq">
+      <el-form-item :label="t('instanceConfig.startupFreq')">
         <el-input-number v-model="form.startupFreq" :min="0" :max="120" :step="0.5" />
       </el-form-item>
 
-      <el-form-item :label="t.instanceConfig.autoTurnOn">
+      <el-form-item :label="t('instanceConfig.autoTurnOn')">
         <el-switch v-model="form.autoTurnOn" />
       </el-form-item>
 
       <el-divider />
 
-      <el-form-item :label="t.instanceConfig.enableConstraint">
+      <el-form-item :label="t('instanceConfig.enableConstraint')">
         <el-switch v-model="form.enableConstraint" />
       </el-form-item>
 
@@ -41,10 +41,10 @@
       />
 
       <template v-if="form.enableConstraint">
-        <el-form-item :label="t.instanceConfig.minHz">
+        <el-form-item :label="t('instanceConfig.minHz')">
           <el-input-number v-model="form.minHz" :min="0" :max="120" :step="0.5" />
         </el-form-item>
-        <el-form-item :label="t.instanceConfig.maxHz">
+        <el-form-item :label="t('instanceConfig.maxHz')">
           <el-input-number v-model="form.maxHz" :min="0" :max="120" :step="0.5" />
         </el-form-item>
       </template>
@@ -54,7 +54,7 @@
     <template v-if="view">
       <el-divider />
       <section class="time-windows" data-testid="time-windows">
-        <div class="time-windows-title">{{ tw.title }}</div>
+        <div class="time-windows-title">{{ t('instanceConfig.timeWindows.title') }}</div>
 
         <el-alert
           v-if="view.display.locked"
@@ -63,7 +63,7 @@
           show-icon
           class="time-windows-state"
           data-testid="time-windows-locked"
-          :title="tw.locked"
+          :title="t('instanceConfig.timeWindows.locked')"
         />
 
         <el-alert
@@ -84,10 +84,16 @@
 
         <ol v-if="view.windows.length > 0" class="time-windows-list">
           <li v-for="(window, i) in view.windows" :key="i" data-testid="time-window">
-            <div class="time-window-label">{{ tw.window.replace('{n}', String(i + 1)) }}</div>
+            <div class="time-window-label">
+              {{ t('instanceConfig.timeWindows.window', { n: i + 1 }) }}
+            </div>
             <div>
-              {{ formatWeekdays(window.weekdays, tw) }}
-              {{ window.intervals.map((iv) => formatInterval(iv, tw)).join(tw.listSeparator) }}
+              {{ formatWeekdays(window.weekdays, windowLabels) }}
+              {{
+                window.intervals
+                  .map((iv) => formatInterval(iv, windowLabels))
+                  .join(windowLabels.listSeparator)
+              }}
             </div>
             <div v-for="(bound, target) in window.constraints" :key="target">
               {{ target }}: {{ formatBoundRange(bound, target === HZ_TARGET ? 'Hz' : undefined) }}
@@ -98,9 +104,9 @@
     </template>
 
     <template #footer>
-      <el-button @click="$emit('update:visible', false)">{{ t.common.cancel }}</el-button>
+      <el-button @click="$emit('update:visible', false)">{{ t('common.cancel') }}</el-button>
       <el-button type="primary" :loading="isSaving" @click="handleSave">
-        {{ t.common.save }}
+        {{ t('common.save') }}
       </el-button>
     </template>
   </el-dialog>
@@ -108,7 +114,7 @@
 
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue'
-import { useI18n } from '@/composables/useI18n'
+import { useI18n } from 'vue-i18n'
 import type { InstanceConfigRequest } from '@/stores/instance_config'
 import { fallbackHzLimit } from '@/utils/applied_hz_limit'
 import {
@@ -116,6 +122,7 @@ import {
   formatInterval,
   formatWeekdays,
   timeWindowsView,
+  type TimeWindowLabels,
 } from '@/utils/time_window_limits'
 
 const props = defineProps<{
@@ -129,8 +136,15 @@ const emit = defineEmits<{
   save: [InstanceConfigRequest]
 }>()
 
-const { t } = useI18n()
-const tw = computed(() => t.value.instanceConfig.timeWindows)
+const { t, tm, rt } = useI18n()
+
+/** The words the window texts are built from. */
+const windowLabels = computed<TimeWindowLabels>(() => ({
+  weekdays: (tm('instanceConfig.timeWindows.weekdays') as string[]).map((day) => rt(day)),
+  everyDay: t('instanceConfig.timeWindows.everyDay'),
+  listSeparator: t('instanceConfig.timeWindows.listSeparator'),
+  overnight: t('instanceConfig.timeWindows.overnight'),
+}))
 
 /** The target the base limits edit here; its range is shown in Hz. */
 const HZ_TARGET = 'RW_HZ'
@@ -150,12 +164,12 @@ const problemTitle = computed((): string | null => {
   switch (problem) {
     case 'findings':
       return v.findings.length > 0
-        ? tw.value.findings.replace('{n}', String(v.findings.length))
+        ? t('instanceConfig.timeWindows.findings', { n: v.findings.length })
         : null
     case 'unreadable':
-      return tw.value.unreadable
+      return t('instanceConfig.timeWindows.unreadable')
     case 'unrecognised':
-      return tw.value.unrecognisedState
+      return t('instanceConfig.timeWindows.unrecognisedState')
     default: {
       const exhaustive: never = problem
       return exhaustive
@@ -194,14 +208,11 @@ const hintText = computed((): string | null => {
   const row = props.row
   if (!row) return null
   const applied = fallbackHzLimit(row.instance?.use_default_constraints, row.defaultConstraint)
-  const labels = t.value.instanceConfig
   switch (applied.source) {
     case 'default':
-      return labels.constraintHintDefault
-        .replace('{min}', String(applied.min))
-        .replace('{max}', String(applied.max))
+      return t('instanceConfig.constraintHintDefault', { min: applied.min, max: applied.max })
     case 'none':
-      return labels.constraintHintNone
+      return t('instanceConfig.constraintHintNone')
     default: {
       const exhaustive: never = applied
       return exhaustive

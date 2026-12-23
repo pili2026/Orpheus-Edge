@@ -101,7 +101,7 @@ import { useWiFiStore } from '@/stores/wifi'
 import { provisionService } from '@/services/provision'
 import type { AccessPath } from '@/composables/useAccessPath'
 import { installMatchMedia, type MatchMediaStub } from '@/test-utils/matchMedia'
-import { format } from '@/components/wifi/deleteNetworkConfirmation'
+import { format } from '@/test-utils/fillMessage'
 import {
   wifiApi,
   type WiFiConfiguredNetwork,
@@ -112,8 +112,8 @@ import {
   type WiFiSaveNetworkResponse,
   type WiFiStatusInfo,
 } from '@/services/wifi'
-import en from '@/locales/en'
-import zhTW from '@/locales/zh-TW'
+import en from '@/i18n/locales/en'
+import zhTW from '@/i18n/locales/zh-TW'
 
 // The page picks its layout with useBreakpoint, which needs matchMedia. Every test
 // here runs at a laptop width, the sm+ layout, unless it sets a narrower one itself.

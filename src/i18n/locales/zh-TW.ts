@@ -2,9 +2,7 @@
  * 繁體中文語言檔
  */
 
-import type { I18nMessages } from '@/types/i18n'
-
-const zhTW: I18nMessages = {
+const zhTW = {
   common: {
     confirm: '確認',
     cancel: '取消',
@@ -216,55 +214,78 @@ const zhTW: I18nMessages = {
     connect: '連線',
     connectSuccess: '連線成功',
     connectFailed: '連線失敗',
+    /** The header selector's status-only refresh control. */
     refreshStatus: '重新整理狀態',
 
     configuredNetworks: {
       title: '已設定的 Wi-Fi 網路',
+      /** Precedes the interface name the list came from; the name itself is data. */
       interface: '介面',
       ssid: 'SSID',
       priority: '優先順序',
       priorityUnknown: '未知',
       enabled: '啟用',
       current: '目前',
+      /** Shared by both boolean columns, so they read the same way. */
       yes: '是',
       no: '否',
       factoryDefault: '救援',
       empty: '此閘道尚未儲存任何 Wi-Fi 網路',
       loadError: '無法載入已設定的 Wi-Fi 網路',
       unavailable: '無法讀取已設定的 Wi-Fi 網路',
+      /** The panel's refresh control, which reloads this list only. */
       refreshList: '重新整理清單',
 
+      /*
+       * Deleting a stored network. `{name}` tokens are filled with data at the
+       * call site; SSIDs are shown exactly as listed.
+       */
+      /** The column header over the per-row delete control. */
       actions: '操作',
+      /** In place of the control on a factory-default row, which Talos refuses to delete. */
       deleteUnavailable: '出廠網路，無法刪除',
+      /** Stands in for an SSID that is exactly `""`. */
       blankSsid: '（空白 SSID）',
+      /** Joins the names of several rescue networks in one sentence. */
       listSeparator: '、',
       deleteConfirmTitle: '刪除已儲存的網路',
+      /** `{ssid}` */
       deleteConfirmLead: '將刪除 gateway 儲存的網路「{ssid}」。',
       deleteConfirmScope: '刪除的是 gateway 儲存的設定；附近仍在廣播的網路還是會出現在掃描清單中。',
+      /** `{count}`, `{ssid}`, `{priority}`, `{enabled}`, `{current}` */
       deleteConfirmDuplicate:
         '清單中有 {count} 筆名為「{ssid}」的網路。將刪除的是：優先權 {priority}・啟用 {enabled}・使用中 {current}',
+      /** `{ssid}` */
       deleteConfirmCurrentHeading: '⚠️「{ssid}」是目前使用中的網路',
+      /** `{rescue}`: every enabled rescue network, in list order. */
       deleteConfirmRecoveryRescueEnabled:
         '刪除後 gateway 會立刻中斷這個連線，改連其他仍啟用的已儲存網路，包括出廠網路「{rescue}」。如果都不在範圍內，gateway 會離線。',
+      /** `{rescue}`: the first rescue network in the list, the one the gateway re-enables. */
       deleteConfirmRecoveryRescueDisabled:
         '刪除後 gateway 會立刻中斷這個連線，改連其他仍啟用的已儲存網路。若仍未連上，約 10–20 秒後（有時更久）gateway 會重新啟用出廠網路「{rescue}」。如果都不在範圍內，gateway 會離線。',
       deleteConfirmRecoveryNoRescue:
         '刪除後 gateway 會立刻中斷這個連線。清單中沒有出廠網路，gateway 可能無法自動恢復連線。',
+      /** `{ip}`, `{url}`: what deleting the current network does to a page opened at the Wi-Fi IP. */
       deleteHintWifiIp:
         '你目前用 {ip} 開啟這個頁面，刪除後這個位址會失效。請把你的裝置連到 gateway 接下來連上的網路，再開啟 {url}',
+      /** `{host}` */
       deleteHintHostname:
         '刪除後，請把你的裝置連到 gateway 接下來連上的網路，再重新整理此頁（{host} 不變）。',
+      /** `{url}` */
       deleteHintIpUnknown:
         '如果你是用 gateway 的 Wi-Fi 位址開啟這個頁面，刪除後此頁會失效。請把裝置連到 gateway 接下來連上的網路，再開啟 {url}',
+      /** Stands in for `{url}` when the gateway's hostname is not known. */
       deleteHintUrlUnknown: 'gateway 的主機名稱（<名稱>.local）',
       deleteConfirmCurrentButton: '仍要刪除並中斷連線',
       deleteListUnreadable: '無法讀取最新清單；沒有刪除任何網路。',
       deleteStateChanged: '這個網路的狀態已變更；請依更新後的清單操作。',
+      /** `{ssid}` in each of the outcomes below. */
       deleteSucceeded: '已刪除「{ssid}」。',
       deleteFailed: '刪除「{ssid}」失敗。',
       deleteNotPersisted:
         '「{ssid}」已從執行中的設定移除，但沒有寫入磁碟。重新開機後可能會再出現；不過之後任何一次儲存（新增網路、連線，或 gateway 自身的復原）都會讓這次刪除變成永久。',
       deleteOutcomeUnknown: '刪除「{ssid}」的結果不明，請查看清單。',
+      /** `{requested}`, `{actual}` */
       deleteMismatch:
         '清單已過時：要刪除的是「{requested}」，但該項目現在是「{actual}」。沒有刪除任何網路。',
       deleteNotFound: '「{ssid}」已不存在；清單已重新載入。',
@@ -275,7 +296,12 @@ const zhTW: I18nMessages = {
         '刪除「{ssid}」沒有收到回應。刪除使用中的網路時失去回應是預期的：gateway 已中斷這個連線，並會依確認視窗所說的方式恢復；等 gateway 可以連上後再查看清單。',
     },
 
+    /**
+     * Saving a network without connecting. `{name}` tokens are filled with data
+     * at the call site; the five security values are wire values and have no key.
+     */
     addNetwork: {
+      /** The panel control that opens the dialog. */
       open: '新增網路',
       title: '新增 Wi-Fi 網路',
       intro: '將網路儲存在閘道上，供現場使用。不會嘗試連線，目前的連線維持不變。',
@@ -283,21 +309,29 @@ const zhTW: I18nMessages = {
       security: '加密方式',
       passphrase: '密碼',
       submit: '儲存網路',
+      /** Shown when the panel has no loaded list to check against. */
       storedCheckUnavailable:
         '無法檢查已儲存的網路，因此本表單無法提醒該網路已存在或為原廠預設網路。閘道仍會拒絕原廠預設網路。',
       ssidRequired: '請輸入 SSID。',
+      /** `{bytes}`, `{max}` */
       ssidTooLong: 'SSID 以 UTF-8 編碼為 {bytes} 位元組，上限為 {max} 位元組。',
       ssidNonPrintable: 'SSID 含有無法顯示的字元。',
       ssidWhitespace: 'SSID 開頭或結尾有空白，將依輸入內容原樣儲存。',
+      /** `{ssid}`. Security other than OPEN: saving overwrites the stored passphrase. */
       ssidExists: '「{ssid}」已儲存在此閘道上，儲存後將取代其密碼。',
+      /** `{ssid}`. OPEN: saving makes it an open network and removes its passphrase. */
       ssidExistsOpen: '「{ssid}」已儲存在此閘道上，儲存後將改為開放網路並移除其密碼。',
+      /** `{ssid}` */
       factoryDefault: '「{ssid}」是閘道的原廠預設網路，無法在此變更。',
       passphraseLength: '密碼長度須為 8 至 63 個字元。',
       passphraseNonPrintable: '密碼含有無法顯示的字元。',
       passphraseNonAscii: '密碼含有非 ASCII 字元，部分裝置可能無法使用，將依輸入內容原樣儲存。',
       passphraseOnOpen: '開放網路不需要密碼。',
+      /** `{ssid}`, `{interface}` */
       savedCreated: '已在 {interface} 新增「{ssid}」。未嘗試連線。',
+      /** `{ssid}`, `{interface}`. An existing entry saved with security other than OPEN. */
       savedUpdated: '「{ssid}」已存在於 {interface}，已更新其密碼。未嘗試連線。',
+      /** `{ssid}`, `{interface}`. An existing entry saved as OPEN: its passphrase is removed. */
       savedUpdatedOpen:
         '「{ssid}」已存在於 {interface}，已改為開放網路並移除其儲存的密碼。未嘗試連線。',
       unknownInterface: '未回報的介面',
@@ -335,29 +369,48 @@ const zhTW: I18nMessages = {
     pollConnectedNoIp: '已連線到「{ssid}」，但未取得 IP(可能是 DHCP 問題）',
     pollTimeout: '連線「{ssid}」逾時',
 
+    /** The toolbar control, which reloads both the status and the scan. */
     refreshStatusAndScan: '重新整理狀態與掃描',
+    /** xs: the label on the one-line connection summary at the top of the page. */
     currentConnection: '目前連線',
+    /** xs network list: the marker on the network the interface is using. */
     networkInUse: '使用中',
+    /** xs network list: the accessible name of the lock icon on a secured network. */
     networkSecured: '已加密',
+    /** xs network list: the marker on a network that cannot be selected. */
     networkInvalid: '無法使用',
+    /*
+     * The confirmation before a connect. `{name}` tokens are filled with data at
+     * the call site; SSIDs are shown exactly as scanned.
+     */
+    /** `{ssid}` */
     connectConfirmTitle: '連線到「{ssid}」',
     connectConfirmDisablesOthers: '連線後，其他已儲存的網路都會被停用，包括出廠網路。',
+    /** `{ip}`, `{ssid}`, `{url}` */
     connectHintWifiIp:
       '你目前用 {ip}（gateway 的 Wi-Fi 位址）開啟這個頁面。連線後這個位址會改變，此頁會失效。請把你的裝置連到「{ssid}」，再開啟 {url}',
+    /** `{ssid}`, `{host}` */
     connectHintHostname: '連線後，請把你的裝置也連到「{ssid}」，再重新整理此頁（{host} 不變）。',
+    /** `{ssid}`, `{url}` */
     connectHintIpUnknown:
       '如果你是用 gateway 的 Wi-Fi 位址開啟這個頁面，連線後此頁會失效。請把裝置連到「{ssid}」，再開啟 {url}',
+    /** Stands in for `{url}` when the gateway's hostname is not known. */
     connectHintUrlUnknown: 'gateway 的主機名稱（<名稱>.local）',
+    /** The result badge when the connect got no response at all. */
     connectResultUnknown: '結果未知',
     connectResultNoResponse:
       '沒有收到回應。如果你是經由 gateway 的 Wi-Fi 開啟此頁，連線切換後失去回應是預期的；請依確認視窗的說明重新開啟頁面，再檢查連線狀態。',
+    /** Talos's `RESCUE_SSID_MISSING` warning code. */
     connectWarningRescueMissing:
       'gateway 上沒有出廠網路的設定；若現場網路失效，將無法透過熱點自動復原。',
+    /** Talos's `RESCUE_SSID_CREDENTIAL_UNCHANGED` warning code. */
     connectWarningRescueCredentialUnchanged:
       '這是出廠網路，gateway 沿用已儲存的密碼；這次輸入的密碼與 BSSID 鎖定沒有套用。',
 
+    /** The one Wi-Fi status card. `{name}` tokens are filled at the call site. */
     wifiStatus: {
       title: 'Wi-Fi 狀態',
+      /** The badge, by verdict. */
       badge: {
         ok: '正常',
         l1: '介面異常',
@@ -365,31 +418,47 @@ const zhTW: I18nMessages = {
         l3: '沒有 IP',
         unknown: '狀態未知',
       },
+      /** The three layers, in order. */
       layers: { l1: '介面', l2: '已連上 AP', l3: '已取得 IP' },
+      /** The icon's label, by layer state. */
       layerState: { pass: '通過', fail: '失敗', unknown: '未知', skipped: '略過' },
       layerDetail: {
+        /** `{ifname}` */
         l1Pass: '{ifname}',
+        /** `{ifname}` */
         l1PassDefault: '{ifname} · 預設介面',
+        /** `{ssid}`, `{keyMgmt}` */
         l2Pass: '{ssid} · {keyMgmt}',
+        /** `{ssid}` */
         l2PassNoKeyMgmt: '{ssid}',
+        /** `{state}` */
         l2Fail: 'wpa_state: {state}',
+        /** `{ip}` */
         l3Pass: '{ip}',
       },
       summary: {
+        /** `{ifname}`, `{ssid}`, `{ip}` */
         ok: '{ifname} 已連上「{ssid}」，IP {ip}',
+        /** `{ifname}` */
         l1: '找不到無線介面 {ifname}',
+        /** `{ifname}` */
         l2: '{ifname} 沒有連上 AP',
+        /** `{ifname}`, `{ssid}` */
         l3: '{ifname} 已連上「{ssid}」，但沒有取得 IP',
         unknown: '無法判定 Wi-Fi 狀態',
       },
       nextStep: {
         l1: '請確認網卡已接上',
+        /** `{state}` */
         l2: 'gateway 沒有連上任何 AP（wpa_state: {state}）。請確認現場網路已存入且在範圍內',
         l3: '請檢查現場 AP 的 DHCP',
+        /** `{error}` */
         unknownError: '無法讀取 Wi-Fi 狀態：{error}',
         unknownLoading: '讀取中…',
       },
+      /** Grouped by SSID, so these count networks, not access points. */
       scanHint: {
+        /** `{n}` */
         some: '附近偵測到 {n} 個 Wi-Fi 網路',
         none: '附近沒有偵測到任何 Wi-Fi 網路',
       },
@@ -402,8 +471,11 @@ const zhTW: I18nMessages = {
         ifaceState: '介面狀態',
       },
       detailValue: {
+        /** `{channel}` */
         band24: '2.4 GHz · 頻道 {channel}',
+        /** `{channel}` */
         band5: '5 GHz · 頻道 {channel}',
+        /** `{freq}` */
         freqOther: '{freq} MHz',
         up: '啟用',
         down: '停用',
@@ -709,7 +781,8 @@ const zhTW: I18nMessages = {
         purposePlaceholder: '例如:cooling_fan',
         purposeTip: '設備用途或功能',
         customFields: '自訂欄位',
-        customPlaceholder: '{"max_rpm": 3600, "tank_id": "tank_01"}',
+        // vue-i18n reads { } as syntax, so the literal braces are escaped.
+        customPlaceholder: `{'{'}"max_rpm": 3600, "tank_id": "tank_01"{'}'}`,
         customTip: 'JSON 格式的額外欄位',
         invalidJson: '自訂欄位的 JSON 格式無效',
       },
@@ -854,24 +927,35 @@ const zhTW: I18nMessages = {
     applyAllTemplates: '全部套用預設',
     applyTemplate: '套用預設',
     edit: '編輯',
+    /** List: no RW_HZ limit applies (Talos has no floor beneath it). */
     constraintNone: '無頻率限制',
+    /** List: tag beside a range that comes from the model default. */
     constraintDefaultTag: '型號預設',
+    /** Dialog, limit switched off, model default applies. `{min}`, `{max}`: Hz. */
     constraintHintDefault: '未設定個別限制，將套用型號預設 {min} ~ {max} Hz。',
+    /** Dialog, limit switched off, no limit applies. */
     constraintHintNone: '未設定個別限制，且此實例不使用型號預設：不套用任何頻率限制。',
+    /** Read-only time-window limits (Talos `scheduled_constraints`). */
     timeWindows: {
       title: '時段限制',
+      /** `{n}`: number of windows. */
       tag: '時段限制 ×{n}',
+      /** `{n}`: number of findings. */
       findingsTag: '{n} 項問題',
       lockedTag: '鎖定中',
       unreadableTag: '時段限制無法讀取',
+      /** `{n}`: the window's 1-based position. */
       window: '時段 {n}',
       managedNotice:
         '此實例的時段限制由雲端 Orpheus 管理，此處僅供檢視。在此儲存只會變更基礎限制，時段限制會保留。',
       locked: '頻率鎖定中，時段限制不生效',
+      /** `{n}`: number of findings. */
       findings: '時段限制設定有 {n} 項問題',
       unreadable: '時段限制設定無法讀取',
+      /** A state this build does not know (a newer Talos): list tag and dialog headline. */
       unrecognisedState: '時段限制狀態無法辨識',
       everyDay: '每天',
+      /** Monday .. Sunday (ISO 1 .. 7). */
       weekdays: ['週一', '週二', '週三', '週四', '週五', '週六', '週日'],
       listSeparator: '、',
       overnight: '（隔日）',

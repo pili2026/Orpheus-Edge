@@ -11,8 +11,8 @@ vi.mock('@/services/api', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 import api from '@/services/api'
 import Dialog from '@/components/wifi/AddWiFiNetworkDialog.vue'
 import { useUIStore } from '@/stores/ui'
-import en from '@/locales/en'
-import zhTW from '@/locales/zh-TW'
+import en from '@/i18n/locales/en'
+import zhTW from '@/i18n/locales/zh-TW'
 
 const postMock = vi.mocked(api.post)
 const strings = en.wifi.addNetwork

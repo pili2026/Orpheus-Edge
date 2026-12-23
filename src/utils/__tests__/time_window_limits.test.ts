@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import en from '@/locales/en'
-import zhTW from '@/locales/zh-TW'
+import en from '@/i18n/locales/en'
+import zhTW from '@/i18n/locales/zh-TW'
 import {
   SCHEDULED_CONSTRAINT_PROBLEMS,
   SCHEDULED_CONSTRAINTS_STATES,

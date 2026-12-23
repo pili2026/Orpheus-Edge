@@ -2,15 +2,15 @@
   <div class="provision-settings">
     <!-- Page Header -->
     <div class="page-header">
-      <h2>{{ t.provision.title }}</h2>
-      <p class="description">{{ t.provision.description }}</p>
+      <h2>{{ t('provision.title') }}</h2>
+      <p class="description">{{ t('provision.description') }}</p>
     </div>
 
     <!-- Current Configuration Card -->
     <el-card class="config-card" shadow="hover">
       <template #header>
         <div class="card-header">
-          <span>{{ t.provision.currentConfig }}</span>
+          <span>{{ t('provision.currentConfig') }}</span>
           <el-button
             type="primary"
             :icon="Refresh"
@@ -18,7 +18,7 @@
             :loading="loadingConfig"
             @click="loadCurrentConfig"
           >
-            {{ t.common.refresh }}
+            {{ t('common.refresh') }}
           </el-button>
         </div>
       </template>
@@ -35,7 +35,7 @@
             <template #label>
               <div class="label-with-icon">
                 <el-icon><Monitor /></el-icon>
-                <span>{{ t.provision.hostname }}</span>
+                <span>{{ t('provision.hostname') }}</span>
               </div>
             </template>
             <el-tag type="success" size="large">{{ currentConfig.hostname }}</el-tag>
@@ -45,7 +45,7 @@
             <template #label>
               <div class="label-with-icon">
                 <el-icon><Connection /></el-icon>
-                <span>{{ t.provision.reversePort }}</span>
+                <span>{{ t('provision.reversePort') }}</span>
               </div>
             </template>
             <el-tag type="info" size="large">{{ currentConfig.reverse_port }}</el-tag>
@@ -55,7 +55,7 @@
             <template #label>
               <div class="label-with-icon">
                 <el-icon><Document /></el-icon>
-                <span>{{ t.provision.portSource }}</span>
+                <span>{{ t('provision.portSource') }}</span>
               </div>
             </template>
             <el-tag :type="currentConfig.port_source === 'service' ? 'success' : 'warning'">
@@ -69,7 +69,7 @@
       <el-alert
         v-else-if="loadError"
         type="error"
-        :title="t.provision.loadError"
+        :title="t('provision.loadError')"
         :description="loadError"
         show-icon
         :closable="false"
@@ -80,9 +80,9 @@
     <el-card class="config-card" shadow="hover">
       <template #header>
         <div class="card-header">
-          <span>{{ t.provision.editConfig }}</span>
+          <span>{{ t('provision.editConfig') }}</span>
           <el-tag v-if="hasChanges" type="warning" size="small">
-            {{ t.provision.unsavedChanges }}
+            {{ t('provision.unsavedChanges') }}
           </el-tag>
         </div>
       </template>
@@ -96,10 +96,10 @@
         @submit.prevent="handleSaveConfig"
       >
         <!-- Hostname -->
-        <el-form-item :label="t.provision.hostname" prop="hostname">
+        <el-form-item :label="t('provision.hostname')" prop="hostname">
           <el-input
             v-model="formData.hostname"
-            :placeholder="t.provision.hostnamePlaceholder"
+            :placeholder="t('provision.hostnamePlaceholder')"
             :maxlength="HOSTNAME_LENGTH"
             show-word-limit
             clearable
@@ -114,7 +114,7 @@
         </el-form-item>
 
         <!-- Reverse SSH Port -->
-        <el-form-item :label="t.provision.reversePort" prop="reverse_port">
+        <el-form-item :label="t('provision.reversePort')" prop="reverse_port">
           <el-input-number
             v-model="formData.reverse_port"
             :min="1024"
@@ -131,7 +131,7 @@
         <!-- Info Alert -->
         <el-alert type="info" :closable="false" show-icon style="margin-bottom: 20px">
           <template #title>
-            <div style="font-size: 13px">{{ t.provision.hostnameChangeWarning }}</div>
+            <div style="font-size: 13px">{{ t('provision.hostnameChangeWarning') }}</div>
           </template>
         </el-alert>
 
@@ -144,10 +144,10 @@
               :disabled="!hasChanges || loadingConfig"
               @click="handleSaveConfig"
             >
-              {{ t.common.save }}
+              {{ t('common.save') }}
             </el-button>
             <el-button :disabled="!hasChanges || saving" @click="handleResetForm">
-              {{ t.common.reset }}
+              {{ t('common.reset') }}
             </el-button>
           </el-space>
         </el-form-item>
@@ -157,45 +157,45 @@
     <el-card class="config-card" shadow="hover">
       <template #header
         ><div class="card-header">
-          <span>{{ t.provision.mqttRegistration.title }}</span>
+          <span>{{ t('provision.mqttRegistration.title') }}</span>
         </div></template
       >
       <el-descriptions :column="1" border>
-        <el-descriptions-item :label="t.provision.mqttRegistration.registrationStatus">{{
+        <el-descriptions-item :label="t('provision.mqttRegistration.registrationStatus')">{{
           triStateLabel(
             registrationState.registered,
-            t.provision.mqttRegistration.registered,
-            t.provision.mqttRegistration.notRegistered,
+            t('provision.mqttRegistration.registered'),
+            t('provision.mqttRegistration.notRegistered'),
           )
         }}</el-descriptions-item>
-        <el-descriptions-item :label="t.provision.mqttRegistration.gatewayId">{{
+        <el-descriptions-item :label="t('provision.mqttRegistration.gatewayId')">{{
           registrationState.gatewayId || '-'
         }}</el-descriptions-item>
-        <el-descriptions-item :label="t.provision.mqttRegistration.mqttUsername">{{
+        <el-descriptions-item :label="t('provision.mqttRegistration.mqttUsername')">{{
           registrationState.username || '-'
         }}</el-descriptions-item>
-        <el-descriptions-item :label="t.provision.mqttRegistration.password">{{
+        <el-descriptions-item :label="t('provision.mqttRegistration.password')">{{
           triStateLabel(
             registrationState.passwordConfigured,
-            t.provision.mqttRegistration.configured,
-            t.provision.mqttRegistration.missing,
+            t('provision.mqttRegistration.configured'),
+            t('provision.mqttRegistration.missing'),
           )
         }}</el-descriptions-item>
-        <el-descriptions-item :label="t.provision.mqttRegistration.mqttEnabled">{{
+        <el-descriptions-item :label="t('provision.mqttRegistration.mqttEnabled')">{{
           triStateLabel(
             registrationState.mqttEnabled,
-            t.provision.mqttRegistration.enabled,
-            t.provision.mqttRegistration.disabled,
+            t('provision.mqttRegistration.enabled'),
+            t('provision.mqttRegistration.disabled'),
           )
         }}</el-descriptions-item>
-        <el-descriptions-item :label="t.provision.mqttRegistration.orionConnectivity">{{
+        <el-descriptions-item :label="t('provision.mqttRegistration.orionConnectivity')">{{
           orionConnectivityLabel
         }}</el-descriptions-item>
-        <el-descriptions-item :label="t.provision.mqttRegistration.mqttRuntime">{{
+        <el-descriptions-item :label="t('provision.mqttRegistration.mqttRuntime')">{{
           triStateLabel(
             registrationState.connected,
-            t.provision.mqttRegistration.connected,
-            t.provision.mqttRegistration.disconnected,
+            t('provision.mqttRegistration.connected'),
+            t('provision.mqttRegistration.disconnected'),
           )
         }}</el-descriptions-item>
       </el-descriptions>
@@ -203,7 +203,7 @@
       <el-alert
         v-if="registrationState.registered === false"
         type="warning"
-        :title="t.provision.mqttRegistration.notRegisteredWarning"
+        :title="t('provision.mqttRegistration.notRegisteredWarning')"
         show-icon
         :closable="false"
         style="margin-top: 12px"
@@ -211,7 +211,7 @@
       <el-alert
         v-else-if="registrationState.registered === true"
         type="success"
-        :title="t.provision.mqttRegistration.registeredSuccess"
+        :title="t('provision.mqttRegistration.registeredSuccess')"
         show-icon
         :closable="false"
         style="margin-top: 12px"
@@ -220,8 +220,8 @@
       <el-alert
         v-if="isPollingMqttStatus"
         type="info"
-        :title="t.provision.mqttRegistration.connectingTitle"
-        :description="t.provision.mqttRegistration.connectingDescription"
+        :title="t('provision.mqttRegistration.connectingTitle')"
+        :description="t('provision.mqttRegistration.connectingDescription')"
         show-icon
         :closable="false"
         style="margin-top: 12px"
@@ -234,7 +234,7 @@
       <el-alert
         v-if="mqttPollingTimedOut"
         type="warning"
-        :title="t.provision.mqttRegistration.timeoutWarning"
+        :title="t('provision.mqttRegistration.timeoutWarning')"
         show-icon
         :closable="false"
         style="margin-top: 12px"
@@ -243,9 +243,7 @@
       <el-alert
         v-if="orionTestResult?.message"
         :type="orionTestResult?.reachable === false ? 'warning' : 'info'"
-        :title="
-          t.provision.mqttRegistration.orionTestTitle.replace('{status}', orionConnectivityLabel)
-        "
+        :title="t('provision.mqttRegistration.orionTestTitle', { status: orionConnectivityLabel })"
         :description="orionTestResult.message"
         show-icon
         :closable="false"
@@ -254,7 +252,7 @@
       <el-alert
         v-if="registrationState.lastConnectionError"
         type="warning"
-        :title="t.provision.mqttRegistration.lastMqttConnectionError"
+        :title="t('provision.mqttRegistration.lastMqttConnectionError')"
         :description="registrationState.lastConnectionError || ''"
         show-icon
         :closable="false"
@@ -264,7 +262,7 @@
         v-if="registrationSuccess"
         type="success"
         :title="registrationSuccess"
-        :description="t.provision.mqttRegistration.registrationReviewHint"
+        :description="t('provision.mqttRegistration.registrationReviewHint')"
         show-icon
         :closable="false"
         style="margin-top: 12px"
@@ -272,7 +270,7 @@
       <el-alert
         v-if="restartRequired"
         type="warning"
-        :title="t.provision.mqttRegistration.restartGuidance"
+        :title="t('provision.mqttRegistration.restartGuidance')"
         show-icon
         :closable="false"
         style="margin-top: 12px"
@@ -292,11 +290,11 @@
           :disabled="testingOrion || registeringGateway"
           @click="handleTestOrion"
         >
-          {{ t.provision.mqttRegistration.testOrionConnection }}
+          {{ t('provision.mqttRegistration.testOrionConnection') }}
         </el-button>
 
         <el-tooltip
-          :content="t.provision.mqttRegistration.alreadyRegisteredTooltip"
+          :content="t('provision.mqttRegistration.alreadyRegisteredTooltip')"
           :disabled="registrationState.registered !== true"
           placement="top"
         >
@@ -314,7 +312,7 @@
               "
               @click="handleRegisterGateway"
             >
-              {{ t.provision.mqttRegistration.registerGateway }}
+              {{ t('provision.mqttRegistration.registerGateway') }}
             </el-button>
           </span>
         </el-tooltip>
@@ -325,11 +323,11 @@
           :disabled="loadingRegistrationState || registeringGateway || isPollingMqttStatus"
           @click="handleReregisterGateway"
         >
-          {{ t.provision.mqttRegistration.reregisterGateway }}
+          {{ t('provision.mqttRegistration.reregisterGateway') }}
         </el-button>
 
         <el-button @click="router.push({ path: '/config/mqtt', query: { from: 'provision' } })">
-          {{ t.provision.mqttRegistration.openMqttConfig }}
+          {{ t('provision.mqttRegistration.openMqttConfig') }}
         </el-button>
       </el-space>
     </el-card>
@@ -338,50 +336,50 @@
     <el-card class="config-card reboot-card" shadow="hover">
       <template #header>
         <div class="card-header">
-          <span>{{ t.provision.systemReboot }}</span>
+          <span>{{ t('provision.systemReboot') }}</span>
           <el-tag type="danger" size="small">
             <el-icon><Warning /></el-icon>
-            {{ t.provision.dangerZone }}
+            {{ t('provision.dangerZone') }}
           </el-tag>
         </div>
       </template>
 
       <el-alert type="warning" :closable="false" show-icon style="margin-bottom: 16px">
         <template #title>
-          <div style="font-size: 13px">{{ t.provision.rebootWarning }}</div>
+          <div style="font-size: 13px">{{ t('provision.rebootWarning') }}</div>
         </template>
       </el-alert>
 
       <el-button type="danger" :icon="RefreshLeft" :loading="rebooting" @click="handleRebootClick">
-        {{ t.provision.rebootSystem }}
+        {{ t('provision.rebootSystem') }}
       </el-button>
     </el-card>
 
     <!-- Reboot Confirmation Dialog -->
     <el-dialog
       v-model="showRebootDialog"
-      :title="t.provision.confirmReboot"
+      :title="t('provision.confirmReboot')"
       width="400px"
       :close-on-click-modal="false"
     >
       <el-alert type="error" :closable="false" show-icon>
         <template #title>
           <div style="font-weight: 600; margin-bottom: 8px">
-            {{ t.provision.rebootDialogWarning }}
+            {{ t('provision.rebootDialogWarning') }}
           </div>
         </template>
         <div style="font-size: 13px; line-height: 1.6">
-          {{ t.provision.rebootDialogMessage }}
+          {{ t('provision.rebootDialogMessage') }}
         </div>
       </el-alert>
 
       <template #footer>
         <el-space>
           <el-button @click="showRebootDialog = false" :disabled="rebooting">
-            {{ t.common.cancel }}
+            {{ t('common.cancel') }}
           </el-button>
           <el-button type="danger" :loading="rebooting" @click="handleConfirmReboot">
-            {{ t.provision.confirmRebootButton }}
+            {{ t('provision.confirmRebootButton') }}
           </el-button>
         </el-space>
       </template>
@@ -390,7 +388,7 @@
     <!-- Reboot Loading Overlay -->
     <el-dialog
       v-model="systemRebooting"
-      :title="t.provision.systemRebooting"
+      :title="t('provision.systemRebooting')"
       width="400px"
       :close-on-click-modal="false"
       :close-on-press-escape="false"
@@ -403,9 +401,9 @@
         </el-icon>
 
         <div class="loading-text">
-          <p class="main-text">{{ t.provision.reconnecting }}</p>
+          <p class="main-text">{{ t('provision.reconnecting') }}</p>
           <p class="sub-text">
-            {{ t.provision.checkingConnection }}
+            {{ t('provision.checkingConnection') }}
             ({{ reconnectAttempts }}/{{ maxReconnectAttempts }})
           </p>
         </div>
@@ -435,7 +433,7 @@ import {
 } from '@element-plus/icons-vue'
 import { provisionService } from '@/services/provision'
 import { useMqttStore } from '@/stores/mqtt'
-import { useI18n } from '@/composables/useI18n'
+import { useI18n } from 'vue-i18n'
 import type { ProvisionCurrentConfig, ProvisionSetConfigResult } from '@/types/provision'
 
 const { t } = useI18n()
@@ -581,14 +579,14 @@ const hasChanges = computed(() => {
 const triStateLabel = (value: boolean | null | undefined, trueText: string, falseText: string) => {
   if (value === true) return trueText
   if (value === false) return falseText
-  return t.value.provision.mqttRegistration.unknown
+  return t('provision.mqttRegistration.unknown')
 }
 
 const orionConnectivityLabel = computed(() =>
   triStateLabel(
     orionTestResult.value?.reachable,
-    t.value.provision.mqttRegistration.reachable,
-    t.value.provision.mqttRegistration.unreachable,
+    t('provision.mqttRegistration.reachable'),
+    t('provision.mqttRegistration.unreachable'),
   ),
 )
 
@@ -649,12 +647,12 @@ const handleSaveConfig = async () => {
       // If reboot is required, prompt user
       if (result.requires_reboot) {
         ElMessageBox.confirm(
-          t.value.provision.rebootRequiredMessage,
-          t.value.provision.rebootRequiredTitle,
+          t('provision.rebootRequiredMessage'),
+          t('provision.rebootRequiredTitle'),
           {
             type: 'warning',
-            confirmButtonText: t.value.common.rebootNow,
-            cancelButtonText: t.value.common.later,
+            confirmButtonText: t('common.rebootNow'),
+            cancelButtonText: t('common.later'),
           },
         )
           .then(() => {
@@ -707,7 +705,7 @@ const handleConfirmReboot = async () => {
 
     if (result.success) {
       ElMessage.success({
-        message: t.value.provision.rebootInitiated,
+        message: t('provision.rebootInitiated'),
         duration: 3000,
       })
 
@@ -745,7 +743,7 @@ const startReconnectChecks = () => {
   console.log('[Provision] Starting reconnect checks...')
 
   ElMessage.info({
-    message: t.value.provision.waitingForSystem,
+    message: t('provision.waitingForSystem'),
     duration: 0, // until closed manually
     showClose: true,
   })
@@ -793,7 +791,7 @@ const handleReconnectSuccess = async () => {
 
   ElMessage.closeAll()
   ElMessage.success({
-    message: t.value.provision.reconnectSuccess,
+    message: t('provision.reconnectSuccess'),
     duration: 3000,
   })
 
@@ -818,7 +816,7 @@ const handleReconnectFailed = () => {
 
   ElMessage.closeAll()
   ElMessage.error({
-    message: t.value.provision.reconnectFailed,
+    message: t('provision.reconnectFailed'),
     duration: 0,
     showClose: true,
   })
@@ -854,12 +852,12 @@ const handleRegisterGateway = async () => {
 const handleReregisterGateway = async () => {
   try {
     await ElMessageBox.confirm(
-      t.value.provision.mqttRegistration.reregisterConfirmMessage,
-      t.value.provision.mqttRegistration.reregisterConfirmTitle,
+      t('provision.mqttRegistration.reregisterConfirmMessage'),
+      t('provision.mqttRegistration.reregisterConfirmTitle'),
       {
         type: 'warning',
-        confirmButtonText: t.value.provision.mqttRegistration.reregisterConfirmButton,
-        cancelButtonText: t.value.provision.mqttRegistration.reregisterCancelButton,
+        confirmButtonText: t('provision.mqttRegistration.reregisterConfirmButton'),
+        cancelButtonText: t('provision.mqttRegistration.reregisterCancelButton'),
       },
     )
     await proceedWithRegistration()

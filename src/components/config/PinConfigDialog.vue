@@ -10,14 +10,14 @@
     <template v-else>
       <div v-if="mode === 'ai' && hasAnyTemplate" style="margin-bottom: 8px; text-align: right">
         <el-button size="small" type="primary" plain @click="applyAllTemplates">
-          {{ t.instanceConfig.applyAllTemplates }}
+          {{ t('instanceConfig.applyAllTemplates') }}
         </el-button>
       </div>
 
       <el-table :data="pinRows" border>
-        <el-table-column prop="pinName" :label="t.instanceConfig.pinName" width="100" />
+        <el-table-column prop="pinName" :label="t('instanceConfig.pinName')" width="100" />
 
-        <el-table-column :label="t.instanceConfig.pinRemark" width="180">
+        <el-table-column :label="t('instanceConfig.pinRemark')" width="180">
           <template #default="{ row: pinRow }">
             <el-input
               v-model="pinRow.remark"
@@ -72,7 +72,7 @@
                 type="primary"
                 @click="applyTemplate(pinRow)"
               >
-                {{ t.instanceConfig.applyTemplate }}
+                {{ t('instanceConfig.applyTemplate') }}
               </el-button>
             </template>
           </el-table-column>
@@ -81,9 +81,9 @@
     </template>
 
     <template #footer>
-      <el-button @click="$emit('update:visible', false)">{{ t.common.cancel }}</el-button>
+      <el-button @click="$emit('update:visible', false)">{{ t('common.cancel') }}</el-button>
       <el-button type="primary" :loading="isSaving" @click="handleSave">
-        {{ t.common.save }}
+        {{ t('common.save') }}
       </el-button>
     </template>
   </el-dialog>
@@ -92,7 +92,7 @@
 <script setup lang="ts">
 import axios from 'axios'
 import { computed, ref, watch } from 'vue'
-import { useI18n } from '@/composables/useI18n'
+import { useI18n } from 'vue-i18n'
 import { usePinMappingStore } from '@/stores/pin_mapping'
 import type { InstanceConfigRequest, PinConfig } from '@/stores/instance_config'
 

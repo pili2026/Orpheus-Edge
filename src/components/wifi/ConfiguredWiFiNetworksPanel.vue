@@ -3,12 +3,12 @@
     <template #header>
       <div class="card-header">
         <span class="header-title">
-          {{ t.wifi.configuredNetworks.title }}
+          {{ t('wifi.configuredNetworks.title') }}
           <!-- Which interface the rows below came from. Rendered only when the
                response carried one; no other source is consulted, so it cannot
                claim an interface the list did not come from. -->
           <el-tag v-if="interfaceName" class="interface-label" size="small" effect="plain">
-            {{ t.wifi.configuredNetworks.interface }}: {{ interfaceName }}
+            {{ t('wifi.configuredNetworks.interface') }}: {{ interfaceName }}
           </el-tag>
         </span>
         <!-- Secondary styling, like the page toolbar's own refresh button,
@@ -17,12 +17,12 @@
              D3: loading is a spinner on this control. Nothing in the body is
              swapped for a skeleton or a placeholder while a refresh is in flight. -->
         <el-button :icon="Refresh" size="small" :loading="loading" @click="loadConfiguredNetworks">
-          {{ t.wifi.configuredNetworks.refreshList }}
+          {{ t('wifi.configuredNetworks.refreshList') }}
         </el-button>
         <!-- Styled like refresh, and after it. The dialog saves a network
              without connecting; the list is reloaded on either of its events. -->
         <el-button :icon="Plus" size="small" class="add-network" @click="addDialogOpen = true">
-          {{ t.wifi.addNetwork.open }}
+          {{ t('wifi.addNetwork.open') }}
         </el-button>
       </div>
     </template>
@@ -34,7 +34,7 @@
     <el-alert
       v-if="loadError"
       type="error"
-      :title="t.wifi.configuredNetworks.loadError"
+      :title="t('wifi.configuredNetworks.loadError')"
       :description="loadError"
       show-icon
       :closable="false"
@@ -66,7 +66,7 @@
       size="small"
       style="width: 100%"
     >
-      <el-table-column :label="t.wifi.configuredNetworks.ssid" min-width="200">
+      <el-table-column :label="t('wifi.configuredNetworks.ssid')" min-width="200">
         <template #default="{ row }">
           <span class="ssid">{{ row.ssid }}</span>
           <!-- AC2: a configured rescue SSID is marked, so it is not mistaken
@@ -78,36 +78,36 @@
             effect="plain"
             class="rescue-tag"
           >
-            {{ t.wifi.configuredNetworks.factoryDefault }}
+            {{ t('wifi.configuredNetworks.factoryDefault') }}
           </el-tag>
         </template>
       </el-table-column>
 
-      <el-table-column :label="t.wifi.configuredNetworks.priority" width="120">
+      <el-table-column :label="t('wifi.configuredNetworks.priority')" width="120">
         <template #default="{ row }">{{ priorityLabel(row) }}</template>
       </el-table-column>
 
-      <el-table-column :label="t.wifi.configuredNetworks.enabled" width="120">
+      <el-table-column :label="t('wifi.configuredNetworks.enabled')" width="120">
         <template #default="{ row }">
           <el-tag :type="row.enabled ? 'success' : 'info'" size="small" effect="plain">
-            {{ row.enabled ? t.wifi.configuredNetworks.yes : t.wifi.configuredNetworks.no }}
+            {{ row.enabled ? t('wifi.configuredNetworks.yes') : t('wifi.configuredNetworks.no') }}
           </el-tag>
         </template>
       </el-table-column>
 
-      <el-table-column :label="t.wifi.configuredNetworks.current" width="120">
+      <el-table-column :label="t('wifi.configuredNetworks.current')" width="120">
         <template #default="{ row }">
           <el-tag :type="row.current ? 'success' : 'info'" size="small" effect="plain">
-            {{ row.current ? t.wifi.configuredNetworks.yes : t.wifi.configuredNetworks.no }}
+            {{ row.current ? t('wifi.configuredNetworks.yes') : t('wifi.configuredNetworks.no') }}
           </el-tag>
         </template>
       </el-table-column>
 
-      <el-table-column :label="t.wifi.configuredNetworks.actions" width="200">
+      <el-table-column :label="t('wifi.configuredNetworks.actions')" width="200">
         <template #default="{ row }">
           <!-- Talos refuses to delete a factory-default network, so none is offered. -->
           <span v-if="row.is_factory_default" class="delete-unavailable">
-            {{ t.wifi.configuredNetworks.deleteUnavailable }}
+            {{ t('wifi.configuredNetworks.deleteUnavailable') }}
           </span>
           <!-- Styled like the header controls. Every row's control is disabled
                while any delete is in flight. -->
@@ -119,7 +119,7 @@
             :disabled="deleting"
             @click="deleteRow(row)"
           >
-            {{ t.common.delete }}
+            {{ t('common.delete') }}
           </el-button>
         </template>
       </el-table-column>
@@ -175,15 +175,11 @@ import { computed, onMounted, ref } from 'vue'
 import axios from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Delete, Plus, Refresh } from '@element-plus/icons-vue'
-import { useI18n } from '@/composables/useI18n'
+import { useI18n } from 'vue-i18n'
 import { useAccessPath } from '@/composables/useAccessPath'
 import { wifiApi, type WiFiConfiguredNetwork } from '@/services/wifi'
 import AddWiFiNetworkDialog from '@/components/wifi/AddWiFiNetworkDialog.vue'
-import {
-  buildDeleteConfirmation,
-  displaySsid,
-  format,
-} from '@/components/wifi/deleteNetworkConfirmation'
+import { buildDeleteConfirmation, displaySsid } from '@/components/wifi/deleteNetworkConfirmation'
 
 const { t } = useI18n()
 const accessPath = useAccessPath()
@@ -217,15 +213,13 @@ const errorMessage = (e: unknown): string => {
 }
 
 const emptyDescription = computed(() =>
-  hasLoaded.value
-    ? t.value.wifi.configuredNetworks.empty
-    : t.value.wifi.configuredNetworks.unavailable,
+  hasLoaded.value ? t('wifi.configuredNetworks.empty') : t('wifi.configuredNetworks.unavailable'),
 )
 
 /** AC3: a priority that could not be read is stated as unknown, never as 0, a dash or a blank. */
 const priorityLabel = (row: WiFiConfiguredNetwork): string =>
   row.priority === null || row.priority === undefined
-    ? t.value.wifi.configuredNetworks.priorityUnknown
+    ? t('wifi.configuredNetworks.priorityUnknown')
     : String(row.priority)
 
 const rowClassName = ({ row }: { row: WiFiConfiguredNetwork }): string =>
@@ -293,8 +287,6 @@ interface DeleteOutcome {
 /** The last delete's failure. Success is a toast and never lands here. */
 const deleteOutcome = ref<DeleteOutcome | null>(null)
 
-const deleteStrings = computed(() => t.value.wifi.configuredNetworks)
-
 /** True when `fresh` still shows the operator what `seen` showed them. */
 const sameVisibleState = (seen: WiFiConfiguredNetwork, fresh: WiFiConfiguredNetwork): boolean =>
   fresh.priority === seen.priority &&
@@ -312,11 +304,10 @@ const describeDeleteFailure = (
   e: unknown,
   target: WiFiConfiguredNetwork,
 ): { outcome: DeleteOutcome; reload: boolean } => {
-  const s = deleteStrings.value
-  const ssid = displaySsid(target.ssid, s)
+  const ssid = displaySsid(target.ssid, t)
   const unknown: DeleteOutcome = {
     type: 'warning',
-    title: format(s.deleteOutcomeUnknown, { ssid }),
+    title: t('wifi.configuredNetworks.deleteOutcomeUnknown', { ssid }),
     detail: null,
   }
 
@@ -325,7 +316,11 @@ const describeDeleteFailure = (
   if (!axios.isAxiosError(e)) {
     const detail = e instanceof Error ? e.message : String(e)
     return {
-      outcome: { type: 'error', title: format(s.deleteFailed, { ssid }), detail },
+      outcome: {
+        type: 'error',
+        title: t('wifi.configuredNetworks.deleteFailed', { ssid }),
+        detail,
+      },
       reload: true,
     }
   }
@@ -334,9 +329,11 @@ const describeDeleteFailure = (
   if (!response) {
     // A timeout or a dropped connection claims neither outcome. Deleting the
     // network this page may be reached over is expected to lose the response.
-    const title = target.current ? s.deleteNoResponseCurrent : s.deleteNoResponse
+    const title = target.current
+      ? 'wifi.configuredNetworks.deleteNoResponseCurrent'
+      : 'wifi.configuredNetworks.deleteNoResponse'
     return {
-      outcome: { type: 'warning', title: format(title, { ssid }), detail: null },
+      outcome: { type: 'warning', title: t(title, { ssid }), detail: null },
       reload: true,
     }
   }
@@ -354,7 +351,7 @@ const describeDeleteFailure = (
         return {
           outcome: {
             type: 'error',
-            title: format(s.deleteNotPersisted, { ssid }),
+            title: t('wifi.configuredNetworks.deleteNotPersisted', { ssid }),
             detail: data.save_error,
           },
           reload: true,
@@ -368,9 +365,9 @@ const describeDeleteFailure = (
         return {
           outcome: {
             type: 'error',
-            title: format(s.deleteMismatch, {
-              requested: displaySsid(data.requested_ssid, s),
-              actual: displaySsid(data.actual_ssid, s),
+            title: t('wifi.configuredNetworks.deleteMismatch', {
+              requested: displaySsid(data.requested_ssid, t),
+              actual: displaySsid(data.actual_ssid, t),
             }),
             detail: null,
           },
@@ -381,7 +378,11 @@ const describeDeleteFailure = (
 
     case 404:
       return {
-        outcome: { type: 'error', title: format(s.deleteNotFound, { ssid }), detail: null },
+        outcome: {
+          type: 'error',
+          title: t('wifi.configuredNetworks.deleteNotFound', { ssid }),
+          detail: null,
+        },
         reload: true,
       }
 
@@ -389,7 +390,7 @@ const describeDeleteFailure = (
       return {
         outcome: {
           type: 'error',
-          title: format(s.deleteRefused, { ssid }),
+          title: t('wifi.configuredNetworks.deleteRefused', { ssid }),
           detail: text(data.detail) ?? text(data.message) ?? e.message,
         },
         reload: true,
@@ -400,7 +401,7 @@ const describeDeleteFailure = (
       return {
         outcome: {
           type: 'error',
-          title: format(s.deleteInvalid, { ssid }),
+          title: t('wifi.configuredNetworks.deleteInvalid', { ssid }),
           detail: text(data.message) ?? e.message,
         },
         reload: false,
@@ -453,7 +454,6 @@ const deleteRow = async (row: WiFiConfiguredNetwork) => {
   if (deleting.value) return
   deleting.value = true
   deleteOutcome.value = null
-  const s = deleteStrings.value
 
   // Which of the same-named rows on screen was clicked, by position. wpa_supplicant
   // renumbers its table on restart, so after a renumber another duplicate can
@@ -472,13 +472,21 @@ const deleteRow = async (row: WiFiConfiguredNetwork) => {
   try {
     const { generation, outcome } = await loadConfiguredNetworks()
     if (outcome !== 'succeeded') {
-      deleteOutcome.value = { type: 'error', title: s.deleteListUnreadable, detail: null }
+      deleteOutcome.value = {
+        type: 'error',
+        title: t('wifi.configuredNetworks.deleteListUnreadable'),
+        detail: null,
+      }
       return
     }
 
     const target = findUnchanged(row, ordinal, sameSsidCount)
     if (!target) {
-      deleteOutcome.value = { type: 'warning', title: s.deleteStateChanged, detail: null }
+      deleteOutcome.value = {
+        type: 'warning',
+        title: t('wifi.configuredNetworks.deleteStateChanged'),
+        detail: null,
+      }
       return
     }
 
@@ -489,21 +497,25 @@ const deleteRow = async (row: WiFiConfiguredNetwork) => {
     const confirmation = buildDeleteConfirmation(
       target,
       networks.value,
-      s,
-      t.value.common.delete,
+      t,
+      t('common.delete'),
       access,
     )
     try {
       // `autofocus: false`: by default focus lands on the confirm button, and an
       // Enter meant for something else would delete.
-      await ElMessageBox.confirm(confirmation.message, s.deleteConfirmTitle, {
-        autofocus: false,
-        confirmButtonText: confirmation.confirmButtonText,
-        confirmButtonClass: confirmation.confirmButtonClass,
-        cancelButtonText: t.value.common.cancel,
-        type: 'warning',
-        customClass: 'delete-network-confirm',
-      })
+      await ElMessageBox.confirm(
+        confirmation.message,
+        t('wifi.configuredNetworks.deleteConfirmTitle'),
+        {
+          autofocus: false,
+          confirmButtonText: confirmation.confirmButtonText,
+          confirmButtonClass: confirmation.confirmButtonClass,
+          cancelButtonText: t('common.cancel'),
+          type: 'warning',
+          customClass: 'delete-network-confirm',
+        },
+      )
     } catch {
       // Cancel, Escape or a click outside: nothing was asked of the gateway.
       return
@@ -511,7 +523,11 @@ const deleteRow = async (row: WiFiConfiguredNetwork) => {
 
     // A load started while the confirmation was open may show a different list.
     if (!isLatestLoad(generation)) {
-      deleteOutcome.value = { type: 'warning', title: s.deleteStateChanged, detail: null }
+      deleteOutcome.value = {
+        type: 'warning',
+        title: t('wifi.configuredNetworks.deleteStateChanged'),
+        detail: null,
+      }
       return
     }
 
@@ -520,12 +536,20 @@ const deleteRow = async (row: WiFiConfiguredNetwork) => {
     // be in it, unchanged and in the same place.
     const recheck = await loadConfiguredNetworks()
     if (recheck.outcome !== 'succeeded') {
-      deleteOutcome.value = { type: 'error', title: s.deleteListUnreadable, detail: null }
+      deleteOutcome.value = {
+        type: 'error',
+        title: t('wifi.configuredNetworks.deleteListUnreadable'),
+        detail: null,
+      }
       return
     }
     const latest = findUnchanged(target, ordinal, sameSsidCount)
     if (!latest) {
-      deleteOutcome.value = { type: 'warning', title: s.deleteStateChanged, detail: null }
+      deleteOutcome.value = {
+        type: 'warning',
+        title: t('wifi.configuredNetworks.deleteStateChanged'),
+        detail: null,
+      }
       return
     }
 
@@ -533,7 +557,9 @@ const deleteRow = async (row: WiFiConfiguredNetwork) => {
       await wifiApi.deleteNetwork(latest.network_id, latest.ssid)
       // I7: the reload is started, not awaited; the delete succeeded whatever it does.
       void loadConfiguredNetworks()
-      ElMessage.success(format(s.deleteSucceeded, { ssid: displaySsid(latest.ssid, s) }))
+      ElMessage.success(
+        t('wifi.configuredNetworks.deleteSucceeded', { ssid: displaySsid(latest.ssid, t) }),
+      )
     } catch (e) {
       const { outcome: failure, reload } = describeDeleteFailure(e, latest)
       if (reload) void loadConfiguredNetworks()

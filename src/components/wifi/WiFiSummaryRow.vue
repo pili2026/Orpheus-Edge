@@ -10,7 +10,7 @@
       <component :is="VERDICT_ICONS[badgeType]" />
     </el-icon>
     <span class="wifi-summary-row-main">
-      <span class="wifi-summary-row-label">{{ t.debugNetwork.currentConnection }}</span>
+      <span class="wifi-summary-row-label">{{ t('debugNetwork.currentConnection') }}</span>
       <span class="wifi-summary-row-line">
         <template v-if="ssid">
           <span class="wifi-summary-row-ssid">{{ ssid }}</span>
@@ -20,7 +20,7 @@
       </span>
     </span>
     <el-tag class="wifi-summary-row-badge" :type="badgeType" effect="plain" size="small">
-      {{ s.badge[status.verdict] }}
+      {{ t(`debugNetwork.wifiStatus.badge.${status.verdict}`) }}
     </el-tag>
     <el-icon class="wifi-summary-row-chevron" aria-hidden="true">
       <component :is="expanded ? ArrowUp : ArrowDown" />
@@ -37,8 +37,7 @@ import {
   CircleCloseFilled,
   QuestionFilled,
 } from '@element-plus/icons-vue'
-import { useI18n } from '@/composables/useI18n'
-import { format } from '@/components/wifi/deleteNetworkConfirmation'
+import { useI18n } from 'vue-i18n'
 import { wifiBadgeType } from '@/components/wifi/wifiStatusBadge'
 import type { WifiStatus } from '@/utils/wifi_status'
 
@@ -51,7 +50,6 @@ const props = defineProps<{ status: WifiStatus; expanded: boolean }>()
 const emit = defineEmits<{ toggle: [] }>()
 
 const { t } = useI18n()
-const s = computed(() => t.value.debugNetwork.wifiStatus)
 
 const VERDICT_ICONS: Record<ReturnType<typeof wifiBadgeType>, Component> = {
   success: CircleCheckFilled,
@@ -66,7 +64,7 @@ const ssid = computed(() => String(props.status.summary.values.ssid ?? ''))
 const ip = computed(() => String(props.status.summary.values.ip ?? ''))
 
 const summary = computed(() =>
-  format(s.value.summary[props.status.summary.key], props.status.summary.values),
+  t(`debugNetwork.wifiStatus.summary.${props.status.summary.key}`, props.status.summary.values),
 )
 </script>
 

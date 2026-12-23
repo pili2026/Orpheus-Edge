@@ -3,22 +3,22 @@
     <template #header>
       <div class="card-header">
         <el-icon><Connection /></el-icon>
-        <span>{{ t.connection.title }}</span>
+        <span>{{ t('connection.title') }}</span>
         <el-tag v-if="isConnected" type="success" size="small">
-          {{ t.connection.connected }}
+          {{ t('connection.connected') }}
         </el-tag>
         <el-tag v-else type="info" size="small">
-          {{ t.connection.disconnected }}
+          {{ t('connection.disconnected') }}
         </el-tag>
       </div>
     </template>
 
     <!-- Device ID - dropdown -->
     <el-form :model="form" label-width="100px" label-position="left">
-      <el-form-item :label="t.connection.deviceId">
+      <el-form-item :label="t('connection.deviceId')">
         <el-select
           v-model="form.deviceId"
-          :placeholder="t.connection.deviceIdPlaceholder"
+          :placeholder="t('connection.deviceIdPlaceholder')"
           :loading="devicesLoading"
           filterable
           style="width: 100%"
@@ -43,7 +43,7 @@
       </el-form-item>
 
       <!-- Polling interval -->
-      <el-form-item :label="t.connection.interval">
+      <el-form-item :label="t('connection.interval')">
         <el-input-number
           v-model="form.interval"
           :min="0.1"
@@ -52,20 +52,20 @@
           :precision="1"
           style="width: 180px"
         />
-        <span style="margin-left: 8px">{{ t.connection.intervalUnit }}</span>
+        <span style="margin-left: 8px">{{ t('connection.intervalUnit') }}</span>
       </el-form-item>
 
       <!-- Auto reconnect -->
-      <el-form-item :label="t.connection.autoReconnect">
+      <el-form-item :label="t('connection.autoReconnect')">
         <el-switch v-model="form.autoReconnect" />
       </el-form-item>
 
       <!-- Parameter selection -->
-      <el-form-item :label="t.connection.parameters">
+      <el-form-item :label="t('connection.parameters')">
         <el-select
           v-model="form.parameters"
           multiple
-          :placeholder="t.connection.parametersPlaceholder"
+          :placeholder="t('connection.parametersPlaceholder')"
           style="width: 100%"
           clearable
         >
@@ -88,13 +88,13 @@
           :disabled="!form.deviceId"
           @click="handleConnect"
         >
-          {{ t.connection.connect }}
+          {{ t('connection.connect') }}
         </el-button>
         <el-button v-else type="danger" :icon="CloseBold" @click="handleDisconnect">
-          {{ t.connection.disconnect }}
+          {{ t('connection.disconnect') }}
         </el-button>
         <el-button v-if="isConnected" :icon="Refresh" @click="handleReconnect">
-          {{ t.connection.reconnect }}
+          {{ t('connection.reconnect') }}
         </el-button>
       </el-form-item>
     </el-form>
@@ -102,24 +102,24 @@
     <!-- Connection status info -->
     <el-divider />
     <el-descriptions :column="2" border size="small">
-      <el-descriptions-item :label="t.connection.status">
+      <el-descriptions-item :label="t('connection.status')">
         <el-tag v-if="isConnecting" type="warning">
-          {{ t.connection.connecting }}
+          {{ t('connection.connecting') }}
         </el-tag>
         <el-tag v-else-if="isConnected" type="success">
-          {{ t.connection.connected }}
+          {{ t('connection.connected') }}
         </el-tag>
         <el-tag v-else type="info">
-          {{ t.connection.disconnected }}
+          {{ t('connection.disconnected') }}
         </el-tag>
       </el-descriptions-item>
-      <el-descriptions-item :label="t.connection.deviceId">
+      <el-descriptions-item :label="t('connection.deviceId')">
         {{ connectionConfig?.deviceId || '-' }}
       </el-descriptions-item>
-      <el-descriptions-item :label="t.connection.connectionTime">
+      <el-descriptions-item :label="t('connection.connectionTime')">
         {{ connectionTimeText }}
       </el-descriptions-item>
-      <el-descriptions-item :label="t.connection.messagesReceived">
+      <el-descriptions-item :label="t('connection.messagesReceived')">
         {{ stats?.messages_received || 0 }}
       </el-descriptions-item>
     </el-descriptions>
@@ -127,7 +127,9 @@
     <!-- Device constraints -->
     <template v-if="form.deviceId && deviceDetails">
       <el-divider content-position="left">
-        <span style="font-size: 14px; font-weight: 600">{{ t.connection.deviceConstraints }}</span>
+        <span style="font-size: 14px; font-weight: 600">{{
+          t('connection.deviceConstraints')
+        }}</span>
       </el-divider>
       <div v-if="deviceDetails.constraints && Object.keys(deviceDetails.constraints).length > 0">
         <el-descriptions :column="2" border size="small" v-loading="detailsLoading">
@@ -138,10 +140,10 @@
           >
             <span v-if="constraint.min !== undefined || constraint.max !== undefined">
               <el-tag type="info" size="small" style="margin-right: 4px">
-                {{ t.connection.min }}: {{ constraint.min ?? 'N/A' }}
+                {{ t('connection.min') }}: {{ constraint.min ?? 'N/A' }}
               </el-tag>
               <el-tag type="info" size="small">
-                {{ t.connection.max }}: {{ constraint.max ?? 'N/A' }}
+                {{ t('connection.max') }}: {{ constraint.max ?? 'N/A' }}
               </el-tag>
             </span>
             <span v-else>-</span>
@@ -149,7 +151,7 @@
         </el-descriptions>
       </div>
       <el-alert v-else type="info" :closable="false" show-icon style="margin-top: 8px">
-        {{ t.connection.noConstraints }}
+        {{ t('connection.noConstraints') }}
       </el-alert>
     </template>
   </el-card>
@@ -162,7 +164,9 @@ import { Connection, CloseBold, Refresh } from '@element-plus/icons-vue'
 import { useWebSocket } from '@/composables/useWebSocket'
 import { useDataStore } from '@/stores/data'
 
-import { useI18n } from '@/composables/useI18n'
+import { storeToRefs } from 'pinia'
+import { useI18n } from 'vue-i18n'
+import { useUIStore } from '@/stores/ui'
 import type { Device, DeviceDetails } from '@/types'
 import api from '@/services/api'
 import { deviceService } from '@/services/device'
@@ -170,7 +174,8 @@ import { websocketService } from '@/services/websocket'
 import { formatLocalizedDateTime } from '@/utils/formatter'
 
 // ==================== Composables ====================
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { locale } = storeToRefs(useUIStore())
 const { isConnected, isConnecting, connectionConfig, stats, connect, disconnect } = useWebSocket()
 const dataStore = useDataStore()
 
@@ -242,7 +247,7 @@ const handleConnect = async () => {
     connectionTime.value = new Date()
   } catch (error) {
     const err = error as Error
-    ElMessage.error(`${t.value.connection.connectionFailed}: ${err.message}`)
+    ElMessage.error(`${t('connection.connectionFailed')}: ${err.message}`)
   }
 }
 
@@ -250,7 +255,7 @@ const handleDisconnect = async () => {
   try {
     await disconnect()
     connectionTime.value = null
-    ElMessage.info(t.value.connection.disconnectSuccess)
+    ElMessage.info(t('connection.disconnectSuccess'))
   } catch (error) {
     const err = error as Error
     ElMessage.error(`Failed to disconnect: ${err.message}`)

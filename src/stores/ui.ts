@@ -1,45 +1,28 @@
 /**
- * UI Store - TypeScript Typing Revision
- * Manages UI state (language, theme, i18n, etc.)
+ * UI Store
+ * Sets, validates, saves and restores the UI language.
  */
 import { defineStore } from 'pinia'
-import { ref, computed, watch } from 'vue'
+import { computed, watch } from 'vue'
+import i18n, { DEFAULT_LANGUAGE } from '@/i18n'
 import type { Language } from '@/types'
-import type { I18nMessages } from '@/types/i18n'
 
-import zhTW from '@/locales/zh-TW'
-import en from '@/locales/en'
+const STORAGE_KEY = 'language'
+
+const isLanguage = (value: string | null): value is Language => value === 'zh-TW' || value === 'en'
 
 export const useUIStore = defineStore('ui', () => {
-  // ==================== State ====================
-
-  const language = ref<Language>('zh-TW')
-
-  // Language message map
-  const messages: Record<Language, I18nMessages> = {
-    'zh-TW': zhTW,
-    en: en,
-  }
-
   // ==================== Computed ====================
 
   /**
-   * Translation messages for the current language
-   * Use `as` assertion to ensure correct typing (language is always 'zh-TW' | 'en')
+   * The UI language, read from `i18n.global.locale`: this store holds no copy of it.
    */
-  const t = computed(() => messages[language.value] as I18nMessages)
+  const language = computed<Language>(() => i18n.global.locale.value)
 
   /**
    * Current locale
    */
   const locale = computed(() => language.value)
-
-  /**
-   * Locale display name
-   */
-  const localeDisplayName = computed(() => {
-    return language.value === 'zh-TW' ? 'Traditional Chinese' : 'English'
-  })
 
   // ==================== Actions ====================
 
@@ -47,9 +30,9 @@ export const useUIStore = defineStore('ui', () => {
    * Set language
    */
   const setLanguage = (lang: Language): void => {
-    if (lang === 'zh-TW' || lang === 'en') {
-      language.value = lang
-      localStorage.setItem('language', lang)
+    if (isLanguage(lang)) {
+      i18n.global.locale.value = lang
+      localStorage.setItem(STORAGE_KEY, lang)
       document.documentElement.lang = lang
     }
   }
@@ -62,28 +45,11 @@ export const useUIStore = defineStore('ui', () => {
   }
 
   /**
-   * Toggle language
-   */
-  const toggleLocale = (): void => {
-    const nextLang: Language = language.value === 'zh-TW' ? 'en' : 'zh-TW'
-    setLanguage(nextLang)
-  }
-
-  /**
-   * Load language from localStorage
+   * Load language from localStorage; the default when none, or an unsupported one, is saved
    */
   const loadLanguage = (): void => {
-    const saved = localStorage.getItem('language') as Language | null
-    if (saved && (saved === 'zh-TW' || saved === 'en')) {
-      language.value = saved
-    }
-  }
-
-  /**
-   * Reset state
-   */
-  const $reset = (): void => {
-    language.value = 'zh-TW'
+    const saved = localStorage.getItem(STORAGE_KEY)
+    i18n.global.locale.value = isLanguage(saved) ? saved : DEFAULT_LANGUAGE
   }
 
   // ==================== Watchers ====================
@@ -99,19 +65,13 @@ export const useUIStore = defineStore('ui', () => {
   // ==================== Return ====================
 
   return {
-    // State
-    language,
-
     // Computed
-    t,
+    language,
     locale,
-    localeDisplayName,
 
     // Actions
     setLanguage,
     setLocale,
-    toggleLocale,
     loadLanguage,
-    $reset,
   }
 })

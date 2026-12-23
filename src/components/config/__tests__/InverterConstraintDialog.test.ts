@@ -1,11 +1,11 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h } from 'vue'
 import InverterConstraintDialog from '@/components/config/InverterConstraintDialog.vue'
 import type { InstanceConfigInfo, ScheduledConstraintsInfo } from '@/stores/instance_config'
-import type { I18nMessages } from '@/types/i18n'
-import en from '@/locales/en'
-import zhTW from '@/locales/zh-TW'
+import i18n from '@/i18n'
+import en from '@/i18n/locales/en'
+import zhTW from '@/i18n/locales/zh-TW'
 import {
   scheduledHasFindings,
   scheduledLocked,
@@ -22,18 +22,8 @@ import {
 // AT-853). The dialog shows them and never sends them back: its save payload is
 // built from the base-limit form alone, and Talos keeps the stored windows.
 
-const { confirm, locale } = vi.hoisted(() => ({
-  confirm: vi.fn(),
-  locale: { messages: null as unknown },
-}))
+const { confirm } = vi.hoisted(() => ({ confirm: vi.fn() }))
 
-const t = ref<I18nMessages>(en)
-locale.messages = t
-
-vi.mock('pinia', () => ({ storeToRefs: (s: unknown) => s }))
-vi.mock('@/stores/ui', () => ({
-  useUIStore: () => ({ t: locale.messages, locale: ref('en') }),
-}))
 vi.mock('element-plus', async () => {
   const actual = await vi.importActual<Record<string, unknown>>('element-plus')
   return { ...actual, ElMessageBox: { confirm } }
@@ -113,7 +103,7 @@ const findingLine = (f: { field: string; detail: string }) => `${f.field}: ${f.d
 describe('InverterConstraintDialog: time-window limits', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    t.value = en
+    i18n.global.locale.value = 'en'
   })
 
   describe('nothing to show', () => {
@@ -256,7 +246,7 @@ describe('InverterConstraintDialog: time-window limits', () => {
         [en, /in effect|active|now\b|currently/i],
         [zhTW, /目前|生效中|正在|現在|當前/],
       ] as const) {
-        t.value = messages
+        i18n.global.locale.value = messages === en ? 'en' : 'zh-TW'
         for (const scheduled of states) {
           const wrapper = mountDialog(scheduled())
           await flushPromises()
@@ -270,7 +260,7 @@ describe('InverterConstraintDialog: time-window limits', () => {
   })
 
   it('zh-TW wording', async () => {
-    t.value = zhTW
+    i18n.global.locale.value = 'zh-TW'
     const wrapper = mountDialog(scheduledLocked())
     await flushPromises()
 
@@ -284,7 +274,7 @@ describe('InverterConstraintDialog: time-window limits', () => {
   })
 
   it('zh-TW wording for a state this build does not know', async () => {
-    t.value = zhTW
+    i18n.global.locale.value = 'zh-TW'
     const wrapper = mountDialog(scheduledUnrecognised())
     await flushPromises()
 

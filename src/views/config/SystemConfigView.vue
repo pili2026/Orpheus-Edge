@@ -2,7 +2,7 @@
   <div class="system-config-container">
     <el-dialog
       v-model="showRestartingDialog"
-      :title="t.config.talos.restartingTitle"
+      :title="t('config.talos.restartingTitle')"
       width="380px"
       :close-on-click-modal="false"
       :close-on-press-escape="false"
@@ -13,8 +13,8 @@
         <el-icon class="is-loading restarting-icon" :size="56" color="#e6a23c">
           <component :is="RefreshRight" />
         </el-icon>
-        <p class="restarting-text">{{ t.config.talos.restartingMessage }}</p>
-        <p class="restarting-subtext">{{ t.config.talos.restartingSubtext }}</p>
+        <p class="restarting-text">{{ t('config.talos.restartingMessage') }}</p>
+        <p class="restarting-subtext">{{ t('config.talos.restartingSubtext') }}</p>
         <el-progress
           :percentage="restartProgress"
           :stroke-width="6"
@@ -34,7 +34,7 @@
       class="restart-alert"
       @close="dismissAlert"
     >
-      <template #title>{{ t.config.talos.alertTitle }}</template>
+      <template #title>{{ t('config.talos.alertTitle') }}</template>
       <template #default>
         <el-button
           type="warning"
@@ -43,14 +43,14 @@
           :loading="isRestarting"
           @click="restartNow"
         >
-          {{ t.config.talos.restartService }}
+          {{ t('config.talos.restartService') }}
         </el-button>
       </template>
     </el-alert>
 
     <div class="config-header">
       <div class="header-left">
-        <h2>{{ t.systemConfig.title }}</h2>
+        <h2>{{ t('systemConfig.title') }}</h2>
       </div>
 
       <div class="header-right">
@@ -60,15 +60,15 @@
           :loading="isRestarting"
           @click="confirmRestart"
         >
-          {{ t.config.talos.restartService }}
+          {{ t('config.talos.restartService') }}
         </el-button>
 
         <el-button :icon="Refresh" :loading="isLoading" @click="handleRefresh">
-          {{ t.config.refresh }}
+          {{ t('config.refresh') }}
         </el-button>
 
         <el-button :icon="Download" @click="handleExport">
-          {{ t.config.exportConfig }}
+          {{ t('config.exportConfig') }}
         </el-button>
 
         <el-upload
@@ -78,19 +78,19 @@
           style="display: inline-block"
         >
           <el-button :icon="Upload" :loading="configIOStore.isImporting">
-            {{ t.config.importConfig }}
+            {{ t('config.importConfig') }}
           </el-button>
         </el-upload>
 
         <el-button :icon="FolderOpened" @click="showBackupsDialog = true">
-          {{ t.config.backups }}
+          {{ t('config.backups') }}
         </el-button>
       </div>
     </div>
 
     <el-card class="settings-card" shadow="never">
       <template #header>
-        <span>{{ t.systemConfig.editableSettings }}</span>
+        <span>{{ t('systemConfig.editableSettings') }}</span>
       </template>
 
       <el-form
@@ -101,7 +101,7 @@
         label-position="left"
         v-loading="isLoading"
       >
-        <el-form-item :label="t.systemConfig.monitorInterval" prop="monitor_interval_seconds">
+        <el-form-item :label="t('systemConfig.monitorInterval')" prop="monitor_interval_seconds">
           <el-input-number
             v-model="form.monitor_interval_seconds"
             :min="0.1"
@@ -112,14 +112,11 @@
             style="width: 200px"
             @change="handleMonitorIntervalChange"
           />
-          <span class="unit-label">{{ t.systemConfig.seconds }}</span>
-          <div class="form-item-tip">{{ t.systemConfig.monitorIntervalTip }}</div>
+          <span class="unit-label">{{ t('systemConfig.seconds') }}</span>
+          <div class="form-item-tip">{{ t('systemConfig.monitorIntervalTip') }}</div>
         </el-form-item>
 
-        <el-form-item
-          :label="t.systemConfig.controlInterval || 'Control Evaluation Interval'"
-          prop="control_interval_seconds"
-        >
+        <el-form-item :label="t('systemConfig.controlInterval')" prop="control_interval_seconds">
           <el-input-number
             v-model="form.control_interval_seconds"
             :min="form.monitor_interval_seconds"
@@ -131,16 +128,13 @@
             placeholder="Auto (Inherit)"
             value-on-clear="null"
           />
-          <span class="unit-label">{{ t.systemConfig.seconds }}</span>
+          <span class="unit-label">{{ t('systemConfig.seconds') }}</span>
           <div class="form-item-tip">
-            {{ t.systemConfig.controlIntervalTip || 'Leave empty to inherit monitor interval.' }}
+            {{ t('systemConfig.controlIntervalTip') }}
           </div>
         </el-form-item>
 
-        <el-form-item
-          :label="t.systemConfig.alertInterval || 'Alert Evaluation Interval'"
-          prop="alert_interval_seconds"
-        >
+        <el-form-item :label="t('systemConfig.alertInterval')" prop="alert_interval_seconds">
           <el-input-number
             v-model="form.alert_interval_seconds"
             :min="form.monitor_interval_seconds"
@@ -152,13 +146,13 @@
             placeholder="Auto (Inherit)"
             value-on-clear="null"
           />
-          <span class="unit-label">{{ t.systemConfig.seconds }}</span>
+          <span class="unit-label">{{ t('systemConfig.seconds') }}</span>
           <div class="form-item-tip">
-            {{ t.systemConfig.alertIntervalTip || 'Leave empty to inherit monitor interval.' }}
+            {{ t('systemConfig.alertIntervalTip') }}
           </div>
         </el-form-item>
 
-        <el-form-item :label="t.systemConfig.deviceIdSeries" prop="device_id_series">
+        <el-form-item :label="t('systemConfig.deviceIdSeries')" prop="device_id_series">
           <el-input-number
             v-model="form.device_id_series"
             :min="0"
@@ -168,27 +162,27 @@
             controls-position="right"
             style="width: 200px"
           />
-          <div class="form-item-tip">{{ t.systemConfig.deviceIdSeriesTip }}</div>
+          <div class="form-item-tip">{{ t('systemConfig.deviceIdSeriesTip') }}</div>
         </el-form-item>
 
-        <el-divider content-position="left">{{ t.systemConfig.readOnlySection }}</el-divider>
+        <el-divider content-position="left">{{ t('systemConfig.readOnlySection') }}</el-divider>
 
-        <el-form-item :label="t.systemConfig.reverseSshPort">
+        <el-form-item :label="t('systemConfig.reverseSshPort')">
           <el-input :model-value="reverseSshPortStr" readonly disabled style="width: 200px">
             <template #suffix>
-              <el-tooltip :content="t.systemConfig.reverseSshPortTip" placement="top">
+              <el-tooltip :content="t('systemConfig.reverseSshPortTip')" placement="top">
                 <el-icon style="cursor: help"><InfoFilled /></el-icon>
               </el-tooltip>
             </template>
           </el-input>
           <div class="form-item-tip">
-            {{ t.systemConfig.reverseSshPortManaged }}
+            {{ t('systemConfig.reverseSshPortManaged') }}
             <el-link
               type="primary"
               @click="goToProvision"
               style="font-size: 12px; margin-left: 4px"
             >
-              {{ t.systemConfig.goToProvision }}
+              {{ t('systemConfig.goToProvision') }}
             </el-link>
           </div>
         </el-form-item>
@@ -196,10 +190,10 @@
 
       <div class="form-footer">
         <el-button @click="handleReset" :disabled="!isDirty">
-          {{ t.config.common.cancel }}
+          {{ t('config.common.cancel') }}
         </el-button>
         <el-button type="primary" @click="handleSubmit" :loading="isSaving" :disabled="!isDirty">
-          {{ t.config.common.save }}
+          {{ t('config.common.save') }}
         </el-button>
       </div>
     </el-card>
@@ -216,6 +210,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import {
@@ -226,7 +221,6 @@ import {
   Download,
   Upload,
 } from '@element-plus/icons-vue'
-import { useUIStore } from '@/stores/ui'
 import { useSystemConfigStore } from '@/stores/system_config'
 import { useConfigIOStore } from '@/stores/config_io'
 import BackupDialog from '@/components/config/BackupDialog.vue'
@@ -234,7 +228,7 @@ import { useTalosRestart } from '@/composables/useTalosRestart'
 import { useRestartStore } from '@/stores/restart'
 
 // ===== Stores =====
-const { t } = storeToRefs(useUIStore())
+const { t } = useI18n()
 const systemConfigStore = useSystemConfigStore()
 const configIOStore = useConfigIOStore()
 const restartStore = useRestartStore()
@@ -243,16 +237,16 @@ const router = useRouter()
 
 // ===== Restart (shared) =====
 const restartI18n = computed(() => ({
-  restartTitle: t.value.config.talos.restartTitle,
-  confirmRestartMessage: t.value.config.talos.confirmRestartMessage,
-  confirmText: t.value.common.confirm,
-  cancelText: t.value.common.cancel,
-  restartWarning: t.value.config.talos.restartWarning,
-  restartFailed: t.value.config.talos.restartFailed,
-  restartSuccess: t.value.config.talos.restartSuccess,
-  restartingTitle: t.value.config.talos.restartingTitle,
-  restartingMessage: t.value.config.talos.restartingMessage,
-  restartingSubtext: t.value.config.talos.restartingSubtext,
+  restartTitle: t('config.talos.restartTitle'),
+  confirmRestartMessage: t('config.talos.confirmRestartMessage'),
+  confirmText: t('common.confirm'),
+  cancelText: t('common.cancel'),
+  restartWarning: t('config.talos.restartWarning'),
+  restartFailed: t('config.talos.restartFailed'),
+  restartSuccess: t('config.talos.restartSuccess'),
+  restartingTitle: t('config.talos.restartingTitle'),
+  restartingMessage: t('config.talos.restartingMessage'),
+  restartingSubtext: t('config.talos.restartingSubtext'),
 }))
 
 const {
@@ -300,12 +294,7 @@ const isDirty = computed(() => {
 const validateInterval = (rule: any, value: any, callback: any) => {
   if (value !== null && value !== undefined && value !== '') {
     if (value < form.value.monitor_interval_seconds) {
-      callback(
-        new Error(
-          t.value.systemConfig.intervalValidationMsg ||
-            `Must be >= Monitor Interval (${form.value.monitor_interval_seconds}s)`,
-        ),
-      )
+      callback(new Error(t('systemConfig.intervalValidationMsg')))
     } else {
       callback()
     }
@@ -316,14 +305,14 @@ const validateInterval = (rule: any, value: any, callback: any) => {
 
 const rules = computed<FormRules>(() => ({
   monitor_interval_seconds: [
-    { required: true, message: t.value.systemConfig.monitorIntervalRequired },
-    { type: 'number', min: 0.1, max: 3600, message: t.value.systemConfig.monitorIntervalRange },
+    { required: true, message: t('systemConfig.monitorIntervalRequired') },
+    { type: 'number', min: 0.1, max: 3600, message: t('systemConfig.monitorIntervalRange') },
   ],
   control_interval_seconds: [{ validator: validateInterval, trigger: ['blur', 'change'] }],
   alert_interval_seconds: [{ validator: validateInterval, trigger: ['blur', 'change'] }],
   device_id_series: [
-    { required: true, message: t.value.systemConfig.deviceIdSeriesRequired },
-    { type: 'number', min: 0, max: 9, message: t.value.systemConfig.deviceIdSeriesRange },
+    { required: true, message: t('systemConfig.deviceIdSeriesRequired') },
+    { type: 'number', min: 0, max: 9, message: t('systemConfig.deviceIdSeriesRange') },
   ],
 }))
 
@@ -378,11 +367,11 @@ const handleSubmit = async () => {
         alert_interval_seconds: form.value.alert_interval_seconds,
         device_id_series: form.value.device_id_series,
       })
-      ElMessage.success(t.value.systemConfig.saveSuccess)
+      ElMessage.success(t('systemConfig.saveSuccess'))
       restartStore.markPending('system')
     } catch (err: unknown) {
       console.error('Failed to update system config:', err)
-      ElMessage.error(t.value.systemConfig.saveFailed)
+      ElMessage.error(t('systemConfig.saveFailed'))
     } finally {
       isSaving.value = false
     }
@@ -400,10 +389,10 @@ const handleImport = async (file: File) => {
   try {
     await configIOStore.importConfig('system_config', file)
     restartStore.markPending('system')
-    ElMessage.success(t.value.config.importSuccess)
+    ElMessage.success(t('config.importSuccess'))
     await handleRefresh()
   } catch {
-    ElMessage.error(t.value.config.importFailed)
+    ElMessage.error(t('config.importFailed'))
   }
   return false
 }

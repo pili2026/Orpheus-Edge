@@ -17,7 +17,7 @@
         <span class="wifi-network-main">
           <span class="wifi-network-ssid">{{ n.ssid }}</span>
           <span v-if="!n.is_valid" class="wifi-network-invalid-reason">
-            {{ n.invalid_reason || t.debugNetwork.networkInvalid }}
+            {{ n.invalid_reason || t('debugNetwork.networkInvalid') }}
           </span>
         </span>
         <el-tag
@@ -27,7 +27,7 @@
           size="small"
           effect="plain"
         >
-          {{ t.debugNetwork.networkInUse }}
+          {{ t('debugNetwork.networkInUse') }}
         </el-tag>
         <el-tag
           v-if="!n.is_valid"
@@ -36,13 +36,13 @@
           size="small"
           effect="plain"
         >
-          {{ t.debugNetwork.networkInvalid }}
+          {{ t('debugNetwork.networkInvalid') }}
         </el-tag>
         <el-icon
           v-if="secured(n.security)"
           class="wifi-network-lock"
           role="img"
-          :aria-label="t.debugNetwork.networkSecured"
+          :aria-label="t('debugNetwork.networkSecured')"
         >
           <Lock />
         </el-icon>
@@ -50,12 +50,12 @@
       </component>
     </li>
   </ul>
-  <el-empty v-else :description="t.wifi.noNetworks" :image-size="60" />
+  <el-empty v-else :description="t('wifi.noNetworks')" :image-size="60" />
 </template>
 
 <script setup lang="ts">
 import { Lock } from '@element-plus/icons-vue'
-import { useI18n } from '@/composables/useI18n'
+import { useI18n } from 'vue-i18n'
 import type { SecurityType, WiFiNetwork } from '@/services/wifi'
 
 /** The scan list as rows to tap, for a phone; the page decides what a tap does. */

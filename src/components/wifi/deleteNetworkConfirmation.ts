@@ -11,18 +11,13 @@
 import { h, type VNode } from 'vue'
 import type { AccessPath } from '@/composables/useAccessPath'
 import type { WiFiConfiguredNetwork } from '@/services/wifi'
-import type { I18nMessages } from '@/types/i18n'
 
-type Strings = I18nMessages['wifi']['configuredNetworks']
-
-/** Fills `{name}` tokens in one pass, so a value that itself contains a token is left alone. */
-export const format = (template: string, values: Record<string, string | number>): string =>
-  template.replace(/\{(\w+)\}/g, (token, name: string) =>
-    name in values ? String(values[name]) : token,
-  )
+/** The caller's vue-i18n `t`. */
+type Translate = (key: string, named?: Record<string, unknown>) => string
 
 /** The SSID exactly as listed, or the placeholder for one that is exactly `""`. */
-export const displaySsid = (ssid: string, s: Strings): string => (ssid === '' ? s.blankSsid : ssid)
+export const displaySsid = (ssid: string, t: Translate): string =>
+  ssid === '' ? t('wifi.configuredNetworks.blankSsid') : ssid
 
 export interface DeleteConfirmation {
   message: VNode
@@ -42,34 +37,38 @@ export interface DeleteConfirmation {
  *   FIRST one, so that one is named and no other.
  * - No rescue row: nothing will bring the gateway back on its own.
  */
-const recoverySentence = (rows: WiFiConfiguredNetwork[], s: Strings): string => {
+const recoverySentence = (rows: WiFiConfiguredNetwork[], t: Translate): string => {
   const rescue = rows.filter((row) => row.is_factory_default)
   const enabled = rescue.filter((row) => row.enabled)
   if (enabled.length > 0) {
-    return format(s.deleteConfirmRecoveryRescueEnabled, {
-      rescue: enabled.map((row) => displaySsid(row.ssid, s)).join(s.listSeparator),
+    return t('wifi.configuredNetworks.deleteConfirmRecoveryRescueEnabled', {
+      rescue: enabled
+        .map((row) => displaySsid(row.ssid, t))
+        .join(t('wifi.configuredNetworks.listSeparator')),
     })
   }
   const first = rescue[0]
   if (first) {
-    return format(s.deleteConfirmRecoveryRescueDisabled, { rescue: displaySsid(first.ssid, s) })
+    return t('wifi.configuredNetworks.deleteConfirmRecoveryRescueDisabled', {
+      rescue: displaySsid(first.ssid, t),
+    })
   }
-  return s.deleteConfirmRecoveryNoRescue
+  return t('wifi.configuredNetworks.deleteConfirmRecoveryNoRescue')
 }
 
 /**
  * What deleting the current network does to this page, from how the page was
  * reached. None for `other-ip`: a page opened at another address keeps working.
  */
-const accessHint = (access: AccessPath, s: Strings): string | null => {
-  const url = access.url ?? s.deleteHintUrlUnknown
+const accessHint = (access: AccessPath, t: Translate): string | null => {
+  const url = access.url ?? t('wifi.configuredNetworks.deleteHintUrlUnknown')
   switch (access.kind) {
     case 'wifi-ip':
-      return format(s.deleteHintWifiIp, { ip: access.ip ?? '', url })
+      return t('wifi.configuredNetworks.deleteHintWifiIp', { ip: access.ip ?? '', url })
     case 'hostname':
-      return format(s.deleteHintHostname, { host: access.host })
+      return t('wifi.configuredNetworks.deleteHintHostname', { host: access.host })
     case 'ip-unknown':
-      return format(s.deleteHintIpUnknown, { url })
+      return t('wifi.configuredNetworks.deleteHintIpUnknown', { url })
     default:
       return null
   }
@@ -88,38 +87,44 @@ const line = (className: string, text: string): VNode =>
 export const buildDeleteConfirmation = (
   target: WiFiConfiguredNetwork,
   rows: WiFiConfiguredNetwork[],
-  s: Strings,
+  t: Translate,
   deleteLabel: string,
   access: AccessPath | null,
 ): DeleteConfirmation => {
-  const ssid = displaySsid(target.ssid, s)
+  const ssid = displaySsid(target.ssid, t)
   const parts: VNode[] = []
 
   if (target.current) {
     parts.push(
-      line('delete-confirm-current', format(s.deleteConfirmCurrentHeading, { ssid })),
-      line('delete-confirm-recovery', recoverySentence(rows, s)),
+      line(
+        'delete-confirm-current',
+        t('wifi.configuredNetworks.deleteConfirmCurrentHeading', { ssid }),
+      ),
+      line('delete-confirm-recovery', recoverySentence(rows, t)),
     )
-    const hint = access === null ? null : accessHint(access, s)
+    const hint = access === null ? null : accessHint(access, t)
     if (hint !== null) parts.push(line('delete-confirm-page-warning', hint))
   } else {
-    parts.push(line('delete-confirm-lead', format(s.deleteConfirmLead, { ssid })))
+    parts.push(
+      line('delete-confirm-lead', t('wifi.configuredNetworks.deleteConfirmLead', { ssid })),
+    )
   }
 
   // Same-named rows differ only in what the operator can see, so the one being
   // deleted is told apart by exactly that.
   const sameName = rows.filter((row) => row.ssid === target.ssid).length
   if (sameName > 1) {
-    const yesNo = (value: boolean) => (value ? s.yes : s.no)
+    const yesNo = (value: boolean) =>
+      value ? t('wifi.configuredNetworks.yes') : t('wifi.configuredNetworks.no')
     parts.push(
       line(
         'delete-confirm-duplicate',
-        format(s.deleteConfirmDuplicate, {
+        t('wifi.configuredNetworks.deleteConfirmDuplicate', {
           count: sameName,
           ssid,
           priority:
             target.priority === null || target.priority === undefined
-              ? s.priorityUnknown
+              ? t('wifi.configuredNetworks.priorityUnknown')
               : String(target.priority),
           enabled: yesNo(target.enabled),
           current: yesNo(target.current),
@@ -128,11 +133,13 @@ export const buildDeleteConfirmation = (
     )
   }
 
-  parts.push(line('delete-confirm-scope', s.deleteConfirmScope))
+  parts.push(line('delete-confirm-scope', t('wifi.configuredNetworks.deleteConfirmScope')))
 
   return {
     message: h('div', { class: 'delete-network-confirmation' }, parts),
-    confirmButtonText: target.current ? s.deleteConfirmCurrentButton : deleteLabel,
+    confirmButtonText: target.current
+      ? t('wifi.configuredNetworks.deleteConfirmCurrentButton')
+      : deleteLabel,
     confirmButtonClass: target.current ? 'el-button--danger' : undefined,
   }
 }

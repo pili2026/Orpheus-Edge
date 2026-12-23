@@ -2,9 +2,9 @@
   <div class="debug-network-page" :class="{ 'is-xs': isXs }">
     <div class="page-header">
       <div class="title">
-        <div class="h1">{{ t.debugNetwork.title || 'Debug / Network' }}</div>
+        <div class="h1">{{ t('debugNetwork.title') }}</div>
         <div class="sub">
-          {{ t.debugNetwork.subtitle || 'On-site Wi-Fi diagnostics and connection tooling' }}
+          {{ t('debugNetwork.subtitle') }}
         </div>
       </div>
 
@@ -13,7 +13,7 @@
           v-model="wifi.selectedIfname"
           size="default"
           class="ifname-select"
-          :placeholder="t.debugNetwork.interface || 'Interface'"
+          :placeholder="t('debugNetwork.interface')"
           @change="onIfnameChanged"
         >
           <el-option
@@ -25,12 +25,12 @@
         </el-select>
 
         <el-button :loading="wifi.loading.refreshAll" @click="wifi.refreshAll()">
-          {{ t.debugNetwork.refreshStatusAndScan }}
+          {{ t('debugNetwork.refreshStatusAndScan') }}
         </el-button>
 
         <el-switch
           v-model="wifi.autoRefreshEnabled"
-          :active-text="t.debugNetwork.autoRefresh || 'Auto refresh'"
+          :active-text="t('debugNetwork.autoRefresh')"
           @change="onAutoRefreshChanged"
         />
       </div>
@@ -66,14 +66,14 @@
       <el-card class="card" shadow="never">
         <template #header>
           <div class="card-header">
-            <span>{{ t.debugNetwork.availableNetworks }}</span>
-            <span class="muted">{{ t.debugNetwork.total }}: {{ wifi.scanTotalCount }}</span>
+            <span>{{ t('debugNetwork.availableNetworks') }}</span>
+            <span class="muted">{{ t('debugNetwork.total') }}: {{ wifi.scanTotalCount }}</span>
           </div>
         </template>
 
         <el-alert
           v-if="wifi.scanError"
-          :title="t.debugNetwork.scanError"
+          :title="t('debugNetwork.scanError')"
           type="error"
           show-icon
           :closable="false"
@@ -92,7 +92,7 @@
       </el-card>
 
       <el-collapse v-model="configuredOpen" class="configured-collapse">
-        <el-collapse-item :title="t.wifi.configuredNetworks.title" name="configured">
+        <el-collapse-item :title="t('wifi.configuredNetworks.title')" name="configured">
           <!-- Where the one panel instance lands at xs; see the Teleport below. -->
           <div ref="configuredSlotXs" class="configured-slot" />
         </el-collapse-item>
@@ -113,7 +113,7 @@
              or the dialog has no accessible name. -->
         <template #header="{ titleId, titleClass }">
           <div class="card-header">
-            <span :id="titleId" :class="titleClass">{{ t.debugNetwork.connect }}</span>
+            <span :id="titleId" :class="titleClass">{{ t('debugNetwork.connect') }}</span>
             <el-tag v-if="selectedNetwork" type="info" size="small" effect="plain">
               {{ selectedNetwork.ssid }}
             </el-tag>
@@ -167,10 +167,10 @@
         <el-card class="card" shadow="never">
           <template #header>
             <div class="card-header">
-              <span>{{ t.debugNetwork.availableNetworks || 'Available Networks' }}</span>
+              <span>{{ t('debugNetwork.availableNetworks') }}</span>
               <div class="header-meta">
                 <span class="muted">
-                  {{ t.debugNetwork.total || 'Total' }}: {{ wifi.scanTotalCount }}
+                  {{ t('debugNetwork.total') }}: {{ wifi.scanTotalCount }}
                 </span>
               </div>
             </div>
@@ -178,7 +178,7 @@
 
           <el-alert
             v-if="wifi.scanError"
-            :title="t.debugNetwork.scanError || 'Scan error'"
+            :title="t('debugNetwork.scanError')"
             type="error"
             show-icon
             :closable="false"
@@ -218,7 +218,7 @@
           </el-table>
 
           <div class="muted mt-8">
-            {{ t.debugNetwork.currentSsid || 'Current SSID' }}:
+            {{ t('debugNetwork.currentSsid') }}:
             <b>{{ wifi.currentSsid || '-' }}</b>
           </div>
         </el-card>
@@ -227,7 +227,7 @@
         <el-card class="card" shadow="never">
           <template #header>
             <div class="card-header">
-              <span>{{ t.debugNetwork.connect || 'Connect' }}</span>
+              <span>{{ t('debugNetwork.connect') }}</span>
               <el-tag v-if="selectedNetwork" type="info" size="small" effect="plain">
                 {{ selectedNetwork.ssid }}
               </el-tag>
@@ -236,7 +236,7 @@
 
           <el-alert
             v-if="!selectedNetwork"
-            :title="t.debugNetwork.selectNetworkHint || 'Select a network from the list to connect'"
+            :title="t('debugNetwork.selectNetworkHint')"
             type="info"
             show-icon
             :closable="false"
@@ -293,7 +293,7 @@ import {
 } from 'vue'
 import { storeToRefs } from 'pinia'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { useI18n } from '@/composables/useI18n'
+import { useI18n } from 'vue-i18n'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { prefetchHostname, useAccessPath, type AccessPath } from '@/composables/useAccessPath'
 import ConfiguredWiFiNetworksPanel from '@/components/wifi/ConfiguredWiFiNetworksPanel.vue'
@@ -302,7 +302,6 @@ import WiFiConnectForm from '@/components/wifi/WiFiConnectForm.vue'
 import WiFiConnectResult from '@/components/wifi/WiFiConnectResult.vue'
 import WiFiNetworkList from '@/components/wifi/WiFiNetworkList.vue'
 import WiFiSummaryRow from '@/components/wifi/WiFiSummaryRow.vue'
-import { format } from '@/components/wifi/deleteNetworkConfirmation'
 import { useWiFiStore } from '@/stores/wifi'
 import { deriveWifiStatus } from '@/utils/wifi_status'
 import {
@@ -411,19 +410,13 @@ const pollMessage = computed(() => {
 
   switch (p.phase) {
     case 'polling':
-      return (t.value.debugNetwork.pollPolling || 'Connecting to "{ssid}"...').replace(
-        '{ssid}',
-        ssid,
-      )
+      return t('debugNetwork.pollPolling', { ssid })
     case 'connected':
-      return (t.value.debugNetwork.pollConnected || 'Connected to "{ssid}"').replace('{ssid}', ssid)
+      return t('debugNetwork.pollConnected', { ssid })
     case 'connected_no_ip':
-      return (t.value.debugNetwork.pollConnectedNoIp || 'Connected no IP for "{ssid}"').replace(
-        '{ssid}',
-        ssid,
-      )
+      return t('debugNetwork.pollConnectedNoIp', { ssid })
     case 'timeout':
-      return (t.value.debugNetwork.pollTimeout || 'Timeout for "{ssid}"').replace('{ssid}', ssid)
+      return t('debugNetwork.pollTimeout', { ssid })
     default:
       return ''
   }
@@ -450,7 +443,7 @@ const connectResultTag = computed(() => {
   // No response is not a rejection: switching networks drops the operator's own
   // link when the page was opened over the gateway's Wi-Fi.
   if (wifi.lastConnectNoResponse) {
-    return { type: 'info' as const, text: t.value.debugNetwork.connectResultUnknown }
+    return { type: 'info' as const, text: t('debugNetwork.connectResultUnknown') }
   }
   return r.accepted
     ? { type: 'success' as const, text: 'ACCEPTED' }
@@ -461,7 +454,7 @@ const connectResultReason = computed(() => {
   const r = wifi.lastConnectResult
   if (!r) return null
   if (wifi.lastConnectNoResponse) {
-    return { type: 'info' as const, title: t.value.debugNetwork.connectResultNoResponse }
+    return { type: 'info' as const, title: t('debugNetwork.connectResultNoResponse') }
   }
   if (r.note) return { type: r.accepted ? ('success' as const) : ('error' as const), title: r.note }
   // Talos's 200 error body carries `note: null` and the reason in `message`.
@@ -473,9 +466,9 @@ const connectResultReason = computed(() => {
 function connectWarningText(code: string): string {
   switch (code) {
     case 'RESCUE_SSID_MISSING':
-      return t.value.debugNetwork.connectWarningRescueMissing
+      return t('debugNetwork.connectWarningRescueMissing')
     case 'RESCUE_SSID_CREDENTIAL_UNCHANGED':
-      return t.value.debugNetwork.connectWarningRescueCredentialUnchanged
+      return t('debugNetwork.connectWarningRescueCredentialUnchanged')
     default:
       return code
   }
@@ -484,15 +477,14 @@ function connectWarningText(code: string): string {
 // ---------- connect confirmation ----------
 /** What happens to this page when the gateway switches; none for `other-ip`, which it does not affect. */
 function connectAccessHint(path: AccessPath, ssid: string): string | null {
-  const s = t.value.debugNetwork
-  const url = path.url ?? s.connectHintUrlUnknown
+  const url = path.url ?? t('debugNetwork.connectHintUrlUnknown')
   switch (path.kind) {
     case 'wifi-ip':
-      return format(s.connectHintWifiIp, { ip: path.ip ?? '', ssid, url })
+      return t('debugNetwork.connectHintWifiIp', { ip: path.ip ?? '', ssid, url })
     case 'hostname':
-      return format(s.connectHintHostname, { ssid, host: path.host })
+      return t('debugNetwork.connectHintHostname', { ssid, host: path.host })
     case 'ip-unknown':
-      return format(s.connectHintIpUnknown, { ssid, url })
+      return t('debugNetwork.connectHintIpUnknown', { ssid, url })
     default:
       return null
   }
@@ -529,7 +521,7 @@ async function onConnectClick() {
   const n = selectedNetwork.value
   const needPsk = requiresPskForSecurity(n.security)
   if (needPsk && !connectForm.value.psk) {
-    ElMessage.warning(t.value.wifi.passwordPlaceholder || 'Password required')
+    ElMessage.warning(t('wifi.passwordPlaceholder'))
     return
   }
 
@@ -549,7 +541,6 @@ async function onConnectClick() {
   // included, and may cut off the very link this page arrived on.
   connectConfirming.value = true
   try {
-    const s = t.value.debugNetwork
     // Synchronous and request-free, so nothing stands between the click and the box.
     const hint = connectAccessHint(
       accessPath.describeSync(wifi.statusInfo?.ip_address ?? null),
@@ -560,14 +551,14 @@ async function onConnectClick() {
       // Enter meant for something else would switch the gateway's network.
       await ElMessageBox.confirm(
         h('div', { class: 'connect-confirm-message' }, [
-          confirmLine('connect-confirm-disables', s.connectConfirmDisablesOthers),
+          confirmLine('connect-confirm-disables', t('debugNetwork.connectConfirmDisablesOthers')),
           ...(hint === null ? [] : [confirmLine('connect-confirm-hint', hint)]),
         ]),
-        format(s.connectConfirmTitle, { ssid: n.ssid }),
+        t('debugNetwork.connectConfirmTitle', { ssid: n.ssid }),
         {
           autofocus: false,
-          confirmButtonText: t.value.wifi.connect,
-          cancelButtonText: t.value.common.cancel,
+          confirmButtonText: t('wifi.connect'),
+          cancelButtonText: t('common.cancel'),
           type: 'warning',
           customClass: 'connect-confirm',
         },

@@ -2,9 +2,7 @@
  * English Language File
  */
 
-import type { I18nMessages } from '@/types/i18n'
-
-const en: I18nMessages = {
+const en = {
   common: {
     confirm: 'Confirm',
     cancel: 'Cancel',
@@ -726,7 +724,8 @@ const en: I18nMessages = {
         purposePlaceholder: 'e.g., cooling_fan',
         purposeTip: 'Device purpose or function',
         customFields: 'Custom Fields',
-        customPlaceholder: '{"max_rpm": 3600, "tank_id": "tank_01"}',
+        // vue-i18n reads { } as syntax, so the literal braces are escaped.
+        customPlaceholder: `{'{'}"max_rpm": 3600, "tank_id": "tank_01"{'}'}`,
         customTip: 'Additional fields in JSON format',
         invalidJson: 'Invalid JSON in custom fields',
       },

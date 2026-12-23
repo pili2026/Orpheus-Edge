@@ -2,7 +2,7 @@
   <!-- Backup List Dialog -->
   <el-dialog
     :model-value="visible"
-    :title="t.config.backup.title"
+    :title="t('config.backup.title')"
     width="800px"
     @close="handleClose"
   >
@@ -13,35 +13,35 @@
       @click="handleRefresh"
       style="margin-bottom: 16px"
     >
-      {{ t.config.refresh }}
+      {{ t('config.refresh') }}
     </el-button>
 
     <el-table :data="backupStore.backups" stripe v-loading="backupStore.isLoading">
-      <el-table-column prop="filename" :label="t.config.backup.filename" min-width="220" />
-      <el-table-column prop="generation" :label="t.config.backup.generation" width="90" />
-      <el-table-column :label="t.config.backup.created" width="180">
+      <el-table-column prop="filename" :label="t('config.backup.filename')" min-width="220" />
+      <el-table-column prop="generation" :label="t('config.backup.generation')" width="90" />
+      <el-table-column :label="t('config.backup.created')" width="180">
         <template #default="{ row }">
           {{ formatTimestamp(row.created_at) }}
         </template>
       </el-table-column>
-      <el-table-column :label="t.config.backup.size" width="90">
+      <el-table-column :label="t('config.backup.size')" width="90">
         <template #default="{ row }">
           {{ formatSize(row.size_bytes) }}
         </template>
       </el-table-column>
-      <el-table-column :label="t.config.backup.actions" width="160" fixed="right">
+      <el-table-column :label="t('config.backup.actions')" width="160" fixed="right">
         <template #default="{ row }">
           <el-button size="small" :icon="View" @click="handlePreview(row.filename)">
-            {{ t.config.backup.preview }}
+            {{ t('config.backup.preview') }}
           </el-button>
 
           <el-popconfirm
-            :title="t.config.backup.restoreConfirm"
+            :title="t('config.backup.restoreConfirm')"
             @confirm="handleRestore(row.filename)"
           >
             <template #reference>
               <el-button size="small" type="primary">
-                {{ t.config.backup.restore }}
+                {{ t('config.backup.restore') }}
               </el-button>
             </template>
           </el-popconfirm>
@@ -53,7 +53,7 @@
   <!-- Preview Dialog -->
   <el-dialog
     v-model="showPreviewDialog"
-    :title="`${t.config.backup.previewTitle} — ${previewFilename}`"
+    :title="`${t('config.backup.previewTitle')} — ${previewFilename}`"
     width="640px"
     append-to-body
     @close="handlePreviewClose"
@@ -65,33 +65,33 @@
     </div>
 
     <div v-else-if="backupStore.currentDetail" class="preview-content">
-      <el-descriptions :title="t.config.backup.previewMeta" :column="2" border size="small">
-        <el-descriptions-item :label="t.config.metadata.generation">
+      <el-descriptions :title="t('config.backup.previewMeta')" :column="2" border size="small">
+        <el-descriptions-item :label="t('config.metadata.generation')">
           {{ pickNumber(backupStore.currentDetail.metadata, 'generation') ?? '-' }}
         </el-descriptions-item>
-        <el-descriptions-item :label="t.config.metadata.source">
+        <el-descriptions-item :label="t('config.metadata.source')">
           {{ pickString(backupStore.currentDetail.metadata, 'config_source') ?? '-' }}
         </el-descriptions-item>
-        <el-descriptions-item :label="t.config.metadata.lastModified">
+        <el-descriptions-item :label="t('config.metadata.lastModified')">
           {{ formatTimestamp(pickString(backupStore.currentDetail.metadata, 'last_modified')) }}
         </el-descriptions-item>
-        <el-descriptions-item :label="t.config.metadata.modifiedBy">
+        <el-descriptions-item :label="t('config.metadata.modifiedBy')">
           {{ pickString(backupStore.currentDetail.metadata, 'last_modified_by') ?? '-' }}
         </el-descriptions-item>
       </el-descriptions>
 
       <div class="preview-yaml-section">
-        <div class="preview-yaml-title">{{ t.config.backup.previewConfig }}</div>
+        <div class="preview-yaml-title">{{ t('config.backup.previewConfig') }}</div>
         <pre class="yaml-block">{{ formatYaml(backupStore.currentDetail.content) }}</pre>
       </div>
     </div>
 
     <template #footer>
-      <el-button @click="showPreviewDialog = false">{{ t.config.common.cancel }}</el-button>
-      <el-popconfirm :title="t.config.backup.restoreConfirm" @confirm="handleRestoreFromPreview">
+      <el-button @click="showPreviewDialog = false">{{ t('config.common.cancel') }}</el-button>
+      <el-popconfirm :title="t('config.backup.restoreConfirm')" @confirm="handleRestoreFromPreview">
         <template #reference>
           <el-button type="primary" :loading="backupStore.isLoading">
-            {{ t.config.backup.restore }}
+            {{ t('config.backup.restore') }}
           </el-button>
         </template>
       </el-popconfirm>
@@ -102,6 +102,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useI18n } from 'vue-i18n'
 import { Refresh, View, Loading } from '@element-plus/icons-vue'
 import { useUIStore } from '@/stores/ui'
 import { useBackupStore, type Json, type JsonObject } from '@/stores/backup'
@@ -124,7 +125,8 @@ const emit = defineEmits<{
 }>()
 
 // ===== Stores =====
-const { t, locale } = storeToRefs(useUIStore())
+const { t } = useI18n()
+const { locale } = storeToRefs(useUIStore())
 const backupStore = useBackupStore()
 
 // ===== State =====

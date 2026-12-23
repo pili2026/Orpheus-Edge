@@ -36,14 +36,14 @@
     <el-empty v-else :description="'無 Pin Mapping 資料'" />
 
     <template #footer>
-      <el-button @click="$emit('update:visible', false)">{{ t.common.close }}</el-button>
+      <el-button @click="$emit('update:visible', false)">{{ t('common.close') }}</el-button>
     </template>
   </el-dialog>
 </template>
 
 <script setup lang="ts">
 import { computed, watch, ref } from 'vue'
-import { useI18n } from '@/composables/useI18n'
+import { useI18n } from 'vue-i18n'
 import { usePinMappingStore } from '@/stores/pin_mapping'
 
 const props = defineProps<{

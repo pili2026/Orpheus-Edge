@@ -9,8 +9,8 @@ import AppNavMenu from '@/components/layout/AppNavMenu.vue'
 import { useUIStore } from '@/stores/ui'
 import { useWebSocketStore } from '@/stores/websocket'
 import { installMatchMedia, type MatchMediaStub } from '@/test-utils/matchMedia'
-import en from '@/locales/en'
-import zhTW from '@/locales/zh-TW'
+import en from '@/i18n/locales/en'
+import zhTW from '@/i18n/locales/zh-TW'
 
 // ==================== Shell per breakpoint tier ====================
 //

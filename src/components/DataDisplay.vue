@@ -2,10 +2,10 @@
   <el-card class="data-display">
     <template #header>
       <div class="card-header">
-        <span>{{ t.dataDisplay.title }}</span>
+        <span>{{ t('dataDisplay.title') }}</span>
         <div class="header-actions">
           <el-tag v-if="lastUpdateTime" type="info" size="small">
-            {{ t.dataDisplay.lastUpdate }}: {{ formatTimeShort(lastUpdateTime) }}
+            {{ t('dataDisplay.lastUpdate') }}: {{ formatTimeShort(lastUpdateTime) }}
           </el-tag>
           <el-button :icon="Refresh" size="small" circle @click="handleRefresh" />
         </div>
@@ -13,8 +13,8 @@
     </template>
 
     <div v-if="!hasData" class="empty-state">
-      <el-empty :description="t.dataDisplay.noData">
-        <el-text type="info">{{ t.dataDisplay.connectDeviceHint }}</el-text>
+      <el-empty :description="t('dataDisplay.noData')">
+        <el-text type="info">{{ t('dataDisplay.connectDeviceHint') }}</el-text>
       </el-empty>
     </div>
 
@@ -55,15 +55,16 @@
         <el-space wrap>
           <el-tag size="small">
             <el-icon><InfoFilled /></el-icon>
-            {{ t.dataDisplay.parameterCount }}: {{ paramCount }}
+            {{ t('dataDisplay.parameterCount') }}: {{ paramCount }}
           </el-tag>
           <el-tag size="small" type="success">
             <el-icon><Clock /></el-icon>
-            {{ t.dataDisplay.updateRate }}: {{ updateRate }} {{ t.dataDisplay.updateRateUnit }}
+            {{ t('dataDisplay.updateRate') }}: {{ updateRate }}
+            {{ t('dataDisplay.updateRateUnit') }}
           </el-tag>
           <el-tag size="small" :type="freshnessType">
             <el-icon><Select /></el-icon>
-            {{ t.dataDisplay.dataFreshness }}: {{ freshnessText }}
+            {{ t('dataDisplay.dataFreshness') }}: {{ freshnessText }}
           </el-tag>
         </el-space>
       </div>
@@ -84,7 +85,7 @@ import {
 } from '@element-plus/icons-vue'
 import { useWebSocket } from '@/composables/useWebSocket'
 import { useDataStore } from '@/stores/data'
-import { useI18n } from '@/composables/useI18n'
+import { useI18n } from 'vue-i18n'
 import { formatTimestamp } from '@/utils/formatter'
 import type { PrimitiveValue } from '@/types'
 

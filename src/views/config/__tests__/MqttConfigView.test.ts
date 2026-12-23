@@ -1,6 +1,7 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
+import i18n from '@/i18n'
 import MqttConfigView from '@/views/config/MqttConfigView.vue'
 
 const { confirm } = vi.hoisted(() => ({ confirm: vi.fn(async () => true) }))
@@ -83,42 +84,6 @@ const ElFormItemStub = defineComponent({
 })
 
 vi.mock('pinia', () => ({ storeToRefs: (s: any) => s }))
-vi.mock('@/composables/useI18n', () => ({
-  useI18n: () => ({
-    t: {
-      config: {
-        mqtt: {
-          back: 'Back',
-          title: 'MQTT Configuration',
-          refresh: 'Refresh',
-          save: 'Save',
-          loadFailed:
-            'MQTT config failed to load. Saving is disabled until config is loaded successfully.',
-          restartRequired: 'Restart required',
-          restartTalos: 'Restart Talos',
-          mqttEnabled: 'MQTT Enabled',
-          brokerHost: 'Broker Host',
-          brokerPort: 'Broker Port',
-          tlsEnabled: 'TLS Enabled',
-          caCertPath: 'CA Cert Path',
-          tlsInsecureSkipVerify: 'TLS Insecure Skip Verify',
-          username: 'Username',
-          passwordConfigured: 'Password Configured',
-          missing: 'Missing',
-          configured: 'Configured',
-          clientId: 'Client ID',
-          cleanSession: 'Clean Session',
-          keepaliveSeconds: 'Keepalive Seconds',
-          baseTopicPrefix: 'Base Topic Prefix',
-          eventEnabled: 'Event Enabled',
-          telemetryEnabled: 'Telemetry Enabled',
-          telemetryNotice: 'Telemetry notice',
-          loadToEdit: 'Load MQTT config to edit settings.',
-        },
-      },
-    },
-  }),
-}))
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push: routerPush, replace: routerReplace }),
   useRoute: () => route,
@@ -153,6 +118,7 @@ describe('MqttConfigView', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    i18n.global.locale.value = 'en'
     storeState.config.value = null
     storeState.configLoaded.value = false
     storeState.configLoadError.value = null

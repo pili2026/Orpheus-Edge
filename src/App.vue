@@ -1,131 +1,138 @@
 <template>
-  <div id="app" class="app-layout">
-    <!-- Sidebar -->
-    <el-aside
-      v-if="!isXs"
-      :width="sidebarWidth"
-      class="app-sidebar"
-      :class="{ collapsed: isCollapsed }"
-    >
-      <!-- Logo section — always visible, excluding the hamburger button -->
-      <div class="sidebar-logo" @click="router.push('/')">
-        <img src="@/assets/eversource-logo.png" alt="EVERSOURCE" class="logo-image" />
+  <el-config-provider :locale="elLocale">
+    <div id="app" class="app-layout">
+      <!-- Sidebar -->
+      <el-aside
+        v-if="!isXs"
+        :width="sidebarWidth"
+        class="app-sidebar"
+        :class="{ collapsed: isCollapsed }"
+      >
+        <!-- Logo section — always visible, excluding the hamburger button -->
+        <div class="sidebar-logo" @click="router.push('/')">
+          <img src="@/assets/eversource-logo.png" alt="EVERSOURCE" class="logo-image" />
+          <transition name="fade">
+            <div v-show="!isCollapsed" class="logo-text">
+              <div class="company-name-zh">永源智能</div>
+              <div class="company-name-en">EVERSOURCE</div>
+            </div>
+          </transition>
+        </div>
+
+        <!-- Hamburger button — positioned above the menu -->
+        <div class="menu-toggle-section">
+          <button
+            class="toggle-btn"
+            @click="toggleSidebar"
+            :title="isCollapsed ? t('nav.expandMenu') : t('nav.collapseMenu')"
+          >
+            <el-icon :size="20">
+              <component :is="isCollapsed ? Expand : Fold" />
+            </el-icon>
+            <transition name="fade">
+              <span v-show="!isCollapsed" class="toggle-text">{{ t('nav.toggleMenu') }}</span>
+            </transition>
+          </button>
+        </div>
+
+        <!-- Navigation Menu -->
+        <AppNavMenu :collapsed="isCollapsed" />
+
+        <!-- Sidebar Footer -->
         <transition name="fade">
-          <div v-show="!isCollapsed" class="logo-text">
-            <div class="company-name-zh">永源智能</div>
-            <div class="company-name-en">EVERSOURCE</div>
+          <div v-show="!isCollapsed" class="sidebar-footer">
+            <div class="version-info">v1.0.0</div>
           </div>
         </transition>
-      </div>
+      </el-aside>
 
-      <!-- Hamburger button — positioned above the menu -->
-      <div class="menu-toggle-section">
-        <button
-          class="toggle-btn"
-          @click="toggleSidebar"
-          :title="isCollapsed ? t.nav.expandMenu : t.nav.collapseMenu"
-        >
-          <el-icon :size="20">
-            <component :is="isCollapsed ? Expand : Fold" />
-          </el-icon>
-          <transition name="fade">
-            <span v-show="!isCollapsed" class="toggle-text">{{ t.nav.toggleMenu }}</span>
-          </transition>
-        </button>
-      </div>
+      <!-- xs: no sidebar; the same menu opens in a drawer, LanguageSwitcher in its footer -->
+      <el-drawer
+        v-if="isXs"
+        v-model="drawerOpen"
+        direction="ltr"
+        size="220px"
+        :with-header="false"
+        :title="t('nav.navigationMenu')"
+        class="app-nav-drawer"
+      >
+        <AppNavMenu :collapsed="false" @select="drawerOpen = false" />
+        <template #footer>
+          <LanguageSwitcher />
+        </template>
+      </el-drawer>
 
-      <!-- Navigation Menu -->
-      <AppNavMenu :collapsed="isCollapsed" />
+      <!-- Main Container -->
+      <el-container class="main-container">
+        <el-header height="60px" class="app-header" :class="{ 'app-header--xs': isXs }">
+          <div class="header-left">
+            <el-button
+              v-if="isXs"
+              class="nav-drawer-toggle"
+              text
+              :icon="Expand"
+              :title="t('nav.expandMenu')"
+              :aria-label="t('nav.expandMenu')"
+              @click="drawerOpen = true"
+            />
+            <h1 class="page-title">{{ getPageTitle() }}</h1>
+          </div>
 
-      <!-- Sidebar Footer -->
-      <transition name="fade">
-        <div v-show="!isCollapsed" class="sidebar-footer">
-          <div class="version-info">v1.0.0</div>
-        </div>
-      </transition>
-    </el-aside>
+          <div class="header-right">
+            <el-tag
+              v-if="needsWebSocket"
+              :type="isConnected ? 'success' : 'danger'"
+              size="small"
+              effect="plain"
+              class="connection-status"
+              :class="{ 'is-icon-only': isXs }"
+              :title="isXs ? connectionLabel : undefined"
+              :aria-label="isXs ? connectionLabel : undefined"
+              :role="isXs ? 'img' : undefined"
+            >
+              <el-icon class="status-icon">
+                <component :is="isConnected ? CircleCheck : CircleClose" />
+              </el-icon>
+              <template v-if="!isXs">{{ connectionLabel }}</template>
+            </el-tag>
 
-    <!-- xs: no sidebar; the same menu opens in a drawer, LanguageSwitcher in its footer -->
-    <el-drawer
-      v-if="isXs"
-      v-model="drawerOpen"
-      direction="ltr"
-      size="220px"
-      :with-header="false"
-      :title="t.nav.navigationMenu"
-      class="app-nav-drawer"
-    >
-      <AppNavMenu :collapsed="false" @select="drawerOpen = false" />
-      <template #footer>
-        <LanguageSwitcher />
-      </template>
-    </el-drawer>
+            <WiFiSelector />
+            <LanguageSwitcher v-if="!isXs" />
+          </div>
+        </el-header>
 
-    <!-- Main Container -->
-    <el-container class="main-container">
-      <el-header height="60px" class="app-header" :class="{ 'app-header--xs': isXs }">
-        <div class="header-left">
-          <el-button
-            v-if="isXs"
-            class="nav-drawer-toggle"
-            text
-            :icon="Expand"
-            :title="t.nav.expandMenu"
-            :aria-label="t.nav.expandMenu"
-            @click="drawerOpen = true"
-          />
-          <h1 class="page-title">{{ getPageTitle() }}</h1>
-        </div>
-
-        <div class="header-right">
-          <el-tag
-            v-if="needsWebSocket"
-            :type="isConnected ? 'success' : 'danger'"
-            size="small"
-            effect="plain"
-            class="connection-status"
-            :class="{ 'is-icon-only': isXs }"
-            :title="isXs ? connectionLabel : undefined"
-            :aria-label="isXs ? connectionLabel : undefined"
-            :role="isXs ? 'img' : undefined"
-          >
-            <el-icon class="status-icon">
-              <component :is="isConnected ? CircleCheck : CircleClose" />
-            </el-icon>
-            <template v-if="!isXs">{{ connectionLabel }}</template>
-          </el-tag>
-
-          <WiFiSelector />
-          <LanguageSwitcher v-if="!isXs" />
-        </div>
-      </el-header>
-
-      <el-main class="app-content">
-        <router-view />
-      </el-main>
-    </el-container>
-  </div>
+        <el-main class="app-content">
+          <router-view />
+        </el-main>
+      </el-container>
+    </div>
+  </el-config-provider>
 </template>
 
 <script setup lang="ts">
 import { computed, onUnmounted, watch, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { storeToRefs } from 'pinia'
+import { useI18n } from 'vue-i18n'
+import zhTw from 'element-plus/es/locale/lang/zh-tw'
+import en from 'element-plus/es/locale/lang/en'
 import { CircleCheck, CircleClose, Expand, Fold } from '@element-plus/icons-vue'
 import LanguageSwitcher from '@/components/common/LanguageSwitcher.vue'
 import WiFiSelector from '@/components/common/WiFiSelector.vue'
 import AppNavMenu from '@/components/layout/AppNavMenu.vue'
 import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useWebSocketStore } from '@/stores/websocket'
-import { useUIStore } from '@/stores/ui'
 
 const route = useRoute()
 const router = useRouter()
-const uiStore = useUIStore()
-const { t } = storeToRefs(uiStore)
+const { t, locale } = useI18n()
 const websocketStore = useWebSocketStore()
 const { isConnected } = storeToRefs(websocketStore)
 const { tier } = useBreakpoint()
+
+// Element Plus's own texts follow the UI language. Its install takes no `locale` option:
+// a message box would keep that one after a language switch.
+const elLocale = computed(() => (locale.value === 'zh-TW' ? zhTw : en))
 
 const isXs = computed(() => tier.value === 'xs')
 
@@ -155,7 +162,7 @@ watch(
 )
 
 const connectionLabel = computed(() =>
-  isConnected.value ? t.value.nav.connected : t.value.nav.disconnected,
+  isConnected.value ? t('nav.connected') : t('nav.disconnected'),
 )
 
 const needsWebSocket = computed(() => {
@@ -167,20 +174,20 @@ const needsWebSocket = computed(() => {
 })
 
 const getPageTitle = () => {
-  if (route.path.startsWith('/device/')) return t.value.nav.deviceDetail
+  if (route.path.startsWith('/device/')) return t('nav.deviceDetail')
 
   const routeTitleMap: Record<string, string> = {
-    '/dashboard': t.value.nav.deviceMonitoring,
-    '/monitor': t.value.nav.singleDeviceMonitor,
-    '/parameter-tool': t.value.nav.parameterTesting,
-    '/config/modbus': t.value.nav.modbusConfig,
-    '/config/alert': t.value.nav.alertConfig,
-    '/config/control': t.value.nav.controlConfig,
-    '/config/instance': t.value.nav.instanceConfig,
-    '/debug/wifi': t.value.nav.wifiInfo,
-    '/provision': t.value.nav.provision,
+    '/dashboard': t('nav.deviceMonitoring'),
+    '/monitor': t('nav.singleDeviceMonitor'),
+    '/parameter-tool': t('nav.parameterTesting'),
+    '/config/modbus': t('nav.modbusConfig'),
+    '/config/alert': t('nav.alertConfig'),
+    '/config/control': t('nav.controlConfig'),
+    '/config/instance': t('nav.instanceConfig'),
+    '/debug/wifi': t('nav.wifiInfo'),
+    '/provision': t('nav.provision'),
   }
-  return routeTitleMap[route.path] || t.value.nav.configuration
+  return routeTitleMap[route.path] || t('nav.configuration')
 }
 
 const wasConnectedByUs = ref(false)

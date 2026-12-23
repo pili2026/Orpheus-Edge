@@ -10,83 +10,83 @@
   >
     <!-- Monitoring Group -->
     <div v-show="!collapsed" class="menu-group-title">
-      {{ t.nav.monitoringGroup || '監控' }}
+      {{ t('nav.monitoringGroup') }}
     </div>
     <el-menu-item index="/dashboard">
       <el-icon><Monitor /></el-icon>
       <template #title
-        ><span>{{ t.nav.deviceMonitoring }}</span></template
+        ><span>{{ t('nav.deviceMonitoring') }}</span></template
       >
     </el-menu-item>
 
     <el-menu-item index="/monitor">
       <el-icon><DataLine /></el-icon>
       <template #title
-        ><span>{{ t.nav.singleDeviceMonitor }}</span></template
+        ><span>{{ t('nav.singleDeviceMonitor') }}</span></template
       >
     </el-menu-item>
 
     <!-- Tools Group -->
-    <div v-show="!collapsed" class="menu-group-title">{{ t.nav.toolsGroup || '工具' }}</div>
+    <div v-show="!collapsed" class="menu-group-title">{{ t('nav.toolsGroup') }}</div>
     <el-menu-item index="/parameter-tool">
       <el-icon><Tools /></el-icon>
       <template #title
-        ><span>{{ t.nav.parameterTesting }}</span></template
+        ><span>{{ t('nav.parameterTesting') }}</span></template
       >
     </el-menu-item>
 
     <!-- System Group -->
-    <div v-show="!collapsed" class="menu-group-title">{{ t.nav.systemGroup || '系統' }}</div>
+    <div v-show="!collapsed" class="menu-group-title">{{ t('nav.systemGroup') }}</div>
     <el-menu-item index="/debug/wifi">
       <el-icon><Connection /></el-icon>
       <template #title
-        ><span>{{ t.nav.wifiInfo }}</span></template
+        ><span>{{ t('nav.wifiInfo') }}</span></template
       >
     </el-menu-item>
 
     <el-menu-item index="/provision">
       <el-icon><DocumentCopy /></el-icon>
       <template #title
-        ><span>{{ t.nav.provision }}</span></template
+        ><span>{{ t('nav.provision') }}</span></template
       >
     </el-menu-item>
 
     <!-- Configuration Group -->
-    <div v-show="!collapsed" class="menu-group-title">{{ t.nav.configGroup || '配置' }}</div>
+    <div v-show="!collapsed" class="menu-group-title">{{ t('nav.configGroup') }}</div>
     <el-sub-menu index="config-submenu">
       <template #title>
         <el-icon><Setting /></el-icon>
-        <span>{{ t.nav.configuration }}</span>
+        <span>{{ t('nav.configuration') }}</span>
       </template>
 
       <el-menu-item index="/config/system">
         <el-icon><Setting /></el-icon>
         <template #title>
-          <span>{{ t.nav.systemConfig }}</span>
+          <span>{{ t('nav.systemConfig') }}</span>
         </template>
       </el-menu-item>
 
       <el-menu-item index="/config/modbus">
         <el-icon><EditPen /></el-icon>
         <template #title
-          ><span>{{ t.nav.modbusConfig }}</span></template
+          ><span>{{ t('nav.modbusConfig') }}</span></template
         >
       </el-menu-item>
       <el-menu-item index="/config/instance">
         <el-icon><Lock /></el-icon>
         <template #title>
-          <span>{{ t.nav.instanceConfig }}</span>
+          <span>{{ t('nav.instanceConfig') }}</span>
         </template>
       </el-menu-item>
       <el-menu-item
         index="/config/time_control"
         class="disabled-item"
-        @click.prevent="handleDisabledClick(t.nav.timeControlConfig)"
+        @click.prevent="handleDisabledClick(t('nav.timeControlConfig'))"
       >
         <el-icon><Operation /></el-icon>
         <template #title>
           <span class="disabled-text">
-            {{ t.nav.timeControlConfig }}
+            {{ t('nav.timeControlConfig') }}
             <el-icon class="lock-icon"><Lock /></el-icon>
           </span>
         </template>
@@ -94,12 +94,12 @@
       <el-menu-item
         index="/config/control"
         class="disabled-item"
-        @click.prevent="handleDisabledClick(t.nav.controlConfig)"
+        @click.prevent="handleDisabledClick(t('nav.controlConfig'))"
       >
         <el-icon><Operation /></el-icon>
         <template #title>
           <span class="disabled-text">
-            {{ t.nav.controlConfig }}
+            {{ t('nav.controlConfig') }}
             <el-icon class="lock-icon"><Lock /></el-icon>
           </span>
         </template>
@@ -107,12 +107,12 @@
       <el-menu-item
         index="/config/alert"
         class="disabled-item"
-        @click.prevent="handleDisabledClick(t.nav.alertConfig)"
+        @click.prevent="handleDisabledClick(t('nav.alertConfig'))"
       >
         <el-icon><Bell /></el-icon>
         <template #title>
           <span class="disabled-text">
-            {{ t.nav.alertConfig }}
+            {{ t('nav.alertConfig') }}
             <el-icon class="lock-icon"><Lock /></el-icon>
           </span>
         </template>
@@ -124,7 +124,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { storeToRefs } from 'pinia'
+import { useI18n } from 'vue-i18n'
 import { ElMessage } from 'element-plus'
 import {
   Monitor,
@@ -138,13 +138,12 @@ import {
   DocumentCopy,
   Connection,
 } from '@element-plus/icons-vue'
-import { useUIStore } from '@/stores/ui'
 
 defineProps<{ collapsed: boolean }>()
 const emit = defineEmits<{ select: [index: string] }>()
 
 const route = useRoute()
-const { t } = storeToRefs(useUIStore())
+const { t } = useI18n()
 
 const handleDisabledClick = (itemName: string) => {
   ElMessage.info({

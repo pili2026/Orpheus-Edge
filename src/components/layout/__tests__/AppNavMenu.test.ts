@@ -6,7 +6,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import ElementPlus from 'element-plus'
 import AppNavMenu from '@/components/layout/AppNavMenu.vue'
 import { useUIStore } from '@/stores/ui'
-import en from '@/locales/en'
+import en from '@/i18n/locales/en'
 
 enableAutoUnmount(afterEach)
 

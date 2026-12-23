@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { computed, defineComponent, h, ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import InstanceConfigView from '@/views/config/InstanceConfigView.vue'
+import i18n from '@/i18n'
 import { useUIStore } from '@/stores/ui'
 import type {
   DriverModelInfo,
@@ -118,7 +119,7 @@ const cardButton = (wrapper: Wrapper, listId: string, index: number, text: strin
 }
 
 describe('InstanceConfigView on a phone', () => {
-  const t = computed(() => useUIStore().t)
+  const t = computed(() => i18n.global.messages.value[i18n.global.locale.value])
 
   beforeEach(() => {
     setActivePinia(createPinia())

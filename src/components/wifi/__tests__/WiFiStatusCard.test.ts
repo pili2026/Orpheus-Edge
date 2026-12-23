@@ -7,7 +7,7 @@ import WiFiStatusCard from '@/components/wifi/WiFiStatusCard.vue'
 import { useUIStore } from '@/stores/ui'
 import { deriveWifiStatus, type WifiStatusInput } from '@/utils/wifi_status'
 import type { WiFiInterfaceInfo, WiFiStatusInfo } from '@/services/wifi'
-import en from '@/locales/en'
+import en from '@/i18n/locales/en'
 
 const WLAN0: WiFiInterfaceInfo = {
   ifname: 'wlan0',

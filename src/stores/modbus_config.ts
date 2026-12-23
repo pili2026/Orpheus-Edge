@@ -2,7 +2,7 @@ import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { ElMessage } from 'element-plus'
 import axios from 'axios'
-import { useI18n } from '@/composables/useI18n'
+import i18n from '@/i18n'
 
 // ===== Type Definitions =====
 
@@ -62,9 +62,6 @@ const makeHeaders = (userEmail?: string) => (userEmail ? { 'X-User-Email': userE
 // ===== Store =====
 
 export const useConfigStore = defineStore('config', () => {
-  // i18n (get once)
-  const { t } = useI18n()
-
   // State
   const config = ref<ModbusConfig | null>(null)
   const isLoading = ref(false)
@@ -107,7 +104,7 @@ export const useConfigStore = defineStore('config', () => {
         config.value = response.data
         console.log('[ConfigStore] Config loaded:', response.data)
       } catch (err: unknown) {
-        const msg = getErrorMessage(err, t.value.config.common.loadFailed)
+        const msg = getErrorMessage(err, i18n.global.t('config.common.loadFailed'))
         error.value = msg
         ElMessage.error(msg)
         throw err
@@ -125,7 +122,7 @@ export const useConfigStore = defineStore('config', () => {
       }
       return response.data.metadata
     } catch (err: unknown) {
-      const msg = getErrorMessage(err, t.value.config.common.loadFailed)
+      const msg = getErrorMessage(err, i18n.global.t('config.common.loadFailed'))
       error.value = msg
       throw err
     }
@@ -144,10 +141,10 @@ export const useConfigStore = defineStore('config', () => {
         const headers = makeHeaders(userEmail)
         await axios.post(`${API_BASE}/buses/${name}`, bus, { headers })
 
-        ElMessage.success(t.value.config.bus.saveSuccess)
+        ElMessage.success(i18n.global.t('config.bus.saveSuccess'))
         await fetchConfig()
       } catch (err: unknown) {
-        const msg = getErrorMessage(err, t.value.config.bus.saveFailed)
+        const msg = getErrorMessage(err, i18n.global.t('config.bus.saveFailed'))
         ElMessage.error(msg)
         throw err
       }
@@ -162,10 +159,10 @@ export const useConfigStore = defineStore('config', () => {
         const headers = makeHeaders(userEmail)
         await axios.delete(`${API_BASE}/buses/${name}`, { headers })
 
-        ElMessage.success(t.value.config.bus.deleteSuccess)
+        ElMessage.success(i18n.global.t('config.bus.deleteSuccess'))
         await fetchConfig()
       } catch (err: unknown) {
-        const msg = getErrorMessage(err, t.value.config.bus.deleteFailed)
+        const msg = getErrorMessage(err, i18n.global.t('config.bus.deleteFailed'))
         ElMessage.error(msg)
         throw err
       }
@@ -180,10 +177,10 @@ export const useConfigStore = defineStore('config', () => {
         const headers = makeHeaders(userEmail)
         await axios.post(`${API_BASE}/devices`, device, { headers })
 
-        ElMessage.success(t.value.config.device.saveSuccess)
+        ElMessage.success(i18n.global.t('config.device.saveSuccess'))
         await fetchConfig()
       } catch (err: unknown) {
-        const msg = getErrorMessage(err, t.value.config.device.saveFailed)
+        const msg = getErrorMessage(err, i18n.global.t('config.device.saveFailed'))
         ElMessage.error(msg)
         throw err
       }
@@ -198,10 +195,10 @@ export const useConfigStore = defineStore('config', () => {
         const headers = makeHeaders(userEmail)
         await axios.delete(`${API_BASE}/devices/${model}/${slaveId}`, { headers })
 
-        ElMessage.success(t.value.config.device.deleteSuccess)
+        ElMessage.success(i18n.global.t('config.device.deleteSuccess'))
         await fetchConfig()
       } catch (err: unknown) {
-        const msg = getErrorMessage(err, t.value.config.device.deleteFailed)
+        const msg = getErrorMessage(err, i18n.global.t('config.device.deleteFailed'))
         ElMessage.error(msg)
         throw err
       }

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import SystemConfigView from '@/views/config/SystemConfigView.vue'
-import { useUIStore } from '@/stores/ui'
+import i18n from '@/i18n'
 import { useRestartStore } from '@/stores/restart'
 import {
   STUBS,
@@ -88,14 +88,17 @@ const saveWithMonitorInterval = async (wrapper: Wrapper, value: number) => {
   expect(monitorInput, 'monitor interval input not found').toBeTruthy()
   await monitorInput!.setValue(String(value))
   await flushPromises()
-  const save = buttonByText(wrapper, useUIStore().t.config.common.save)
+  const save = buttonByText(
+    wrapper,
+    i18n.global.messages.value[i18n.global.locale.value].config.common.save,
+  )
   expect(save.attributes('disabled')).toBeUndefined()
   await save.trigger('click')
   await flushPromises()
 }
 
 describe('SystemConfigView', () => {
-  const t = computed(() => useUIStore().t)
+  const t = computed(() => i18n.global.messages.value[i18n.global.locale.value])
 
   beforeEach(() => {
     setActivePinia(createPinia())

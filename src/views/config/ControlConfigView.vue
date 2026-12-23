@@ -4,23 +4,23 @@
       <template #header>
         <div class="card-header">
           <el-icon><Operation /></el-icon>
-          <span>{{ t.nav.controlConfig }}</span>
+          <span>{{ t('nav.controlConfig') }}</span>
         </div>
       </template>
 
       <el-alert
-        :title="t.comingSoon.control.title"
+        :title="t('comingSoon.control.title')"
         type="info"
-        :description="t.comingSoon.control.description"
+        :description="t('comingSoon.control.description')"
         :closable="false"
         show-icon
       />
 
       <div class="placeholder-content">
-        <h3>{{ t.comingSoon.plannedFeatures }}</h3>
+        <h3>{{ t('comingSoon.plannedFeatures') }}</h3>
         <ul>
-          <li v-for="(feature, index) in t.comingSoon.control.features" :key="index">
-            {{ feature }}
+          <li v-for="(feature, index) in tm('comingSoon.control.features')" :key="index">
+            {{ rt(feature) }}
           </li>
         </ul>
       </div>
@@ -30,10 +30,9 @@
 
 <script setup lang="ts">
 import { Operation } from '@element-plus/icons-vue'
-import { storeToRefs } from 'pinia'
-import { useUIStore } from '@/stores/ui'
+import { useI18n } from 'vue-i18n'
 
-const { t } = storeToRefs(useUIStore())
+const { t, tm, rt } = useI18n()
 </script>
 
 <style scoped>

@@ -17,7 +17,7 @@
           <!-- Header -->
           <el-dropdown-item disabled>
             <div class="dropdown-header">
-              <span class="title">{{ t.wifi.title }}</span>
+              <span class="title">{{ t('wifi.title') }}</span>
               <div class="actions">
                 <!-- Status refresh only -->
                 <el-button
@@ -25,7 +25,7 @@
                   size="small"
                   :icon="Refresh"
                   :loading="loadingStatus"
-                  :title="t.wifi.refreshStatus"
+                  :title="t('wifi.refreshStatus')"
                   @click.stop="refreshStatus"
                 />
               </div>
@@ -37,7 +37,7 @@
           <!-- Interface selector -->
           <el-dropdown-item disabled>
             <div class="row">
-              <span class="label">{{ t.debugNetwork.interface }}</span>
+              <span class="label">{{ t('debugNetwork.interface') }}</span>
               <el-select
                 v-model="selectedIfnameLocal"
                 size="small"
@@ -78,7 +78,7 @@
           <!-- Errors -->
           <el-dropdown-item v-if="anyError" disabled>
             <el-alert
-              :title="t.common.warning"
+              :title="t('common.warning')"
               :description="errorSummary"
               type="warning"
               effect="light"
@@ -93,7 +93,7 @@
           <!-- Quick links -->
           <el-dropdown-item :command="goDebugWifiCmd">
             <div class="row link-row">
-              <span>{{ t.debugNetwork.title }}</span>
+              <span>{{ t('debugNetwork.title') }}</span>
               <span class="muted">↗</span>
             </div>
           </el-dropdown-item>
@@ -109,7 +109,7 @@ import { ElMessage, type DropdownInstance } from 'element-plus'
 import { Refresh } from '@element-plus/icons-vue'
 import { useRouter } from 'vue-router'
 
-import { useI18n } from '@/composables/useI18n'
+import { useI18n } from 'vue-i18n'
 import { useWiFiStore } from '@/stores/wifi'
 import type { WiFiInterfaceInfo } from '@/services/wifi'
 
@@ -143,7 +143,7 @@ const statusTagType = computed(() => {
 const statusTagText = computed(() => {
   const s = wifi.statusInfo
   if (!s) return '-'
-  return s.is_connected ? t.value.nav.connected : t.value.nav.disconnected
+  return s.is_connected ? t('nav.connected') : t('nav.disconnected')
 })
 
 const anyError = computed(() => !!wifi.interfacesError || !!wifi.statusError)
@@ -169,7 +169,7 @@ async function refreshStatus() {
   try {
     await wifi.refreshStatus()
   } catch (e) {
-    ElMessage.warning(t.value.common.warning)
+    ElMessage.warning(t('common.warning'))
     console.error('[WiFiSelector] refreshStatus failed:', e)
   }
 }

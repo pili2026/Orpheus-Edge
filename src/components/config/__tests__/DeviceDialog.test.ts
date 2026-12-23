@@ -1,9 +1,10 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h, ref } from 'vue'
+import { defineComponent, h } from 'vue'
 import DeviceDialog from '@/components/config/DeviceDialog.vue'
 import type { ModbusDevice } from '@/stores/modbus_config'
-import en from '@/locales/en'
+import i18n from '@/i18n'
+import en from '@/i18n/locales/en'
 
 // ==================== Modes payload ====================
 //
@@ -24,7 +25,6 @@ const storeState = {
 }
 
 vi.mock('pinia', () => ({ storeToRefs: (s: any) => s }))
-vi.mock('@/stores/ui', () => ({ useUIStore: () => ({ t: ref(en) }) }))
 vi.mock('@/stores/modbus_config', () => ({ useConfigStore: () => storeState }))
 vi.mock('axios', () => ({ default: { get: axiosGet } }))
 vi.mock('element-plus', async () => {
@@ -126,7 +126,7 @@ const nameInput = (wrapper: Wrapper) => modesInput(wrapper, en.config.device.mod
 const purposeInput = (wrapper: Wrapper) =>
   modesInput(wrapper, en.config.device.modes.purposePlaceholder)
 const customInput = (wrapper: Wrapper) =>
-  modesInput(wrapper, en.config.device.modes.customPlaceholder)
+  modesInput(wrapper, '{"max_rpm": 3600, "tank_id": "tank_01"}')
 
 const submit = async (wrapper: Wrapper) => {
   const save = wrapper.findAll('button').find((b) => b.text() === en.config.common.save)
@@ -145,6 +145,7 @@ const submittedPayload = (wrapper: Wrapper): ModbusDevice => {
 
 describe('DeviceDialog modes payload', () => {
   beforeEach(() => {
+    i18n.global.locale.value = 'en'
     vi.clearAllMocks()
   })
 

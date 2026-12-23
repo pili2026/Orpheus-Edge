@@ -6,8 +6,8 @@ import AsyncValidator from 'async-validator'
 import { ElForm, ElFormItem, ElInput } from 'element-plus'
 import ProvisionView from '@/views/ProvisionView.vue'
 import { useUIStore } from '@/stores/ui'
-import en from '@/locales/en'
-import zhTW from '@/locales/zh-TW'
+import en from '@/i18n/locales/en'
+import zhTW from '@/i18n/locales/zh-TW'
 
 const PassThroughStub = defineComponent({
   inheritAttrs: false,

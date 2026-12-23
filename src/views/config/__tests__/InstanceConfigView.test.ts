@@ -3,7 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { computed, ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import InstanceConfigView from '@/views/config/InstanceConfigView.vue'
-import { useUIStore } from '@/stores/ui'
+import i18n from '@/i18n'
 import { useRestartStore } from '@/stores/restart'
 import type { DriverModelInfo, InstanceConfigResponse } from '@/stores/instance_config'
 import type { PinMappingModelInfo } from '@/stores/pin_mapping'
@@ -117,7 +117,7 @@ const switchToPinMappingTab = async (wrapper: Wrapper) => {
 }
 
 describe('InstanceConfigView', () => {
-  const t = computed(() => useUIStore().t)
+  const t = computed(() => i18n.global.messages.value[i18n.global.locale.value])
 
   beforeEach(() => {
     setActivePinia(createPinia())

@@ -3,6 +3,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { computed, defineComponent, h, ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import InstanceConfigView from '@/views/config/InstanceConfigView.vue'
+import i18n from '@/i18n'
 import { useUIStore } from '@/stores/ui'
 import { useRestartStore } from '@/stores/restart'
 import type {
@@ -144,7 +145,7 @@ const sources = (wrapper: Wrapper) =>
   (['own', 'default', 'none'] as const).filter((s) => cell(wrapper, s).exists())
 
 describe('InstanceConfigView: the limit that applies (AC2)', () => {
-  const t = computed(() => useUIStore().t)
+  const t = computed(() => i18n.global.messages.value[i18n.global.locale.value])
 
   beforeEach(() => {
     setActivePinia(createPinia())
@@ -232,7 +233,7 @@ describe('InstanceConfigView: the limit that applies (AC2)', () => {
 })
 
 describe('InstanceConfigView: adding an instance opens the dialog on the refetched row (AC3)', () => {
-  const t = computed(() => useUIStore().t)
+  const t = computed(() => i18n.global.messages.value[i18n.global.locale.value])
 
   beforeEach(() => {
     setActivePinia(createPinia())
