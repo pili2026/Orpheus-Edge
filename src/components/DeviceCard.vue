@@ -17,7 +17,7 @@
           <span class="device-name">{{ deviceName }}</span>
         </div>
         <el-tag :type="device.is_online ? 'success' : 'danger'" size="small">
-          {{ device.is_online ? 'Online' : 'Offline' }}
+          {{ device.is_online ? t('dashboard.online') : t('dashboard.offline') }}
         </el-tag>
       </div>
     </template>
@@ -34,7 +34,7 @@
 
     <!-- No parameters available -->
     <div v-else class="no-params">
-      <p>No parameter data</p>
+      <p>{{ t('dashboard.noParameterData') }}</p>
     </div>
 
     <!-- Last updated time -->
@@ -47,6 +47,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'
 import { Clock, Monitor } from '@element-plus/icons-vue'
 import { useUIStore } from '@/stores/ui'
@@ -61,10 +62,11 @@ const props = withDefaults(defineProps<Props>(), {
   clickable: true,
 })
 
+const { t } = useI18n()
 const { locale } = storeToRefs(useUIStore())
 
 const deviceName = computed(() => {
-  return props.device.displayName || props.device.deviceId || 'Unknown'
+  return props.device.displayName || props.device.deviceId || t('common.unknown')
 })
 
 // ✅ Extract key parameters (up to 4)
@@ -97,13 +99,13 @@ const keyParams = computed(() => {
 
 const formatValue = (value: number | undefined, unit: string = '') => {
   if (value === undefined || value === null || value === -1) {
-    return 'N/A'
+    return t('common.notAvailable')
   }
   return `${value} ${unit}`.trim()
 }
 
 const formatTimestamp = (ts: string) => {
-  if (!ts) return 'N/A'
+  if (!ts) return t('common.notAvailable')
   return formatLocalizedDateTime(ts, locale.value, {
     month: '2-digit',
     day: '2-digit',

@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     :model-value="visible"
-    :title="`${row?.model} — Slave ${row?.slaveId}`"
+    :title="t('instanceConfig.deviceTitle', { model: row?.model, slaveId: row?.slaveId })"
     width="720px"
     @close="$emit('update:visible', false)"
   >
@@ -63,7 +63,7 @@
               />
             </template>
           </el-table-column>
-          <el-table-column label="Template" width="120">
+          <el-table-column :label="t('instanceConfig.pinTemplate')" width="120">
             <template #default="{ row: pinRow }">
               <el-button
                 v-if="hasTemplate(pinRow)"

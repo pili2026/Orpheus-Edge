@@ -2,6 +2,7 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
+import i18n from '@/i18n'
 
 // =========================================================================
 // Types
@@ -162,7 +163,7 @@ export const useInstanceConfigStore = defineStore('instanceConfig', () => {
       const res = await axios.get<InstanceConfigResponse>('/api/config/instance')
       config.value = res.data
     } catch (err) {
-      ElMessage.error('載入 Instance Config 失敗')
+      ElMessage.error(i18n.global.t('instanceConfig.loadFailed'))
       throw err
     } finally {
       isLoading.value = false
@@ -191,7 +192,7 @@ export const useInstanceConfigStore = defineStore('instanceConfig', () => {
         slave_ids: slaveIdMap[m.model] ?? [],
       }))
     } catch (err) {
-      ElMessage.error('載入 Driver 清單失敗')
+      ElMessage.error(i18n.global.t('instanceConfig.loadDriversFailed'))
       throw err
     }
   }
@@ -212,7 +213,7 @@ export const useInstanceConfigStore = defineStore('instanceConfig', () => {
       })
       config.value = res.data
     } catch (err) {
-      ElMessage.error('儲存失敗')
+      ElMessage.error(i18n.global.t('instanceConfig.saveFailed'))
       throw err
     } finally {
       isSaving.value = false
@@ -236,7 +237,7 @@ export const useInstanceConfigStore = defineStore('instanceConfig', () => {
       )
       config.value = res.data
     } catch (err) {
-      ElMessage.error('儲存失敗')
+      ElMessage.error(i18n.global.t('instanceConfig.saveFailed'))
       throw err
     } finally {
       isSaving.value = false

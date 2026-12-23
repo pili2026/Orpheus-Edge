@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { ElMessage } from 'element-plus'
+import i18n from '@/i18n'
 import {
   getMqttConfig,
   getMqttStatus,
@@ -23,13 +24,6 @@ export interface NormalizedOrionConnectionResult {
 }
 
 export const useMqttStore = defineStore('mqtt', () => {
-  const REGISTRATION_SUCCESS_FALLBACK = 'Gateway registration succeeded'
-  const REGISTRATION_FAILED_FALLBACK = 'Gateway registration failed. Please try again.'
-  const REGISTRATION_REFRESH_WARNING = 'Gateway registered, but failed to refresh MQTT state'
-  const ORION_TEST_FAILED_FALLBACK = 'Unable to test Orion connectivity'
-  const ORION_TEST_SUCCEEDED_FALLBACK = 'Orion connectivity test succeeded'
-  const ORION_TEST_UNKNOWN_FALLBACK = 'Orion connectivity state is unknown'
-
   const config = ref<MqttConfig | null>(null)
   const status = ref<MqttStatus | null>(null)
   const loadingConfig = ref(false)
@@ -100,10 +94,10 @@ export const useMqttStore = defineStore('mqtt', () => {
         normalizedMessage && normalizedMessage.length > 0
           ? normalizedMessage
           : normalizedReachable === true
-            ? ORION_TEST_SUCCEEDED_FALLBACK
+            ? i18n.global.t('provision.mqttRegistration.testSuccess')
             : normalizedReachable === false
-              ? ORION_TEST_FAILED_FALLBACK
-              : ORION_TEST_UNKNOWN_FALLBACK,
+              ? i18n.global.t('provision.mqttRegistration.testError')
+              : i18n.global.t('provision.mqttRegistration.testUnknown'),
       latency_ms: result.latency_ms ?? null,
     }
   }
@@ -112,7 +106,10 @@ export const useMqttStore = defineStore('mqtt', () => {
     ok: false,
     orion_reachable: false,
     reachable: false,
-    message: message && message.trim().length > 0 ? message : ORION_TEST_FAILED_FALLBACK,
+    message:
+      message && message.trim().length > 0
+        ? message
+        : i18n.global.t('provision.mqttRegistration.testError'),
     latency_ms: null,
   })
 
@@ -125,7 +122,7 @@ export const useMqttStore = defineStore('mqtt', () => {
     } catch (error) {
       configLoaded.value = false
       config.value = null
-      configLoadError.value = 'Failed to load MQTT config'
+      configLoadError.value = i18n.global.t('config.mqtt.loadConfigError')
       ElMessage.error(configLoadError.value)
       throw error
     } finally {
@@ -140,7 +137,7 @@ export const useMqttStore = defineStore('mqtt', () => {
       status.value = await getMqttStatus()
     } catch (error) {
       status.value = null
-      statusLoadError.value = 'Failed to load MQTT status'
+      statusLoadError.value = i18n.global.t('config.mqtt.loadStatusError')
       if (!options?.silent) {
         ElMessage.error(statusLoadError.value)
       }
@@ -169,8 +166,10 @@ export const useMqttStore = defineStore('mqtt', () => {
       orionTestResult.value = normalizedResult
       return normalizedResult
     } catch (error) {
-      orionTestResult.value = normalizeOrionConnectionFailure(ORION_TEST_FAILED_FALLBACK)
-      registrationError.value = ORION_TEST_FAILED_FALLBACK
+      orionTestResult.value = normalizeOrionConnectionFailure(
+        i18n.global.t('provision.mqttRegistration.testError'),
+      )
+      registrationError.value = i18n.global.t('provision.mqttRegistration.testError')
       throw error
     } finally {
       testingOrion.value = false
@@ -184,23 +183,25 @@ export const useMqttStore = defineStore('mqtt', () => {
     try {
       const result = await registerMqttGateway()
       if (result.success !== true) {
-        registrationError.value = result.message || REGISTRATION_FAILED_FALLBACK
+        registrationError.value =
+          result.message || i18n.global.t('provision.mqttRegistration.registerError')
         throw new Error(registrationError.value)
       }
 
-      registrationSuccess.value = result.message || REGISTRATION_SUCCESS_FALLBACK
+      registrationSuccess.value =
+        result.message || i18n.global.t('provision.mqttRegistration.registerSuccessFallback')
       if (result.restart_required) {
         restartRequired.value = true
       }
       try {
         await loadRegistrationState()
       } catch {
-        ElMessage.warning(REGISTRATION_REFRESH_WARNING)
+        ElMessage.warning(i18n.global.t('provision.mqttRegistration.refreshWarning'))
       }
       return result
     } catch (error) {
       if (!registrationError.value) {
-        registrationError.value = REGISTRATION_FAILED_FALLBACK
+        registrationError.value = i18n.global.t('provision.mqttRegistration.registerError')
       }
       throw error
     } finally {
@@ -223,9 +224,9 @@ export const useMqttStore = defineStore('mqtt', () => {
     try {
       config.value = await patchMqttConfig(payload)
       restartRequired.value = true
-      ElMessage.success('MQTT config saved')
+      ElMessage.success(i18n.global.t('config.mqtt.saveSuccess'))
     } catch (error) {
-      ElMessage.error('Failed to save MQTT config')
+      ElMessage.error(i18n.global.t('config.mqtt.saveFailed'))
       throw error
     } finally {
       saving.value = false
@@ -237,9 +238,9 @@ export const useMqttStore = defineStore('mqtt', () => {
     try {
       await restartMqttService()
       restartRequired.value = false
-      ElMessage.success('Talos restart requested')
+      ElMessage.success(i18n.global.t('config.mqtt.restartRequested'))
     } catch (error) {
-      ElMessage.error('Failed to restart Talos')
+      ElMessage.error(i18n.global.t('config.mqtt.restartFailed'))
       throw error
     } finally {
       restarting.value = false

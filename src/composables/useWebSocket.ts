@@ -7,6 +7,7 @@
  */
 
 import { ref } from 'vue'
+import i18n from '@/i18n'
 import { useDataStore } from '@/stores/data'
 
 // ===== WebSocket Message Type Definitions =====
@@ -340,7 +341,7 @@ export function useWebSocket() {
     force: boolean = false,
   ): Promise<void> => {
     if (!ws.value || ws.value.readyState !== WebSocket.OPEN) {
-      throw new Error('WebSocket is not connected')
+      throw new Error(i18n.global.t('deviceControl.writeError.notConnected'))
     }
 
     // Correct format: flat structure
@@ -359,12 +360,12 @@ export function useWebSocket() {
     // Wait for the write_result response
     return new Promise((resolve, reject) => {
       const timeout = setTimeout(() => {
-        reject(new Error('Write timeout'))
+        reject(new Error(i18n.global.t('deviceControl.writeError.timeout')))
       }, 5000)
 
       if (!ws.value) {
         clearTimeout(timeout)
-        reject(new Error('WebSocket is not connected'))
+        reject(new Error(i18n.global.t('deviceControl.writeError.notConnected')))
         return
       }
 
@@ -387,7 +388,7 @@ export function useWebSocket() {
             if (msg.success) {
               resolve()
             } else {
-              reject(new Error(msg.message || 'Write failed'))
+              reject(new Error(msg.message || i18n.global.t('deviceControl.writeError.noReason')))
             }
           }
         } catch (error) {

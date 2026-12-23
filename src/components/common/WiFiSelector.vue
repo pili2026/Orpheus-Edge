@@ -150,17 +150,17 @@ const anyError = computed(() => !!wifi.interfacesError || !!wifi.statusError)
 
 const errorSummary = computed(() => {
   const parts: string[] = []
-  if (wifi.interfacesError) parts.push(`interfaces: ${wifi.interfacesError}`)
-  if (wifi.statusError) parts.push(`status: ${wifi.statusError}`)
+  if (wifi.interfacesError) parts.push(t('wifi.interfacesError', { error: wifi.interfacesError }))
+  if (wifi.statusError) parts.push(t('wifi.statusError', { error: wifi.statusError }))
   return parts.join(' | ')
 })
 
 // ---------- helpers ----------
 function interfaceLabel(it: WiFiInterfaceInfo): string {
   const flags: string[] = []
-  if (it.is_default) flags.push('default')
-  if (it.is_up === false) flags.push('down')
-  if (!it.is_wireless) flags.push('non-wifi')
+  if (it.is_default) flags.push(t('debugNetwork.ifaceTags.default'))
+  if (it.is_up === false) flags.push(t('debugNetwork.ifaceTags.down'))
+  if (!it.is_wireless) flags.push(t('debugNetwork.ifaceTags.nonWifi'))
   return `${it.ifname}${flags.length ? ` (${flags.join(', ')})` : ''}`
 }
 

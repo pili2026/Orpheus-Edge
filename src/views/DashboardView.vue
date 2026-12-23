@@ -4,13 +4,13 @@
     <!-- Header -->
     <div class="dashboard-header">
       <div class="stats">
-        <el-statistic title="Total Devices" :value="totalDevices" />
-        <el-statistic title="Online" :value="onlineCount">
+        <el-statistic :title="t('dashboard.totalDevices')" :value="totalDevices" />
+        <el-statistic :title="t('dashboard.online')" :value="onlineCount">
           <template #suffix>
             <el-icon color="#67C23A"><CircleCheck /></el-icon>
           </template>
         </el-statistic>
-        <el-statistic title="Offline" :value="offlineCount">
+        <el-statistic :title="t('dashboard.offline')" :value="offlineCount">
           <template #suffix>
             <el-icon color="#F56C6C"><CircleClose /></el-icon>
           </template>
@@ -20,7 +20,7 @@
       <div class="controls">
         <!-- Refresh button -->
         <el-button type="primary" :icon="Refresh" :loading="isRefreshing" @click="handleRefresh">
-          Refresh
+          {{ t('common.refresh') }}
         </el-button>
 
         <!-- Layout mode switcher -->
@@ -30,14 +30,14 @@
         <el-switch
           v-if="layoutMode !== 'auto'"
           v-model="enableDrag"
-          active-text="Drag Mode"
-          inactive-text="View Mode"
+          :active-text="t('dashboard.dragMode')"
+          :inactive-text="t('dashboard.viewMode')"
           @change="handleDragModeChange"
         />
 
         <!-- Reset button -->
         <el-button v-if="enableDrag" type="primary" :icon="RefreshLeft" @click="resetLayout">
-          Reset Layout
+          {{ t('dashboard.resetLayout') }}
         </el-button>
       </div>
     </div>
@@ -45,13 +45,13 @@
     <!-- Loading -->
     <div v-if="isConnecting" class="loading-container">
       <el-icon class="is-loading" :size="32"><Loading /></el-icon>
-      <p>Connecting to device monitoring service...</p>
+      <p>{{ t('dashboard.connecting') }}</p>
     </div>
 
     <!-- Error -->
     <el-alert
       v-if="connectionError"
-      title="Connection Failed"
+      :title="t('dashboard.connectionFailed')"
       type="error"
       :description="connectionError"
       show-icon
@@ -106,7 +106,7 @@
     <!-- Grid Layout (vue-grid-layout) -->
     <div v-if="!isConnecting && !connectionError && layoutMode === 'grid'">
       <p v-if="gridLayout.length === 0" style="padding: 20px; text-align: center; color: #999">
-        Initializing grid layout...
+        {{ t('dashboard.initializingGrid') }}
       </p>
 
       <grid-layout
@@ -133,7 +133,7 @@
           :static="!enableDrag"
         >
           <div v-if="!getDeviceById(item.i)" style="padding: 20px; background: #f5f5f5">
-            Device {{ item.i }} not found
+            {{ t('dashboard.deviceNotFound', { device: item.i }) }}
           </div>
           <DeviceCard
             v-else
@@ -148,15 +148,16 @@
     <!-- Empty state -->
     <el-empty
       v-if="!isConnecting && !connectionError && displayDevices.length === 0"
-      description="No devices"
+      :description="t('dashboard.noDevicesShort')"
       style="margin-top: 40px"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { VueDraggable } from 'vue-draggable-plus'
 import { GridLayout, GridItem } from 'vue-grid-layout'
 import {
@@ -172,15 +173,16 @@ import axios from 'axios'
 import DeviceCard from '@/components/DeviceCard.vue'
 import { useDashboard } from '@/composables/useDashboard'
 
+const { t } = useI18n()
 const router = useRouter()
 
 // Layout mode options
 const layoutMode = ref<'auto' | 'list' | 'grid'>('auto')
-const layoutOptions = [
-  { label: 'Auto', value: 'auto' },
-  { label: 'List', value: 'list' },
-  { label: 'Grid', value: 'grid' },
-]
+const layoutOptions = computed(() => [
+  { label: t('dashboard.layout.auto'), value: 'auto' },
+  { label: t('dashboard.layout.list'), value: 'list' },
+  { label: t('dashboard.layout.grid'), value: 'grid' },
+])
 
 // State
 const enableDrag = ref(false)
@@ -305,7 +307,7 @@ const updateDeviceData = (newDevices: any[]) => {
 const saveDeviceOrder = () => {
   const order = displayDevices.value.map((d) => d.deviceId)
   localStorage.setItem('talos_device_order', JSON.stringify(order))
-  ElMessage.success('Device order saved')
+  ElMessage.success(t('dashboard.orderSaved'))
 }
 
 const handleDragEnd = () => {
@@ -396,13 +398,13 @@ const getDeviceById = (deviceId: string) => {
 
 const handleDragModeChange = (enabled: boolean) => {
   if (enabled) {
-    ElMessage.info('Drag mode enabled')
+    ElMessage.info(t('dashboard.dragEnabled'))
   } else {
     if (layoutMode.value === 'list') {
       saveDeviceOrder()
     } else if (layoutMode.value === 'grid') {
       localStorage.setItem('talos_grid_layout', JSON.stringify(gridLayout.value))
-      ElMessage.success('Grid layout saved')
+      ElMessage.success(t('dashboard.gridSaved'))
     }
   }
 }
@@ -411,11 +413,11 @@ const resetLayout = () => {
   if (layoutMode.value === 'list') {
     localStorage.removeItem('talos_device_order')
     displayDevices.value = [...devices.value]
-    ElMessage.success('List order reset')
+    ElMessage.success(t('dashboard.listReset'))
   } else if (layoutMode.value === 'grid') {
     localStorage.removeItem('talos_grid_layout')
     gridLayout.value = generateDefaultLayout(devices.value)
-    ElMessage.success('Grid layout reset')
+    ElMessage.success(t('dashboard.gridReset'))
   }
 }
 
@@ -431,7 +433,7 @@ const handleRefresh = async () => {
 
   if (now - lastRefreshTime.value < COOLDOWN) {
     const remaining = Math.ceil((COOLDOWN - (now - lastRefreshTime.value)) / 1000)
-    ElMessage.warning(`Please wait ${remaining} seconds before refreshing`)
+    ElMessage.warning(t('dashboard.refreshCooldown', { seconds: remaining }))
     return
   }
 
@@ -440,15 +442,15 @@ const handleRefresh = async () => {
 
   try {
     await axios.post('/api/devices/refresh')
-    ElMessage.success('Device data refreshed')
+    ElMessage.success(t('dashboard.refreshed'))
   } catch (error: any) {
     console.error('[Dashboard] Refresh failed:', error)
 
     // Check if it's 404 (API not implemented yet)
     if (error.response?.status === 404) {
-      ElMessage.warning('Refresh API not implemented yet')
+      ElMessage.warning(t('dashboard.refreshNotImplemented'))
     } else {
-      ElMessage.error('Refresh failed')
+      ElMessage.error(t('dashboard.refreshFailed'))
     }
   } finally {
     setTimeout(() => {

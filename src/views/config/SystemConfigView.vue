@@ -125,7 +125,7 @@
             :precision="1"
             controls-position="right"
             style="width: 200px"
-            placeholder="Auto (Inherit)"
+            :placeholder="t('systemConfig.intervalInheritPlaceholder')"
             value-on-clear="null"
           />
           <span class="unit-label">{{ t('systemConfig.seconds') }}</span>
@@ -143,7 +143,7 @@
             :precision="1"
             controls-position="right"
             style="width: 200px"
-            placeholder="Auto (Inherit)"
+            :placeholder="t('systemConfig.intervalInheritPlaceholder')"
             value-on-clear="null"
           />
           <span class="unit-label">{{ t('systemConfig.seconds') }}</span>

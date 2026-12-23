@@ -1,6 +1,6 @@
 <template>
   <div class="monitor-view">
-    <h1>🔌 Talos 設備監控系統</h1>
+    <h1>{{ t('connection.pageTitle') }}</h1>
 
     <el-row :gutter="20">
       <el-col :xs="24" :lg="12">
@@ -27,10 +27,13 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import ConnectionControl from '@/components/ConnectionControl.vue'
 import DataDisplay from '@/components/DataDisplay.vue'
 import DeviceControl from '@/components/DeviceControl.vue'
 import LogViewer from '@/components/LogViewer.vue'
+
+const { t } = useI18n()
 </script>
 
 <style scoped>

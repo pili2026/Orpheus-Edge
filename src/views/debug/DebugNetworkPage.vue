@@ -196,22 +196,32 @@
             @row-click="onNetworkRowClick"
             row-key="ssid"
           >
-            <el-table-column prop="ssid" label="SSID" min-width="160" />
-            <el-table-column label="Signal" width="90">
+            <el-table-column prop="ssid" :label="t('wifi.addNetwork.ssid')" min-width="160" />
+            <el-table-column :label="t('debugNetwork.scanColumns.signal')" width="90">
               <template #default="{ row }"> {{ row.signal_strength }}% </template>
             </el-table-column>
-            <el-table-column prop="security" label="Security" width="120" />
-            <el-table-column label="In Use" width="80">
+            <el-table-column prop="security" :label="t('wifi.addNetwork.security')" width="120" />
+            <el-table-column :label="t('debugNetwork.scanColumns.inUse')" width="80">
               <template #default="{ row }">
-                <el-tag v-if="row.in_use" type="success" size="small" effect="plain">Yes</el-tag>
+                <el-tag v-if="row.in_use" type="success" size="small" effect="plain">{{
+                  t('common.yes')
+                }}</el-tag>
                 <span v-else>-</span>
               </template>
             </el-table-column>
-            <el-table-column label="Valid" width="90">
+            <el-table-column :label="t('debugNetwork.scanColumns.valid')" width="90">
               <template #default="{ row }">
-                <el-tag v-if="row.is_valid" type="success" size="small" effect="plain">OK</el-tag>
-                <el-tooltip v-else :content="row.invalid_reason || 'Invalid'" placement="top">
-                  <el-tag type="danger" size="small" effect="plain">Invalid</el-tag>
+                <el-tag v-if="row.is_valid" type="success" size="small" effect="plain">{{
+                  t('debugNetwork.scanColumns.ok')
+                }}</el-tag>
+                <el-tooltip
+                  v-else
+                  :content="row.invalid_reason || t('debugNetwork.networkInvalid')"
+                  placement="top"
+                >
+                  <el-tag type="danger" size="small" effect="plain">{{
+                    t('debugNetwork.networkInvalid')
+                  }}</el-tag>
                 </el-tooltip>
               </template>
             </el-table-column>
@@ -373,9 +383,9 @@ const connectForm = ref({
 
 function formatIfname(i: WiFiInterfaceInfo): string {
   const tags: string[] = []
-  if (i.is_default) tags.push('default')
-  if (i.is_up === false) tags.push('down')
-  if (!i.is_wireless) tags.push('not-wireless')
+  if (i.is_default) tags.push(t('debugNetwork.ifaceTags.default'))
+  if (i.is_up === false) tags.push(t('debugNetwork.ifaceTags.down'))
+  if (!i.is_wireless) tags.push(t('debugNetwork.ifaceTags.notWireless'))
   return tags.length ? `${i.ifname} (${tags.join(', ')})` : i.ifname
 }
 
@@ -446,8 +456,8 @@ const connectResultTag = computed(() => {
     return { type: 'info' as const, text: t('debugNetwork.connectResultUnknown') }
   }
   return r.accepted
-    ? { type: 'success' as const, text: 'ACCEPTED' }
-    : { type: 'danger' as const, text: 'REJECTED' }
+    ? { type: 'success' as const, text: t('debugNetwork.connectAccepted') }
+    : { type: 'danger' as const, text: t('debugNetwork.connectRejected') }
 })
 
 const connectResultReason = computed(() => {

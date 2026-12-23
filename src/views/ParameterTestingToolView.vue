@@ -39,7 +39,7 @@
         <el-option
           v-for="device in devices"
           :key="device.device_id"
-          :label="`${device.device_id} - ${device.model || 'Unknown'}`"
+          :label="`${device.device_id} - ${device.model || t('common.unknown')}`"
           :value="device.device_id"
         />
       </el-select>
@@ -47,7 +47,7 @@
       <!-- Simple info alert -->
       <el-alert v-if="selectedDeviceId" type="info" :closable="false" style="margin-top: 12px">
         <template #title>
-          <div style="font-size: 13px">💡 This tool uses RESTful API for parameter operations</div>
+          <div style="font-size: 13px">{{ t('parameterTool.restHint') }}</div>
         </template>
       </el-alert>
     </el-card>
@@ -102,7 +102,7 @@
                   <span class="param-value">
                     <template v-if="singleResult.parameter.is_valid">
                       <template v-if="singleResult.parameter.value === -1">
-                        <el-tag type="warning" size="small">N/A</el-tag>
+                        <el-tag type="warning" size="small">{{ t('common.notAvailable') }}</el-tag>
                       </template>
                       <template v-else>
                         {{ singleResult.parameter.value }}
@@ -112,7 +112,7 @@
                       </template>
                     </template>
                     <template v-else>
-                      <el-tag type="danger" size="small">Failed</el-tag>
+                      <el-tag type="danger" size="small">{{ t('parameterTool.failed') }}</el-tag>
                     </template>
                   </span>
                 </div>
@@ -188,7 +188,7 @@
                 <div class="param-body">
                   <template v-if="param.is_valid">
                     <span v-if="param.value === -1" class="param-value">
-                      <el-tag type="warning" size="small">N/A</el-tag>
+                      <el-tag type="warning" size="small">{{ t('common.notAvailable') }}</el-tag>
                     </span>
                     <span v-else class="param-value">
                       {{ param.value }}
@@ -268,7 +268,9 @@
                 </div>
                 <div class="detail-row">
                   <span class="label">{{ t('parameterTool.previousValue') }}:</span>
-                  <span class="value">{{ writeResult.previous_value ?? 'N/A' }}</span>
+                  <span class="value">{{
+                    writeResult.previous_value ?? t('common.notAvailable')
+                  }}</span>
                 </div>
                 <div class="detail-row">
                   <span class="label">{{ t('parameterTool.newValue') }}:</span>

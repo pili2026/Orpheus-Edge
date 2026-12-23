@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import axios from 'axios'
+import i18n from '@/i18n'
 
 export interface SystemConfigInfo {
   monitor_interval_seconds: number
@@ -32,7 +33,7 @@ export const useSystemConfigStore = defineStore('systemConfig', () => {
       currentConfig.value = response.data.config
     } catch (error) {
       console.error('Failed to fetch system config:', error)
-      ElMessage.error('載入系統設定失敗')
+      ElMessage.error(i18n.global.t('systemConfig.loadFailed'))
     } finally {
       isLoading.value = false
     }
@@ -44,7 +45,7 @@ export const useSystemConfigStore = defineStore('systemConfig', () => {
       await fetchConfig()
     } catch (error) {
       console.error('Failed to update system config:', error)
-      ElMessage.error('更新系統設定失敗')
+      ElMessage.error(i18n.global.t('systemConfig.updateFailed'))
       throw error
     }
   }

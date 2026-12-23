@@ -147,7 +147,7 @@ const { t } = useI18n()
 
 const handleDisabledClick = (itemName: string) => {
   ElMessage.info({
-    message: `${itemName} 功能即將推出，敬請期待 🔒`,
+    message: t('nav.featureComingSoon', { feature: itemName }),
     duration: 3000,
   })
 }

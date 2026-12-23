@@ -10,7 +10,7 @@
           </el-icon>
           <span>{{ deviceDisplayName }}</span>
           <el-tag :type="isOnline ? 'success' : 'danger'" size="large">
-            {{ isOnline ? 'Online' : 'Offline' }}
+            {{ isOnline ? t('dashboard.online') : t('dashboard.offline') }}
           </el-tag>
         </div>
       </template>
@@ -19,7 +19,7 @@
     <!-- Loading -->
     <div v-if="!currentDevice" class="loading-container">
       <el-icon class="is-loading" :size="32"><Loading /></el-icon>
-      <p>Loading device data...</p>
+      <p>{{ t('deviceDetail.loading') }}</p>
     </div>
 
     <!-- Device content -->
@@ -29,25 +29,25 @@
         <el-col :span="24">
           <el-card class="info-card">
             <template #header>
-              <span class="card-title">Device Information</span>
+              <span class="card-title">{{ t('deviceDetail.information') }}</span>
             </template>
             <el-descriptions :column="3" border>
-              <el-descriptions-item label="Device ID">
+              <el-descriptions-item :label="t('connection.deviceId')">
                 {{ currentDevice.deviceId }}
               </el-descriptions-item>
-              <el-descriptions-item label="Model">
+              <el-descriptions-item :label="t('config.device.model')">
                 {{ currentDevice.model }}
               </el-descriptions-item>
-              <el-descriptions-item label="Type">
+              <el-descriptions-item :label="t('config.device.type')">
                 {{ currentDevice.type }}
               </el-descriptions-item>
-              <el-descriptions-item label="Port">
-                {{ currentDevice.port || 'N/A' }}
+              <el-descriptions-item :label="t('config.bus.port')">
+                {{ currentDevice.port || t('common.notAvailable') }}
               </el-descriptions-item>
-              <el-descriptions-item label="Slave ID">
-                {{ currentDevice.slaveId || 'N/A' }}
+              <el-descriptions-item :label="t('config.device.slaveId')">
+                {{ currentDevice.slaveId || t('common.notAvailable') }}
               </el-descriptions-item>
-              <el-descriptions-item label="Last Updated">
+              <el-descriptions-item :label="t('deviceDetail.lastUpdated')">
                 {{ formatTimestamp(currentDevice.timestamp) }}
               </el-descriptions-item>
             </el-descriptions>
@@ -61,19 +61,24 @@
           <el-card class="params-card">
             <template #header>
               <div class="card-header">
-                <span class="card-title">Live Parameters</span>
+                <span class="card-title">{{ t('deviceDetail.liveParameters') }}</span>
                 <el-button type="primary" :icon="Refresh" circle @click="handleRefresh" />
               </div>
             </template>
 
             <el-table :data="parameterList" stripe :height="400" style="width: 100%">
-              <el-table-column prop="name" label="Parameter" width="200">
+              <el-table-column prop="name" :label="t('parameterTool.parameter')" width="200">
                 <template #default="{ row }">
                   <strong>{{ row.label || row.name }}</strong>
                 </template>
               </el-table-column>
 
-              <el-table-column prop="value" label="Current Value" width="150" align="right">
+              <el-table-column
+                prop="value"
+                :label="t('deviceDetail.currentValue')"
+                width="150"
+                align="right"
+              >
                 <template #default="{ row }">
                   <span
                     :class="{
@@ -86,14 +91,20 @@
                 </template>
               </el-table-column>
 
-              <el-table-column prop="unit" label="Unit" width="100" />
+              <el-table-column prop="unit" :label="t('deviceDetail.unit')" width="100" />
 
-              <el-table-column prop="description" label="Description" show-overflow-tooltip />
+              <el-table-column
+                prop="description"
+                :label="t('deviceDetail.description')"
+                show-overflow-tooltip
+              />
 
-              <el-table-column label="Status" width="100" align="center">
+              <el-table-column :label="t('deviceControl.status')" width="100" align="center">
                 <template #default="{ row }">
-                  <el-tag v-if="row.value === -1" type="danger" size="small"> Invalid </el-tag>
-                  <el-tag v-else type="success" size="small"> OK </el-tag>
+                  <el-tag v-if="row.value === -1" type="danger" size="small">{{
+                    t('deviceDetail.invalid')
+                  }}</el-tag>
+                  <el-tag v-else type="success" size="small">{{ t('deviceDetail.valid') }}</el-tag>
                 </template>
               </el-table-column>
             </el-table>
@@ -107,11 +118,11 @@
           <el-card class="chart-card">
             <template #header>
               <div class="card-header">
-                <span class="card-title">Parameter Trends</span>
+                <span class="card-title">{{ t('deviceDetail.trends') }}</span>
                 <el-select
                   v-model="selectedParams"
                   multiple
-                  placeholder="Select parameters to display"
+                  :placeholder="t('deviceDetail.trendsPlaceholder')"
                   style="width: 300px"
                   :max-collapse-tags="3"
                 >
@@ -136,6 +147,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'
 import { useDashboard } from '@/composables/useDashboard'
 import { useUIStore } from '@/stores/ui'
@@ -146,6 +158,7 @@ import type { ECharts } from 'echarts'
 
 const route = useRoute()
 const router = useRouter()
+const { t } = useI18n()
 const { locale } = storeToRefs(useUIStore())
 
 // Share WebSocket data from Dashboard
@@ -323,14 +336,14 @@ const handleRefresh = () => {
 // Format value
 const formatValue = (value: number | undefined) => {
   if (value === undefined || value === null || value === -1) {
-    return 'N/A'
+    return t('common.notAvailable')
   }
   return value.toString()
 }
 
 // Format timestamp
 const formatTimestamp = (ts: string) => {
-  if (!ts) return 'N/A'
+  if (!ts) return t('common.notAvailable')
   return formatLocalizedDateTime(ts, locale.value, {
     year: 'numeric',
     month: '2-digit',

@@ -94,42 +94,53 @@
     </el-card>
 
     <el-card class="mt-16" v-loading="loadingStatus">
-      <template #header><strong>Runtime Status</strong></template>
+      <template #header>
+        <strong>{{ t('config.mqtt.runtimeStatus') }}</strong>
+      </template>
       <div class="status-grid">
         <div>
-          <strong>Registered:</strong>
+          <strong>{{ t('provision.mqttRegistration.registered') }}:</strong>
           <el-tag :type="statusTagType(status?.registered, 'warning')">
             {{ statusLabel(status?.registered) }}
           </el-tag>
         </div>
         <div>
-          <strong>Connected:</strong>
+          <strong>{{ t('provision.mqttRegistration.connected') }}:</strong>
           <el-tag :type="statusTagType(status?.connected, 'danger')">
             {{ statusLabel(status?.connected) }}
           </el-tag>
         </div>
         <div>
-          <strong>Service Registered:</strong>
+          <strong>{{ t('config.mqtt.serviceRegistered') }}:</strong>
           <el-tag :type="statusTagType(status?.service_registered, 'warning')">
-            {{ statusLabel(status?.service_registered, 'N/A') }}
+            {{ statusLabel(status?.service_registered, t('common.notAvailable')) }}
           </el-tag>
         </div>
-        <div><strong>Last Connect:</strong> {{ status?.last_connect_time || '-' }}</div>
-        <div><strong>Last Disconnect:</strong> {{ status?.last_disconnect_time || '-' }}</div>
         <div>
-          <strong>Last Status Publish:</strong> {{ status?.last_status_publish_time || '-' }}
+          <strong>{{ t('config.mqtt.lastConnect') }}:</strong>
+          {{ status?.last_connect_time || '-' }}
         </div>
         <div>
-          <strong>Last Status Publish Error:</strong> {{ status?.last_status_publish_error || '-' }}
+          <strong>{{ t('config.mqtt.lastDisconnect') }}:</strong>
+          {{ status?.last_disconnect_time || '-' }}
         </div>
         <div>
-          <strong>Last Connection Error:</strong> {{ status?.last_connection_error || '-' }}
+          <strong>{{ t('config.mqtt.lastStatusPublish') }}:</strong>
+          {{ status?.last_status_publish_time || '-' }}
+        </div>
+        <div>
+          <strong>{{ t('config.mqtt.lastStatusPublishError') }}:</strong>
+          {{ status?.last_status_publish_error || '-' }}
+        </div>
+        <div>
+          <strong>{{ t('config.mqtt.lastConnectionError') }}:</strong>
+          {{ status?.last_connection_error || '-' }}
         </div>
       </div>
       <el-alert
         type="warning"
         :closable="false"
-        title="Credentials are managed by Gateway registration flow."
+        :title="t('config.mqtt.credentialsNotice')"
         class="mt-16"
       />
     </el-card>
@@ -199,9 +210,12 @@ const initialSnapshot = ref('')
 
 const snapshot = (obj: unknown) => JSON.stringify(obj)
 
-const statusLabel = (value: boolean | null | undefined, unknownLabel = 'Unknown') => {
-  if (value === true) return 'Yes'
-  if (value === false) return 'No'
+const statusLabel = (
+  value: boolean | null | undefined,
+  unknownLabel = t('provision.mqttRegistration.unknown'),
+) => {
+  if (value === true) return t('common.yes')
+  if (value === false) return t('common.no')
   return unknownLabel
 }
 
@@ -266,9 +280,13 @@ const onSave = async () => {
 
 const confirmRestart = async () => {
   try {
-    await ElMessageBox.confirm('Restart Talos now to apply MQTT changes?', 'Confirm Restart', {
-      type: 'warning',
-    })
+    await ElMessageBox.confirm(
+      t('config.mqtt.restartConfirmMessage'),
+      t('config.mqtt.restartConfirmTitle'),
+      {
+        type: 'warning',
+      },
+    )
   } catch {
     return
   }

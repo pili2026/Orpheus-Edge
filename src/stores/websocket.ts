@@ -2,6 +2,7 @@
 
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
+import i18n from '@/i18n'
 
 export interface DeviceSnapshot {
   device_id: string
@@ -174,7 +175,7 @@ export const useWebSocketStore = defineStore('websocket', () => {
       socket.onerror = (err) => {
         if (socket !== ws) return
         console.error('[WebSocket] Error:', err)
-        error.value = 'WebSocket connection error'
+        error.value = i18n.global.t('dashboard.socketError')
       }
 
       socket.onclose = (event: CloseEvent) => {
@@ -189,8 +190,7 @@ export const useWebSocketStore = defineStore('websocket', () => {
         if (!isManualDisconnect && (event.code === 1000 || event.code === 1013)) {
           shouldPreventReconnect = true
           if (event.code === 1013) {
-            error.value =
-              event.reason || 'Dashboard monitoring is unavailable in the current server mode'
+            error.value = event.reason || i18n.global.t('dashboard.monitoringUnavailable')
           }
         }
 
@@ -223,12 +223,12 @@ export const useWebSocketStore = defineStore('websocket', () => {
           )
         } else {
           console.error('[WebSocket] Max reconnection attempts reached')
-          error.value = 'Unable to connect to monitoring service, please refresh the page'
+          error.value = i18n.global.t('dashboard.reconnectExhausted')
         }
       }
     } catch (err) {
       console.error('[WebSocket] Failed to create connection:', err)
-      error.value = 'Failed to establish WebSocket connection'
+      error.value = i18n.global.t('dashboard.socketOpenFailed')
       isConnecting.value = false
     }
   }

@@ -1,5 +1,6 @@
 import { setActivePinia, createPinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import zhTW from '@/i18n/locales/zh-TW'
 import { useWebSocketStore } from '@/stores/websocket'
 
 const MAX_RECONNECT_ATTEMPTS = 5
@@ -92,7 +93,7 @@ describe('websocket store reconnect behavior', () => {
     }
 
     expect(FakeWebSocket.instances.length).toBe(1 + MAX_RECONNECT_ATTEMPTS)
-    expect(store.error).toContain('Unable to connect')
+    expect(store.error).toBe(zhTW.dashboard.reconnectExhausted)
   })
 
   it('treats close code 1013 as terminal and surfaces the server reason', () => {
@@ -116,8 +117,7 @@ describe('websocket store reconnect behavior', () => {
     vi.advanceTimersByTime(ADVANCE_PAST_RECONNECT_MS)
 
     expect(FakeWebSocket.instances.length).toBe(1)
-    expect(store.error).toBeTruthy()
-    expect(store.error).not.toContain('refresh')
+    expect(store.error).toBe(zhTW.dashboard.monitoringUnavailable)
   })
 
   it('treats a clean close (1000) as terminal and does not reconnect', () => {
@@ -144,7 +144,7 @@ describe('websocket store reconnect behavior', () => {
     }
 
     expect(FakeWebSocket.instances.length).toBe(1 + MAX_RECONNECT_ATTEMPTS)
-    expect(store.error).toContain('Unable to connect')
+    expect(store.error).toBe(zhTW.dashboard.reconnectExhausted)
   })
 
   it('resets the retry counter once a connection proves stable (first message received)', () => {
@@ -263,7 +263,7 @@ describe('websocket store reconnect behavior', () => {
       vi.advanceTimersByTime(ADVANCE_PAST_RECONNECT_MS)
     }
     expect(FakeWebSocket.instances.length).toBe(1 + MAX_RECONNECT_ATTEMPTS)
-    expect(store.error).toContain('Unable to connect')
+    expect(store.error).toBe(zhTW.dashboard.reconnectExhausted)
 
     // A deliberate user reconnect gets a fresh budget.
     store.connect()
@@ -306,7 +306,7 @@ describe('websocket store reconnect behavior', () => {
       vi.advanceTimersByTime(ADVANCE_PAST_RECONNECT_MS)
     }
     expect(FakeWebSocket.instances.length).toBe(1 + MAX_RECONNECT_ATTEMPTS)
-    expect(store.error).toContain('Unable to connect')
+    expect(store.error).toBe(zhTW.dashboard.reconnectExhausted)
 
     // Converse: a recognized, valid snapshot DOES refresh the budget.
     store.connect()

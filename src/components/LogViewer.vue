@@ -2,11 +2,13 @@
   <el-card class="log-viewer">
     <template #header>
       <div class="card-header">
-        <span>📋 System Logs</span>
+        <span>{{ t('logViewer.systemLogs') }}</span>
         <div class="header-actions">
           <el-button-group size="small">
-            <el-button :icon="Download" @click="handleExport"> Export </el-button>
-            <el-button :icon="Delete" @click="handleClear"> Clear </el-button>
+            <el-button :icon="Download" @click="handleExport">{{
+              t('logViewer.export')
+            }}</el-button>
+            <el-button :icon="Delete" @click="handleClear">{{ t('logViewer.clear') }}</el-button>
           </el-button-group>
         </div>
       </div>
@@ -17,31 +19,33 @@
       <el-space wrap>
         <el-select
           v-model="filterType"
-          placeholder="Log Type"
+          :placeholder="t('logViewer.logType')"
           clearable
           size="small"
           style="width: 120px"
         >
-          <el-option label="All" value="" />
-          <el-option label="Debug" value="debug" />
-          <el-option label="Info" value="info" />
-          <el-option label="Success" value="success" />
-          <el-option label="Warning" value="warn" />
-          <el-option label="Error" value="error" />
+          <el-option :label="t('logViewer.all')" value="" />
+          <el-option :label="t('logViewer.debug')" value="debug" />
+          <el-option :label="t('logViewer.info')" value="info" />
+          <el-option :label="t('logViewer.success')" value="success" />
+          <el-option :label="t('logViewer.warn')" value="warn" />
+          <el-option :label="t('logViewer.error')" value="error" />
         </el-select>
 
         <el-input
           v-model="filterKeyword"
-          placeholder="Search keyword..."
+          :placeholder="t('logViewer.searchKeyword')"
           clearable
           size="small"
           style="width: 200px"
           :prefix-icon="Search"
         />
 
-        <el-switch v-model="autoScroll" active-text="Auto Scroll" size="small" />
+        <el-switch v-model="autoScroll" :active-text="t('logViewer.autoScroll')" size="small" />
 
-        <el-text type="info" size="small"> {{ filteredLogs.length }} logs </el-text>
+        <el-text type="info" size="small">
+          {{ filteredLogs.length }} {{ t('logViewer.logsUnit') }}
+        </el-text>
       </el-space>
     </div>
 
@@ -50,7 +54,7 @@
     <!-- Log List -->
     <div ref="logContainer" class="log-container" :class="{ 'auto-scroll': autoScroll }">
       <div v-if="filteredLogs.length === 0" class="empty-logs">
-        <el-empty :image-size="80" description="No Logs" />
+        <el-empty :image-size="80" :description="t('logViewer.emptyLogs')" />
       </div>
 
       <div
@@ -81,7 +85,7 @@
 
           <div v-if="log.data" class="log-data">
             <el-collapse>
-              <el-collapse-item title="Details">
+              <el-collapse-item :title="t('logViewer.details')">
                 <pre>{{ JSON.stringify(log.data, null, 2) }}</pre>
               </el-collapse-item>
             </el-collapse>
@@ -95,6 +99,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { useI18n } from 'vue-i18n'
 import {
   Download,
   Delete,
@@ -107,6 +112,8 @@ import {
 } from '@element-plus/icons-vue'
 import { logger, type LogEntry, type LogType } from '@/utils/logger'
 import { formatTimestamp } from '@/utils/formatter'
+
+const { t } = useI18n()
 
 // State
 const logs = ref<LogEntry[]>([])
@@ -219,13 +226,13 @@ function getLogTypeText(type: LogType): string {
 
 // Export logs
 function handleExport() {
-  ElMessageBox.prompt('Select export format', 'Export Logs', {
-    confirmButtonText: 'Export',
-    cancelButtonText: 'Cancel',
+  ElMessageBox.prompt(t('logViewer.exportFormatPrompt'), t('logViewer.exportPromptTitle'), {
+    confirmButtonText: t('logViewer.export'),
+    cancelButtonText: t('common.cancel'),
     inputPattern: /^(txt|json|csv)$/i,
     inputValue: 'txt',
-    inputPlaceholder: 'Enter txt, json, or csv',
-    inputErrorMessage: 'Format must be txt, json, or csv',
+    inputPlaceholder: t('logViewer.exportFormatPlaceholder'),
+    inputErrorMessage: t('logViewer.exportFormatInvalid'),
   })
     .then(({ value }) => {
       const format = value.toLowerCase()
@@ -258,7 +265,7 @@ function handleExport() {
       a.click()
       URL.revokeObjectURL(url)
 
-      ElMessage.success('Logs exported')
+      ElMessage.success(t('logViewer.exportSuccess'))
       logger.info('Logs exported', { format, filename })
     })
     .catch(() => {})
@@ -266,19 +273,15 @@ function handleExport() {
 
 // Clear logs
 function handleClear() {
-  ElMessageBox.confirm(
-    'Are you sure you want to clear all logs? This action cannot be undone.',
-    'Clear Logs',
-    {
-      confirmButtonText: 'Confirm',
-      cancelButtonText: 'Cancel',
-      type: 'warning',
-    },
-  )
+  ElMessageBox.confirm(t('logViewer.clearConfirmMessage'), t('logViewer.clearConfirmTitle'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning',
+  })
     .then(() => {
       logger.clear()
       logs.value = []
-      ElMessage.success('Logs cleared')
+      ElMessage.success(t('logViewer.clearSuccess'))
     })
     .catch(() => {})
 }

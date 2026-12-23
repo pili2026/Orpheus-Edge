@@ -312,7 +312,7 @@ const fetchDrivers = async () => {
     availableDrivers.value = response.data.drivers
   } catch (error) {
     console.error('Failed to fetch drivers:', error)
-    ElMessage.error('載入 Driver 列表失敗')
+    ElMessage.error(t('config.device.loadDriversFailed'))
   }
 }
 

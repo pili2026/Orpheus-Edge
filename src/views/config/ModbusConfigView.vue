@@ -553,7 +553,8 @@ const getSourceType = (source: string): TagType => {
   return map[source] ?? 'info'
 }
 
-const formatTimestamp = (ts: string) => (ts ? formatLocalizedDateTime(ts, locale.value) : 'N/A')
+const formatTimestamp = (ts: string) =>
+  ts ? formatLocalizedDateTime(ts, locale.value) : t('common.notAvailable')
 
 const getDeviceCountForBus = (busName: string) =>
   devices.value.filter((d) => d.bus === busName).length
@@ -578,7 +579,7 @@ const getDeviceTypeLabel = (type: string): string => {
     di_module: 'DI',
     ai_module: 'AI',
     io_module: 'IO',
-    panel_meter: 'Panel Meter',
+    panel_meter: t('config.device.types.panel_meter'),
   }
   return m[type] ?? type
 }

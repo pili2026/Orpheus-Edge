@@ -117,7 +117,11 @@
         <div class="metadata-item">
           <span class="label">{{ t('config.metadata.checksum') }}:</span>
           <span class="value mono">
-            {{ store.config.checksum ? store.config.checksum.substring(0, 16) + '...' : 'N/A' }}
+            {{
+              store.config.checksum
+                ? store.config.checksum.substring(0, 16) + '...'
+                : t('common.notAvailable')
+            }}
           </span>
         </div>
       </div>
@@ -158,7 +162,11 @@
                       :type="record.instance.initialization?.auto_turn_on ? 'success' : 'info'"
                       size="small"
                     >
-                      {{ record.instance.initialization?.auto_turn_on ? 'ON' : 'OFF' }}
+                      {{
+                        record.instance.initialization?.auto_turn_on
+                          ? t('dataDisplay.on')
+                          : t('dataDisplay.off')
+                      }}
                     </el-tag>
                   </ConfigRecordField>
                   <ConfigRecordField :label="t('instanceConfig.constraint')">
@@ -206,7 +214,11 @@
                     :type="row.instance.initialization?.auto_turn_on ? 'success' : 'info'"
                     size="small"
                   >
-                    {{ row.instance.initialization?.auto_turn_on ? 'ON' : 'OFF' }}
+                    {{
+                      row.instance.initialization?.auto_turn_on
+                        ? t('dataDisplay.on')
+                        : t('dataDisplay.off')
+                    }}
                   </el-tag>
                   <span v-else class="text-muted">—</span>
                 </template>
@@ -395,7 +407,7 @@
       </el-tab-pane>
 
       <!-- Tab 2: Pin Mapping -->
-      <el-tab-pane label="Pin Mapping" name="pin_mapping">
+      <el-tab-pane :label="t('instanceConfig.pinMapping.tab')" name="pin_mapping">
         <div v-loading="pinMappingStore.isLoading" style="min-height: 200px">
           <ConfigRecordList
             v-if="isXs"
@@ -407,7 +419,7 @@
             <!-- No 描述 field: the table's 描述 falls back to the model, since Talos's model
                  list carries no description, and the card's title already shows the model. -->
             <template #fields="{ record }">
-              <ConfigRecordField label="來源">
+              <ConfigRecordField :label="t('config.metadata.source')">
                 <el-tag :type="record.source === 'override' ? 'success' : 'info'" size="small">
                   {{ record.source }}
                 </el-tag>
@@ -437,15 +449,15 @@
             </template>
           </ConfigRecordList>
           <el-table v-else :data="pinMappingStore.models" stripe style="width: 100%">
-            <el-table-column prop="model" label="Model" width="200" />
-            <el-table-column label="來源" width="120">
+            <el-table-column prop="model" :label="t('instanceConfig.model')" width="200" />
+            <el-table-column :label="t('config.metadata.source')" width="120">
               <template #default="{ row }">
                 <el-tag :type="row.source === 'override' ? 'success' : 'info'" size="small">
                   {{ row.source }}
                 </el-tag>
               </template>
             </el-table-column>
-            <el-table-column label="描述">
+            <el-table-column :label="t('instanceConfig.pinMapping.description')">
               <template #default="{ row }">
                 <span class="text-muted">{{ row.description ?? row.model }}</span>
               </template>
@@ -771,7 +783,7 @@ const openAddInstanceDialog = (row: DeviceEntry, type: 'inverter' | 'ai' | 'di')
   const slaveIds = driverInfo?.slave_ids ?? []
 
   if (slaveIds.length === 0) {
-    ElMessage.warning('找不到對應的從站地址')
+    ElMessage.warning(t('instanceConfig.slaveIdNotFound'))
     return
   }
 
@@ -858,7 +870,7 @@ const handleSavePins = async (payload: InstanceConfigRequest) => {
 
 // ===== Helpers =====
 const formatTimestamp = (ts: string | null) =>
-  ts ? formatLocalizedDateTime(ts, locale.value) : 'N/A'
+  ts ? formatLocalizedDateTime(ts, locale.value) : t('common.notAvailable')
 
 // ===== Lifecycle =====
 onMounted(async () => {

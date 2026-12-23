@@ -1,6 +1,7 @@
 /**
  * 格式化工具函數
  */
+import i18n from '@/i18n'
 import type { Language } from '@/types'
 
 /**
@@ -28,7 +29,7 @@ export function formatTimestamp(timestamp: string | number | Date): string {
   try {
     const date = new Date(timestamp)
     if (isNaN(date.getTime())) {
-      return 'Invalid Date'
+      return i18n.global.t('common.invalidDate')
     }
 
     const year = date.getFullYear()
@@ -41,7 +42,7 @@ export function formatTimestamp(timestamp: string | number | Date): string {
     return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
   } catch (error) {
     console.error('Failed to format timestamp:', error)
-    return 'Invalid Date'
+    return i18n.global.t('common.invalidDate')
   }
 }
 

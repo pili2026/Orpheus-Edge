@@ -354,6 +354,11 @@ const WIFI_DROPDOWN_ROUTE = '/dashboard'
 const WIFI_STATES = ['no backend', 'connected', 'status error'] as const
 /** The menu's title per locale, which also proves the locale switch took effect. */
 const WIFI_MENU_TITLES = { 'zh-TW': 'WiFi 網絡', en: 'WiFi Networks' } as const
+const WIFI_MENU_ERRORS = {
+  'zh-TW': { interfaces: '介面：', status: '狀態：' },
+  en: { interfaces: 'interfaces: ', status: 'status: ' },
+} as const
+const DEFAULT_INTERFACE = { 'zh-TW': 'wlan0 (預設)', en: 'wlan0 (default)' } as const
 
 /** The open menu, found by its content rather than by the class that sizes it. */
 const wifiMenu = (page: Page) =>
@@ -451,12 +456,16 @@ for (const state of WIFI_STATES) {
       await expect(trigger).not.toHaveClass(/is-loading/)
       await expect(menu.locator('.dropdown-header .title')).toHaveText(WIFI_MENU_TITLES[locale])
       if (state === 'no backend') {
-        await expect(menu.locator('.error-alert')).toContainText('interfaces:')
+        await expect(menu.locator('.error-alert')).toContainText(
+          WIFI_MENU_ERRORS[locale].interfaces,
+        )
       } else if (state === 'connected') {
         await expect(menu.locator('.ssid')).toHaveText(LONG_SSID)
         await expect(menu.locator('.current-sub')).toContainText('192.168.100.123')
       } else {
-        await expect(menu.locator('.error-alert')).toContainText(`status: ${STATUS_ERROR_DETAIL}`)
+        await expect(menu.locator('.error-alert')).toContainText(
+          `${WIFI_MENU_ERRORS[locale].status}${STATUS_ERROR_DETAIL}`,
+        )
       }
       await menu.evaluate((el) =>
         Promise.all(
@@ -496,7 +505,9 @@ for (const state of WIFI_STATES) {
 
       if (state !== 'no backend') {
         const select = menu.locator('.el-select')
-        await expect(select, '(e7) the interface select shows it').toContainText('wlan0 (default)')
+        await expect(select, '(e7) the interface select shows it').toContainText(
+          DEFAULT_INTERFACE[locale],
+        )
         const box = (await select.boundingBox())!
         const menuBox = (await menu.boundingBox())!
         expect.soft(box.width, '(e7) interface select width').toBeGreaterThanOrEqual(150)
@@ -665,7 +676,7 @@ test('/debug/wifi with Wi-Fi data fits and clips nothing', async ({ page }) => {
   // (i) A definite rejection stays in the sheet, above the form, with the password kept.
   await connectThroughConfirmation()
   const sheetResult = sheet.locator('.connect-result-sheet')
-  await expect(sheetResult.locator('.connect-result-badge')).toHaveText('REJECTED')
+  await expect(sheetResult.locator('.connect-result-badge')).toHaveText('已拒絕')
   await expect(sheet.locator('input[type="password"]')).toHaveValue('pw-1')
   await settleAnimations(page)
   await expectPageFits(page, 'rejection in the sheet')
@@ -700,7 +711,7 @@ test('/debug/wifi with Wi-Fi data fits and clips nothing', async ({ page }) => {
   await connectThroughConfirmation()
   await expect(sheet).toBeHidden()
   const pageResult = page.locator('.connect-result-page')
-  await expect(pageResult.locator('.connect-result-badge')).toHaveText('ACCEPTED')
+  await expect(pageResult.locator('.connect-result-badge')).toHaveText('已受理')
   await expect(pageResult.locator('.el-alert', { hasText: LONG_SSID })).toBeVisible()
   await settleAnimations(page)
   await expectPageFits(page, 'acceptance under the summary row')

@@ -1,5 +1,6 @@
 import { setActivePinia, createPinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import zhTW from '@/i18n/locales/zh-TW'
 import type { OrionConnectionResult } from '@/services/mqtt'
 import { useMqttStore } from '@/stores/mqtt'
 
@@ -74,11 +75,11 @@ describe('mqtt store', () => {
     expect(store.orionTestResult?.reachable).toBe(true)
     testOrionConnection.mockRejectedValueOnce(new Error('bad'))
     await expect(store.testOrionConnection()).rejects.toThrow('bad')
-    expect(store.registrationError).toContain('Unable to test Orion')
+    expect(store.registrationError).toBe(zhTW.provision.mqttRegistration.testError)
     expect(store.orionTestResult?.ok).toBe(false)
     expect(store.orionTestResult?.orion_reachable).toBe(false)
     expect(store.orionTestResult?.reachable).toBe(false)
-    expect(store.orionTestResult?.message).toContain('Unable to test Orion')
+    expect(store.orionTestResult?.message).toBe(zhTW.provision.mqttRegistration.testError)
   })
 
   it('keeps unreachable orion result without success state', async () => {
@@ -112,7 +113,7 @@ describe('mqtt store', () => {
     expect(result.ok).toBe(false)
     expect(result.orion_reachable).toBe(false)
     expect(result.reachable).toBe(false)
-    expect(result.message).toContain('Unable to test Orion')
+    expect(result.message).toBe(zhTW.provision.mqttRegistration.testError)
     expect(result.latency_ms).toBeNull()
   })
 
@@ -121,7 +122,7 @@ describe('mqtt store', () => {
     testOrionConnection.mockResolvedValueOnce({ ok: true, orion_reachable: false })
     const result = await store.testOrionConnection()
     expect(result.reachable).toBe(false)
-    expect(result.message).toContain('Unable to test Orion')
+    expect(result.message).toBe(zhTW.provision.mqttRegistration.testError)
   })
 
   it('normalizes ok=false without orion_reachable as reachable=false', async () => {
@@ -197,7 +198,7 @@ describe('mqtt store', () => {
     expect(result.ok).toBeNull()
     expect(result.orion_reachable).toBeNull()
     expect(result.reachable).toBeNull()
-    expect(result.message).toContain('unknown')
+    expect(result.message).toBe(zhTW.provision.mqttRegistration.testUnknown)
   })
 
   it('preserves unknown reachability when flags are missing', async () => {
@@ -326,7 +327,7 @@ describe('mqtt store', () => {
     registerMqttGateway.mockRejectedValueOnce(new Error('network'))
     await expect(store.registerGateway()).rejects.toThrow('network')
     expect(store.registrationSuccess).toBeNull()
-    expect(store.registrationError).toContain('Gateway registration failed')
+    expect(store.registrationError).toBe(zhTW.provision.mqttRegistration.registerError)
   })
 
   it('loadStatus({ silent: true }) suppresses error toast on failure', async () => {
@@ -334,13 +335,13 @@ describe('mqtt store', () => {
     getMqttStatus.mockRejectedValueOnce(new Error('status fetch failed'))
     await store.loadStatus({ silent: true }).catch(() => {})
     expect(elMessageError).not.toHaveBeenCalled()
-    expect(store.statusLoadError).toBe('Failed to load MQTT status')
+    expect(store.statusLoadError).toBe(zhTW.config.mqtt.loadStatusError)
   })
 
   it('loadStatus() still surfaces error toast on failure by default', async () => {
     const store = useMqttStore()
     getMqttStatus.mockRejectedValueOnce(new Error('status fetch failed'))
     await store.loadStatus().catch(() => {})
-    expect(elMessageError).toHaveBeenCalledWith('Failed to load MQTT status')
+    expect(elMessageError).toHaveBeenCalledWith(zhTW.config.mqtt.loadStatusError)
   })
 })

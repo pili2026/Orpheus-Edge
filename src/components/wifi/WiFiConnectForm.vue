@@ -1,10 +1,10 @@
 <template>
   <el-form :label-width="labelWidth" :label-position="labelPosition" size="default" @submit.prevent>
-    <el-form-item label="SSID">
+    <el-form-item :label="t('wifi.addNetwork.ssid')">
       <el-input :model-value="selectedNetwork.ssid" readonly />
     </el-form-item>
 
-    <el-form-item label="Security">
+    <el-form-item :label="t('wifi.addNetwork.security')">
       <el-input :model-value="String(selectedNetwork.security)" readonly />
     </el-form-item>
 
@@ -24,14 +24,14 @@
 
     <el-collapse v-model="advancedOpen" class="mb-12">
       <el-collapse-item :title="t('debugNetwork.advanced')" name="adv">
-        <el-form-item label="Priority (0-100)">
+        <el-form-item :label="t('wifi.priorityLabel')">
           <el-input-number v-model="connectForm.priority" :min="0" :max="100" :step="1" />
         </el-form-item>
 
-        <el-form-item label="Lock BSSID">
+        <el-form-item :label="t('wifi.lockBssid')">
           <el-switch v-model="connectForm.lock_bssid" />
           <div class="muted ml-8" v-if="connectForm.lock_bssid">
-            {{ selectedNetwork.bssid ?? 'BSSID not available (group_by_ssid may hide it)' }}
+            {{ selectedNetwork.bssid ?? t('wifi.bssidUnavailable') }}
           </div>
         </el-form-item>
       </el-collapse-item>

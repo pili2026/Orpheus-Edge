@@ -546,26 +546,26 @@ const startMqttStatusPolling = () => {
 const HOSTNAME_LENGTH = 12
 const HOSTNAME_PATTERN = new RegExp(`^[a-zA-Z0-9]{${HOSTNAME_LENGTH}}$`)
 
-const formRules: FormRules = {
+const formRules = computed<FormRules>(() => ({
   hostname: [
-    { required: true, message: 'Hostname is required', trigger: 'blur' },
+    { required: true, message: t('provision.validation.hostnameRequired'), trigger: 'blur' },
     {
       pattern: HOSTNAME_PATTERN,
-      message: `Hostname must be exactly ${HOSTNAME_LENGTH} alphanumeric characters`,
+      message: t('provision.validation.hostnameLength', { length: HOSTNAME_LENGTH }),
       trigger: 'blur',
     },
   ],
   reverse_port: [
-    { required: true, message: 'Reverse SSH port is required', trigger: 'blur' },
+    { required: true, message: t('provision.validation.portRequired'), trigger: 'blur' },
     {
       type: 'number',
       min: 1024,
       max: 65535,
-      message: 'Port must be between 1024 and 65535',
+      message: t('provision.validation.portRange'),
       trigger: 'blur',
     },
   ],
-}
+}))
 
 // ==================== Computed ====================
 const hasChanges = computed(() => {
@@ -612,7 +612,7 @@ const loadCurrentConfig = async () => {
     const err = error as Error
     console.error('[Provision] Failed to load config:', err)
     loadError.value = err.message
-    ElMessage.error(`Failed to load configuration: ${err.message}`)
+    ElMessage.error(t('provision.loadFailed', { error: err.message }))
   } finally {
     loadingConfig.value = false
   }
@@ -669,7 +669,7 @@ const handleSaveConfig = async () => {
   } catch (error) {
     const err = error as Error
     console.error('[Provision] Failed to save config:', err)
-    ElMessage.error(`Failed to save configuration: ${err.message}`)
+    ElMessage.error(t('provision.saveFailed', { error: err.message }))
   } finally {
     saving.value = false
   }
@@ -717,7 +717,7 @@ const handleConfirmReboot = async () => {
   } catch (error) {
     const err = error as Error
     console.error('[Provision] Failed to trigger reboot:', err)
-    ElMessage.error(`Failed to trigger reboot: ${err.message}`)
+    ElMessage.error(t('provision.rebootFailed', { error: err.message }))
     rebooting.value = false
   }
 }

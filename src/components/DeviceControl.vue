@@ -146,7 +146,7 @@
       <template v-if="analogInputs.length > 0">
         <el-divider />
         <div class="control-section">
-          <h3>Analog Input (AIn)</h3>
+          <h3>{{ t('deviceControl.analogInputHeading') }}</h3>
           <div class="control-grid">
             <div v-for="param in analogInputs" :key="param.name" class="control-item">
               <div class="control-label">{{ param.name }}</div>
@@ -331,20 +331,20 @@ const getStatusType = (status: PrimitiveValue | undefined): string => {
 const getStatusText = (status: PrimitiveValue | undefined): string => {
   if (!status) return t('dataDisplay.off')
   const statusNum = Number(status)
-  if (statusNum === 1) return 'Running'
-  if (statusNum === 0) return 'Stopped'
-  return `Status ${statusNum}`
+  if (statusNum === 1) return t('deviceControl.inverterStatus.running')
+  if (statusNum === 0) return t('deviceControl.inverterStatus.stopped')
+  return t('deviceControl.inverterStatus.other', { code: statusNum })
 }
 
 const handleInverterFrequencyWrite = async () => {
   if (!isConnected.value) {
-    ElMessage.warning('Please connect to the device first')
+    ElMessage.warning(t('deviceControl.connectFirst'))
     return
   }
 
   const hz = inverterForm.value.hz
   if (hz < 30 || hz > 60) {
-    ElMessage.warning('Frequency must be between 30-60 Hz')
+    ElMessage.warning(t('deviceControl.frequencyRange'))
     return
   }
 
@@ -353,11 +353,11 @@ const handleInverterFrequencyWrite = async () => {
   if (force) {
     try {
       await ElMessageBox.confirm(
-        `Are you sure you want to force set frequency to ${hz} Hz? This will bypass safety constraints.`,
-        'Confirm Force Write',
+        t('deviceControl.forceWriteConfirmMessage', { hz }),
+        t('deviceControl.forceWriteConfirmTitle'),
         {
-          confirmButtonText: 'Confirm',
-          cancelButtonText: 'Cancel',
+          confirmButtonText: t('common.confirm'),
+          cancelButtonText: t('common.cancel'),
           type: 'warning',
         },
       )
@@ -369,12 +369,17 @@ const handleInverterFrequencyWrite = async () => {
   try {
     loadingStates.value['RW_HZ'] = true
     await writeParameter('RW_HZ', hz, force)
-    addOperationHistory(`Set frequency to ${hz} Hz${force ? ' (forced)' : ''}`, true)
+    addOperationHistory(
+      force
+        ? t('deviceControl.history.frequencySetForced', { hz })
+        : t('deviceControl.history.frequencySet', { hz }),
+      true,
+    )
     ElMessage.success(t('deviceControl.writeSuccess'))
     inverterForm.value.force = false
   } catch (e) {
     const err = e as Error
-    addOperationHistory(`Failed to set frequency: ${err.message}`, false)
+    addOperationHistory(t('deviceControl.history.frequencyFailed', { error: err.message }), false)
     ElMessage.error(`${t('deviceControl.writeFailed')}: ${err.message}`)
   } finally {
     loadingStates.value['RW_HZ'] = false
@@ -383,18 +388,23 @@ const handleInverterFrequencyWrite = async () => {
 
 const handleInverterOnOff = async (value: number) => {
   if (!isConnected.value) {
-    ElMessage.warning('Please connect to the device first')
+    ElMessage.warning(t('deviceControl.connectFirst'))
     return
   }
 
   try {
     loadingStates.value['RW_ON_OFF'] = true
     await writeParameter('RW_ON_OFF', value, false)
-    addOperationHistory(`Inverter ${value === 1 ? 'started' : 'stopped'}`, true)
+    addOperationHistory(
+      value === 1
+        ? t('deviceControl.history.inverterStarted')
+        : t('deviceControl.history.inverterStopped'),
+      true,
+    )
     ElMessage.success(t('deviceControl.writeSuccess'))
   } catch (e) {
     const err = e as Error
-    addOperationHistory(`Inverter control failed: ${err.message}`, false)
+    addOperationHistory(t('deviceControl.history.inverterFailed', { error: err.message }), false)
     ElMessage.error(`${t('deviceControl.writeFailed')}: ${err.message}`)
   } finally {
     loadingStates.value['RW_ON_OFF'] = false
@@ -403,29 +413,29 @@ const handleInverterOnOff = async (value: number) => {
 
 const handleInverterReset = async () => {
   if (!isConnected.value) {
-    ElMessage.warning('Please connect to the device first')
+    ElMessage.warning(t('deviceControl.connectFirst'))
     return
   }
 
   try {
     await ElMessageBox.confirm(
-      'Are you sure you want to reset the inverter? This will clear the error status.',
-      'Confirm Reset',
+      t('deviceControl.resetConfirmMessage'),
+      t('deviceControl.resetConfirmTitle'),
       {
-        confirmButtonText: 'Confirm',
-        cancelButtonText: 'Cancel',
+        confirmButtonText: t('common.confirm'),
+        cancelButtonText: t('common.cancel'),
         type: 'warning',
       },
     )
 
     loadingStates.value['RW_RESET'] = true
     await writeParameter('RW_RESET', 1, true)
-    addOperationHistory('Inverter has been reset', true)
+    addOperationHistory(t('deviceControl.history.resetDone'), true)
     ElMessage.success(t('deviceControl.writeSuccess'))
   } catch (e) {
     if (e === 'cancel') return
     const err = e as Error
-    addOperationHistory(`Reset failed: ${err.message}`, false)
+    addOperationHistory(t('deviceControl.history.resetFailed', { error: err.message }), false)
     ElMessage.error(`${t('deviceControl.writeFailed')}: ${err.message}`)
   } finally {
     loadingStates.value['RW_RESET'] = false
@@ -434,19 +444,28 @@ const handleInverterReset = async () => {
 
 const handleDigitalWrite = async (parameter: string, value: boolean) => {
   if (!isConnected.value) {
-    ElMessage.warning('Please connect to the device first')
+    ElMessage.warning(t('deviceControl.connectFirst'))
     return
   }
   try {
     localValues.value[parameter] = value
     loadingStates.value[parameter] = true
     await writeParameter(parameter, value ? 1 : 0, false)
-    addOperationHistory(`${parameter} set to ${value ? 'ON' : 'OFF'}`, true)
+    addOperationHistory(
+      t('deviceControl.history.parameterSet', {
+        parameter,
+        state: value ? t('dataDisplay.on') : t('dataDisplay.off'),
+      }),
+      true,
+    )
     ElMessage.success(t('deviceControl.writeSuccess'))
   } catch (e) {
     delete localValues.value[parameter]
     const err = e as Error
-    addOperationHistory(`${parameter} write failed: ${err.message}`, false)
+    addOperationHistory(
+      t('deviceControl.history.parameterFailed', { parameter, error: err.message }),
+      false,
+    )
     ElMessage.error(`${t('deviceControl.writeFailed')}: ${err.message}`)
   } finally {
     loadingStates.value[parameter] = false

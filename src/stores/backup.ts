@@ -2,6 +2,7 @@ import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import axios from 'axios'
 import { ElMessage } from 'element-plus'
+import i18n from '@/i18n'
 import type { ConfigType } from '@/types/config'
 
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
@@ -80,7 +81,7 @@ export const useBackupStore = defineStore('backup', () => {
       total.value = resp.data.total
     } catch (err: unknown) {
       console.error(`Failed to fetch backups for ${configType}:`, err)
-      const msg = getErrorMessage(err, '載入備份列表失敗')
+      const msg = getErrorMessage(err, i18n.global.t('config.backup.loadListFailed'))
       ElMessage.error(msg)
       throw normalizeError(err, msg)
     } finally {
@@ -108,7 +109,7 @@ export const useBackupStore = defineStore('backup', () => {
       if (seq !== detailReqSeq) return
 
       console.error('Failed to fetch backup detail:', err)
-      const msg = getErrorMessage(err, '載入備份內容失敗')
+      const msg = getErrorMessage(err, i18n.global.t('config.backup.loadContentFailed'))
       ElMessage.error(msg)
       currentDetail.value = null
       throw normalizeError(err, msg)
@@ -121,11 +122,11 @@ export const useBackupStore = defineStore('backup', () => {
     isLoading.value = true
     try {
       await axios.post(restoreUrl(configType, filename, model))
-      ElMessage.success('備份還原成功')
+      ElMessage.success(i18n.global.t('config.backup.restoreDone'))
       await fetchBackups(configType, model)
     } catch (err: unknown) {
       console.error('Failed to restore backup:', err)
-      const msg = getErrorMessage(err, '備份還原失敗')
+      const msg = getErrorMessage(err, i18n.global.t('config.backup.restoreError'))
       ElMessage.error(msg)
       throw normalizeError(err, msg)
     } finally {

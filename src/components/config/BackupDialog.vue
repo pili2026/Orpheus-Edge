@@ -212,7 +212,7 @@ const handleRestoreFromPreview = async () => {
 
 // ===== Helpers =====
 const formatTimestamp = (ts?: string | null) => {
-  if (!ts) return 'N/A'
+  if (!ts) return t('common.notAvailable')
   return formatLocalizedDateTime(ts, locale.value)
 }
 

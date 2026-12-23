@@ -5,6 +5,7 @@
 
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import i18n from '@/i18n'
 import { deviceService, type DeviceApiResponse } from '@/services/device'
 import type { Device, DeviceDetails, ParameterInfo } from '@/types'
 
@@ -90,7 +91,8 @@ export const useDeviceStore = defineStore('device', () => {
 
       console.log(`[Device Store] Loaded ${devices.value.length} devices:`, devices.value)
     } catch (err: unknown) {
-      const msg = (err as { message?: string })?.message ?? 'Failed to load devices'
+      const msg =
+        (err as { message?: string })?.message ?? i18n.global.t('parameterTool.loadDevicesFailed')
       error.value = msg
       console.error('[Device Store] Load devices error:', err)
       throw err

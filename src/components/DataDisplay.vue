@@ -151,9 +151,9 @@ const freshnessType = computed(() => {
 
 const freshnessText = computed(() => {
   const type = freshnessType.value
-  if (type === 'success') return 'Fresh'
-  if (type === 'warning') return 'Stale'
-  return 'Expired'
+  if (type === 'success') return t('dataDisplay.fresh')
+  if (type === 'warning') return t('dataDisplay.stale')
+  return t('dataDisplay.expired')
 })
 
 watch(
@@ -228,13 +228,13 @@ function getValueType(
 function getValueLabel(paramName: string, value: PrimitiveValue): string {
   if (paramName.startsWith('DOut') || paramName.startsWith('DIn')) {
     const n = toNumberOrNull(value)
-    if (n === null) return 'Unknown'
-    return n > 0 ? 'ON' : 'OFF'
+    if (n === null) return t('common.unknown')
+    return n > 0 ? t('dataDisplay.on') : t('dataDisplay.off')
   }
 
   if (paramName.startsWith('AIn') || paramName.startsWith('AOut')) {
     const n = toNumberOrNull(value)
-    if (n === null) return 'Unknown'
+    if (n === null) return t('common.unknown')
     return n.toFixed(2)
   }
 
@@ -272,9 +272,9 @@ function getTrendColor(key: string): string {
 
 function getTrendText(key: string): string {
   const trend = getTrend(key)
-  if (trend > 0) return 'Rising'
-  if (trend < 0) return 'Falling'
-  return 'Stable'
+  if (trend > 0) return t('dataDisplay.rising')
+  if (trend < 0) return t('dataDisplay.falling')
+  return t('dataDisplay.stable')
 }
 
 function getTrend(key: string): number {

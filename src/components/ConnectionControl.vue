@@ -140,10 +140,10 @@
           >
             <span v-if="constraint.min !== undefined || constraint.max !== undefined">
               <el-tag type="info" size="small" style="margin-right: 4px">
-                {{ t('connection.min') }}: {{ constraint.min ?? 'N/A' }}
+                {{ t('connection.min') }}: {{ constraint.min ?? t('common.notAvailable') }}
               </el-tag>
               <el-tag type="info" size="small">
-                {{ t('connection.max') }}: {{ constraint.max ?? 'N/A' }}
+                {{ t('connection.max') }}: {{ constraint.max ?? t('common.notAvailable') }}
               </el-tag>
             </span>
             <span v-else>-</span>
@@ -220,7 +220,7 @@ const loadDevices = async () => {
   } catch (error) {
     const err = error as Error
     console.error('[ConnectionControl] Failed to load devices:', err)
-    ElMessage.error(`Failed to load device list: ${err.message}`)
+    ElMessage.error(t('connection.loadDevicesFailed', { error: err.message }))
   } finally {
     devicesLoading.value = false
   }
@@ -229,7 +229,7 @@ const loadDevices = async () => {
 // ==================== Connection handlers ====================
 const handleConnect = async () => {
   if (!form.value.deviceId) {
-    ElMessage.warning('Please select a device ID')
+    ElMessage.warning(t('connection.selectDeviceFirst'))
     return
   }
 
@@ -258,7 +258,7 @@ const handleDisconnect = async () => {
     ElMessage.info(t('connection.disconnectSuccess'))
   } catch (error) {
     const err = error as Error
-    ElMessage.error(`Failed to disconnect: ${err.message}`)
+    ElMessage.error(t('connection.disconnectFailed', { error: err.message }))
   }
 }
 

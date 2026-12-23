@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     :model-value="visible"
-    :title="`${row?.model} — Slave ${row?.slaveId}`"
+    :title="t('instanceConfig.deviceTitle', { model: row?.model, slaveId: row?.slaveId })"
     width="480px"
     @close="$emit('update:visible', false)"
   >

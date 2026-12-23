@@ -1,7 +1,7 @@
 <template>
   <el-dialog
     :model-value="visible"
-    :title="`Pin Mapping — ${model}`"
+    :title="t('instanceConfig.pinMapping.dialogTitle', { model })"
     width="760px"
     @close="$emit('update:visible', false)"
   >
@@ -16,11 +16,15 @@
       </div>
 
       <el-table :data="pinRows" border style="margin-top: 12px">
-        <el-table-column prop="pinName" label="Pin" width="100" />
-        <el-table-column prop="name" label="名稱" width="140" />
-        <el-table-column prop="type" label="類型" width="120" />
-        <el-table-column prop="unit" label="單位" width="80" />
-        <el-table-column prop="precision" label="精度" width="80" />
+        <el-table-column prop="pinName" :label="t('instanceConfig.pinName')" width="100" />
+        <el-table-column prop="name" :label="t('config.bus.name')" width="140" />
+        <el-table-column prop="type" :label="t('config.device.type')" width="120" />
+        <el-table-column prop="unit" :label="t('instanceConfig.pinMapping.unit')" width="80" />
+        <el-table-column
+          prop="precision"
+          :label="t('instanceConfig.pinMapping.precision')"
+          width="80"
+        />
         <el-table-column label="N1" width="80">
           <template #default="{ row }">{{ row.n1 }}</template>
         </el-table-column>
@@ -33,7 +37,7 @@
       </el-table>
     </template>
 
-    <el-empty v-else :description="'無 Pin Mapping 資料'" />
+    <el-empty v-else :description="t('instanceConfig.pinMapping.empty')" />
 
     <template #footer>
       <el-button @click="$emit('update:visible', false)">{{ t('common.close') }}</el-button>
