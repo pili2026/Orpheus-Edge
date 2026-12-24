@@ -170,7 +170,6 @@ import { useUIStore } from '@/stores/ui'
 import type { Device, DeviceDetails } from '@/types'
 import api from '@/services/api'
 import { deviceService } from '@/services/device'
-import { websocketService } from '@/services/websocket'
 import { formatLocalizedDateTime } from '@/utils/formatter'
 
 // ==================== Composables ====================
@@ -234,8 +233,6 @@ const handleConnect = async () => {
   }
 
   try {
-    websocketService.allowReconnection()
-
     await connect({
       mode: 'single',
       deviceId: form.value.deviceId,

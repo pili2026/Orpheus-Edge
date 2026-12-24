@@ -16,7 +16,6 @@ const { getAllDevices, getDeviceConstraints } = vi.hoisted(() => ({
 
 vi.mock('@/services/device', () => ({ deviceService: { getAllDevices, getDeviceConstraints } }))
 vi.mock('@/services/api', () => ({ default: { get: vi.fn() } }))
-vi.mock('@/services/websocket', () => ({ websocketService: { allowReconnection: vi.fn() } }))
 vi.mock('@/composables/useWebSocket', () => ({
   useWebSocket: () => ({
     isConnected: ref(false),

@@ -160,24 +160,6 @@ const en = {
     },
   },
 
-  deviceSelector: {
-    title: '📱 Device Selector',
-    reload: 'Reload',
-    loading: 'Loading...',
-    loadFailed: 'Load failed',
-    retry: 'Retry',
-    noDevices: 'No devices available',
-    select: 'Select',
-    selected: 'Selected',
-    deviceId: 'Device ID',
-    model: 'Model',
-    port: 'Port',
-    slaveAddress: 'Slave Address',
-    description: 'Description',
-    selectedDevice: 'Selected Device',
-    loadSuccess: 'Device list loaded successfully',
-  },
-
   logViewer: {
     title: '📝 Log Viewer',
     export: 'Export',
@@ -208,22 +190,6 @@ const en = {
     exportFormatPrompt: 'Select export format',
     exportFormatPlaceholder: 'Enter txt, json, or csv',
     exportFormatInvalid: 'Format must be txt, json, or csv',
-  },
-
-  parameterSelector: {
-    title: '⚙️ Parameter Selector',
-    selected: 'Selected',
-    selectedUnit: 'items',
-    selectAll: 'Select All',
-    clear: 'Clear',
-    digitalParameters: 'Digital Parameters',
-    analogParameters: 'Analog Parameters',
-    invert: 'Invert',
-    searchPlaceholder: 'Search parameters...',
-    allParameters: 'All Parameters',
-    digitalCount: 'Digital',
-    analogCount: 'Analog',
-    parametersUnit: 'parameters',
   },
 
   logExporter: {

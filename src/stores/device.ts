@@ -13,8 +13,6 @@ export const useDeviceStore = defineStore('device', () => {
   // ===== State =====
   const devices = ref<Device[]>([])
   const selectedDeviceId = ref<string | null>(null)
-  const selectedDeviceIds = ref<string[]>([])
-  const selectedParameters = ref<string[]>([])
   const deviceDetails = ref<Record<string, DeviceDetails>>({})
   const loading = ref<boolean>(false)
   const error = ref<string | null>(null)
@@ -25,16 +23,6 @@ export const useDeviceStore = defineStore('device', () => {
   const selectedDevice = computed<Device | null>(() => {
     if (!selectedDeviceId.value) return null
     return devices.value.find((d) => d.device_id === selectedDeviceId.value) || null
-  })
-
-  /** Get currently selected multiple devices */
-  const selectedDevices = computed<Device[]>(() => {
-    return devices.value.filter((d) => selectedDeviceIds.value.includes(d.device_id))
-  })
-
-  /** Get online device count */
-  const onlineDeviceCount = computed<number>(() => {
-    return devices.value.filter((d) => !!d.is_online).length
   })
 
   // ===== Helper Functions =====
@@ -138,22 +126,6 @@ export const useDeviceStore = defineStore('device', () => {
     }
   }
 
-  /** Deselect device */
-  const deselectDevice = (): void => {
-    selectedDeviceId.value = null
-    selectedParameters.value = []
-  }
-
-  /** Select multiple devices */
-  const selectMultipleDevices = (deviceIds: string[]): void => {
-    selectedDeviceIds.value = deviceIds
-  }
-
-  /** Select parameters */
-  const selectParameters = (parameters: string[]): void => {
-    selectedParameters.value = parameters
-  }
-
   /** Get device parameters as ParameterInfo[] */
   const getDeviceParameters = (deviceId: string): ParameterInfo[] => {
     const details = deviceDetails.value[deviceId]
@@ -170,96 +142,19 @@ export const useDeviceStore = defineStore('device', () => {
     return params.map((p) => ({ ...p }))
   }
 
-  /** Get specific parameter info by name */
-  const getParameterInfo = (deviceId: string, paramName: string): ParameterInfo | null => {
-    const details = deviceDetails.value[deviceId]
-
-    if (!details || !details.parameters) {
-      return null
-    }
-
-    const params: ParameterInfo[] = Array.isArray(details.parameters) ? details.parameters : []
-    const found = params.find((p) => p.name === paramName)
-    return found ? { ...found } : null
-  }
-
-  /** Check device connectivity status */
-  const checkDeviceConnectivity = async (deviceId: string): Promise<boolean> => {
-    try {
-      const response = await deviceService.checkConnectivity(deviceId)
-
-      // Update device status
-      const device = devices.value.find((d) => d.device_id === deviceId)
-      if (device) {
-        device.is_online = response.is_online
-      }
-
-      return response.is_online
-    } catch (err: unknown) {
-      console.error(`[Device Store] Check connectivity error for ${deviceId}:`, err)
-      return false
-    }
-  }
-
-  /** Batch check connectivity for multiple devices */
-  const batchCheckConnectivity = async (deviceIds: string[]): Promise<void> => {
-    try {
-      const results = await deviceService.batchCheckConnectivity(deviceIds)
-
-      // Update device status
-      Object.entries(results).forEach(([deviceId, isOnline]) => {
-        const device = devices.value.find((d) => d.device_id === deviceId)
-        if (device) {
-          device.is_online = isOnline
-        }
-      })
-    } catch (err: unknown) {
-      console.error('[Device Store] Batch check connectivity error:', err)
-    }
-  }
-
-  /** Refresh all device status */
-  const refreshAllDeviceStatus = async (): Promise<void> => {
-    const deviceIds = devices.value.map((d) => d.device_id)
-    await batchCheckConnectivity(deviceIds)
-  }
-
-  /** Reset store to initial state */
-  const $reset = (): void => {
-    devices.value = []
-    selectedDeviceId.value = null
-    selectedDeviceIds.value = []
-    selectedParameters.value = []
-    deviceDetails.value = {}
-    loading.value = false
-    error.value = null
-  }
-
   return {
     // State
     devices,
     selectedDeviceId,
-    selectedDeviceIds,
-    selectedParameters,
     deviceDetails,
     loading,
     error,
     // Getters
     selectedDevice,
-    selectedDevices,
-    onlineDeviceCount,
     // Actions
     loadAllDevices,
     loadDeviceDetails,
     selectDevice,
-    deselectDevice,
-    selectMultipleDevices,
-    selectParameters,
     getDeviceParameters,
-    getParameterInfo,
-    checkDeviceConnectivity,
-    batchCheckConnectivity,
-    refreshAllDeviceStatus,
-    $reset,
   }
 })

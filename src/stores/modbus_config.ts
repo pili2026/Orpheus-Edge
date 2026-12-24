@@ -38,13 +38,6 @@ export interface ModbusConfig {
   devices: ModbusDevice[]
 }
 
-export interface BackupFile {
-  filename: string
-  generation: number
-  created_at: string
-  size_bytes: number
-}
-
 // ===== Internal Helpers =====
 
 type ApiErrorResponse = { detail?: string }
@@ -110,23 +103,6 @@ export const useConfigStore = defineStore('config', () => {
         throw err
       }
     })
-
-  /**
-   * Fetch metadata only
-   */
-  const fetchMetadata = async () => {
-    try {
-      const response = await axios.get<{ metadata: ConfigMetadata }>(`${API_BASE}/metadata`)
-      if (config.value) {
-        config.value.metadata = response.data.metadata
-      }
-      return response.data.metadata
-    } catch (err: unknown) {
-      const msg = getErrorMessage(err, i18n.global.t('config.common.loadFailed'))
-      error.value = msg
-      throw err
-    }
-  }
 
   /**
    * Create or update a bus
@@ -229,7 +205,6 @@ export const useConfigStore = defineStore('config', () => {
 
     // Actions
     fetchConfig,
-    fetchMetadata,
     createOrUpdateBus,
     deleteBus,
     createOrUpdateDevice,

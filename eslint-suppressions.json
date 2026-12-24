@@ -45,11 +45,6 @@
       "count": 12
     }
   },
-  "src/composables/useDevice.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 6
-    }
-  },
   "src/main.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
@@ -76,11 +71,6 @@
     }
   },
   "src/stores/instance_config.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    }
-  },
-  "src/stores/websocket.ts": {
     "@typescript-eslint/no-explicit-any": {
       "count": 1
     }

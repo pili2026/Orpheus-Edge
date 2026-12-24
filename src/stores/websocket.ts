@@ -33,7 +33,6 @@ export const useWebSocketStore = defineStore('websocket', () => {
   const isConnected = ref(false)
   const isConnecting = ref(false)
   const error = ref<string | null>(null)
-  const lastMessage = ref<any>(null)
 
   // WebSocket instance (global singleton)
   let ws: WebSocket | null = null
@@ -141,7 +140,6 @@ export const useWebSocketStore = defineStore('websocket', () => {
 
         try {
           const message = JSON.parse(event.data)
-          lastMessage.value = message
 
           // Filter keepalive messages
           if (message.type === 'keepalive') {
@@ -258,18 +256,12 @@ export const useWebSocketStore = defineStore('websocket', () => {
     devices.value.clear()
   }
 
-  // Get single device
-  const getDevice = (deviceId: string) => {
-    return devices.value.get(deviceId)
-  }
-
   return {
     // State
     devices: deviceList,
     isConnected,
     isConnecting,
     error,
-    lastMessage,
     totalDevices,
     onlineCount,
     offlineCount,
@@ -277,6 +269,5 @@ export const useWebSocketStore = defineStore('websocket', () => {
     // Actions
     connect,
     disconnect,
-    getDevice,
   }
 })

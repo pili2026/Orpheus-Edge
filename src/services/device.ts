@@ -31,15 +31,6 @@ export interface DeviceListApiResponse {
   total_count: number
 }
 
-/**
- * Connectivity response from API
- */
-export interface ConnectivityApiResponse {
-  device_id: string
-  is_online: boolean
-  last_seen?: string
-}
-
 // ==================== Service ====================
 
 export const deviceService = {
@@ -84,39 +75,5 @@ export const deviceService = {
     }
     console.log('[DeviceService] Device constraints:', constraintsData)
     return constraintsData
-  },
-
-  /**
-   * Check device connectivity status
-   * GET /api/devices/{device_id}/connectivity
-   * @param deviceId Device ID
-   */
-  async checkConnectivity(deviceId: string): Promise<ConnectivityApiResponse> {
-    const response = await api.get<ConnectivityApiResponse>(`/devices/${deviceId}/connectivity`)
-    return response.data
-  },
-
-  /**
-   * Batch check connectivity status for multiple devices
-   * @param deviceIds List of device IDs
-   */
-  async batchCheckConnectivity(deviceIds: string[]): Promise<Record<string, boolean>> {
-    const results = await Promise.all(
-      deviceIds.map(async (deviceId) => {
-        try {
-          const response = await this.checkConnectivity(deviceId)
-          return { deviceId, isOnline: response.is_online }
-        } catch {
-          return { deviceId, isOnline: false }
-        }
-      }),
-    )
-    return results.reduce(
-      (acc, { deviceId, isOnline }) => {
-        acc[deviceId] = isOnline
-        return acc
-      },
-      {} as Record<string, boolean>,
-    )
   },
 }

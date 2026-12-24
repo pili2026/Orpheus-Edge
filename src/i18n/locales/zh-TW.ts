@@ -159,24 +159,6 @@ const zhTW = {
     },
   },
 
-  deviceSelector: {
-    title: '📱 設備選擇器',
-    reload: '重新載入',
-    loading: '載入中...',
-    loadFailed: '載入失敗',
-    retry: '重試',
-    noDevices: '找不到可用設備',
-    select: '選擇',
-    selected: '已選擇',
-    deviceId: '設備 ID',
-    model: '型號',
-    port: '連接埠',
-    slaveAddress: 'Slave 位址',
-    description: '描述',
-    selectedDevice: '已選擇設備',
-    loadSuccess: '設備列表載入成功',
-  },
-
   logViewer: {
     title: '📝 日誌查看器',
     export: '匯出',
@@ -207,22 +189,6 @@ const zhTW = {
     exportFormatPrompt: '選擇匯出格式',
     exportFormatPlaceholder: '輸入 txt、json 或 csv',
     exportFormatInvalid: '格式必須是 txt、json 或 csv',
-  },
-
-  parameterSelector: {
-    title: '⚙️ 參數選擇器',
-    selected: '已選擇',
-    selectedUnit: '個',
-    selectAll: '全選',
-    clear: '清除',
-    digitalParameters: '數位參數',
-    analogParameters: '類比參數',
-    invert: '反選',
-    searchPlaceholder: '搜尋參數...',
-    allParameters: '全部參數',
-    digitalCount: '數位參數',
-    analogCount: '類比參數',
-    parametersUnit: '個參數',
   },
 
   logExporter: {

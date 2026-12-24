@@ -31,13 +31,6 @@ export interface DeviceDetails extends Device {
   last_update?: string
 }
 
-export interface DeviceConfig {
-  device_id: string
-  polling_interval?: number
-  parameters?: string[]
-  auto_reconnect?: boolean
-}
-
 export interface DeviceData {
   deviceId: string
   timestamp: string
@@ -65,59 +58,7 @@ export interface ParameterData {
   quality?: 'good' | 'bad' | 'uncertain'
 }
 
-export interface ReadParameterRequest {
-  device_id: string
-  parameters: string[]
-}
-
-export interface ReadParameterResponse {
-  device_id: string
-  parameters: Record<string, ParameterData>
-  timestamp: string
-}
-
-export interface WriteParameterRequest {
-  device_id: string
-  parameter: string
-  value: PrimitiveValue
-}
-
-export interface WriteParameterResponse {
-  success: boolean
-  device_id: string
-  parameter: string
-  value: PrimitiveValue
-  message?: string
-}
-
 // ==================== WebSocket ====================
-
-export type ConnectionMode = 'single' | 'multiple'
-
-export interface ConnectionConfig {
-  deviceId: string
-  interval?: number
-  parameters?: string[]
-  autoReconnect?: boolean
-  /** Compatible with multi-device / multi-mode */
-  mode?: ConnectionMode
-  deviceIds?: string[]
-}
-
-export interface WebSocketMessage<T = unknown> {
-  type: string
-  data?: T
-  timestamp?: string
-  device_id?: string
-}
-
-export interface WebSocketCommand<T = unknown> {
-  /** Some legacy code uses `action`, others use `command`; both are supported */
-  command?: string
-  action?: string
-  data?: T
-  device_id?: string
-}
 
 /** Compatible with both single-device (data) and multi-device (devices) payloads */
 export interface DataMessage {
@@ -139,13 +80,6 @@ export interface WriteResultMessage {
   error?: string
 }
 
-export interface Statistics {
-  messages_sent: number
-  messages_received: number
-  connection_time?: string
-  uptime?: number
-}
-
 // ==================== API ====================
 
 export interface ApiResponse<T = unknown> {
@@ -153,24 +87,6 @@ export interface ApiResponse<T = unknown> {
   data?: T
   message?: string
   error?: string
-}
-
-export interface DeviceListResponse {
-  devices: Device[]
-  total: number
-}
-
-export interface ConnectivityResponse {
-  device_id: string
-  is_online: boolean
-  last_seen?: string
-}
-
-export interface MonitoringStatusResponse {
-  is_monitoring: boolean
-  device_id?: string
-  started_at?: string
-  parameters?: string[]
 }
 
 // ==================== Logging ====================
@@ -184,27 +100,4 @@ export interface LogEntry {
   message: string
   timestamp: string
   details?: Record<string, unknown> | string
-}
-
-// ==================== Statistics ====================
-
-export interface DataStatistics {
-  min: number
-  max: number
-  avg: number
-  count: number
-  latest: number
-}
-
-// ==================== Others ====================
-
-export interface TimeRange {
-  start: string
-  end: string
-}
-
-export interface ExportOptions {
-  format: 'json' | 'csv' | 'txt'
-  timeRange?: TimeRange
-  includeDetails?: boolean
 }
