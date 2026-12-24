@@ -1,9 +1,4 @@
 {
-  "e2e/responsive.spec.ts": {
-    "playwright/no-networkidle": {
-      "count": 1
-    }
-  },
   "src/api/__tests__/wifi.test.ts": {
     "@typescript-eslint/no-unused-vars": {
       "count": 2
