@@ -4,12 +4,7 @@
       <div class="card-header">
         <el-icon><Connection /></el-icon>
         <span>{{ t('connection.title') }}</span>
-        <el-tag v-if="isConnected" type="success" size="small">
-          {{ t('connection.connected') }}
-        </el-tag>
-        <el-tag v-else type="info" size="small">
-          {{ t('connection.disconnected') }}
-        </el-tag>
+        <el-tag :type="statusTag.type" size="small">{{ statusTag.text() }}</el-tag>
       </div>
     </template>
 
@@ -46,7 +41,7 @@
       <el-form-item :label="t('connection.interval')">
         <el-input-number
           v-model="form.interval"
-          :min="0.1"
+          :min="MIN_INTERVAL_SECONDS"
           :max="60"
           :step="0.1"
           :precision="1"
@@ -81,10 +76,9 @@
       <!-- Connect / Disconnect buttons -->
       <el-form-item>
         <el-button
-          v-if="!isConnected"
+          v-if="canConnect"
           type="primary"
           :icon="Connection"
-          :loading="isConnecting"
           :disabled="!form.deviceId"
           @click="handleConnect"
         >
@@ -99,19 +93,22 @@
       </el-form-item>
     </el-form>
 
+    <!-- Why monitoring stopped -->
+    <el-alert
+      v-if="failureView"
+      class="stopped-alert"
+      :type="failureView.alertType"
+      :title="failureView.title()"
+      :description="failureView.advice(connectionConfig?.deviceId ?? '')"
+      :closable="false"
+      show-icon
+    />
+
     <!-- Connection status info -->
     <el-divider />
-    <el-descriptions :column="2" border size="small">
+    <el-descriptions :column="statusColumns" border size="small">
       <el-descriptions-item :label="t('connection.status')">
-        <el-tag v-if="isConnecting" type="warning">
-          {{ t('connection.connecting') }}
-        </el-tag>
-        <el-tag v-else-if="isConnected" type="success">
-          {{ t('connection.connected') }}
-        </el-tag>
-        <el-tag v-else type="info">
-          {{ t('connection.disconnected') }}
-        </el-tag>
+        <el-tag :type="statusTag.type">{{ statusTag.text() }}</el-tag>
       </el-descriptions-item>
       <el-descriptions-item :label="t('connection.deviceId')">
         {{ connectionConfig?.deviceId || '-' }}
@@ -161,13 +158,15 @@
 import { ref, onMounted, onBeforeUnmount, computed, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Connection, CloseBold, Refresh } from '@element-plus/icons-vue'
-import { useWebSocket } from '@/composables/useWebSocket'
+import { useBreakpoint } from '@/composables/useBreakpoint'
+import { useWebSocket, type MonitoringFailure } from '@/composables/useWebSocket'
 import { useDataStore } from '@/stores/data'
 
 import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useUIStore } from '@/stores/ui'
 import type { Device, DeviceDetails } from '@/types'
+import type { LiveConnectionState } from '@/services/liveSocket'
 import { constraintsApi } from '@/api/constraints'
 import { devicesApi } from '@/api/devices'
 import { formatLocalizedDateTime } from '@/utils/formatter'
@@ -175,10 +174,16 @@ import { formatLocalizedDateTime } from '@/utils/formatter'
 // ==================== Composables ====================
 const { t } = useI18n()
 const { locale } = storeToRefs(useUIStore())
-const { isConnected, isConnecting, connectionConfig, stats, connect, disconnect } = useWebSocket()
+const { connectionState, isConnected, failure, connectionConfig, stats, connect, disconnect } =
+  useWebSocket()
 const dataStore = useDataStore()
+const { tier } = useBreakpoint()
 
 // ==================== State ====================
+// Talos closes a connection that asks for less: min_interval in its
+// src/api/websocket/monitoring_config.py.
+const MIN_INTERVAL_SECONDS = 0.5
+
 const form = ref({
   deviceId: '',
   interval: 10.0,
@@ -194,11 +199,89 @@ const availableParameters = computed(() => {
   return dataStore.deviceParameters[deviceId] || []
 })
 
+// ==================== Connection state ====================
+interface StatusTag {
+  type: 'success' | 'warning' | 'info' | 'danger'
+  text: () => string
+}
+
+interface FailureView {
+  tag: StatusTag
+  alertType: 'warning' | 'error'
+  title: () => string
+  advice: (device: string) => string
+}
+
+const DISCONNECTED_TAG: StatusTag = { type: 'info', text: () => t('connection.disconnected') }
+const FAILED_TAG: StatusTag = { type: 'danger', text: () => t('connection.disconnected') }
+const OFFLINE_TAG: StatusTag = { type: 'warning', text: () => t('connection.deviceOffline') }
+
+const STATE_TAGS: Record<LiveConnectionState, StatusTag> = {
+  idle: DISCONNECTED_TAG,
+  connecting: { type: 'warning', text: () => t('connection.connecting') },
+  connected: { type: 'success', text: () => t('connection.connected') },
+  disconnected: DISCONNECTED_TAG,
+  reconnecting: { type: 'warning', text: () => t('connection.reconnecting') },
+  failed: FAILED_TAG,
+}
+
+const CAN_CONNECT: Record<LiveConnectionState, boolean> = {
+  idle: true,
+  connecting: false,
+  connected: false,
+  disconnected: true,
+  reconnecting: false,
+  failed: true,
+}
+
+const FAILURE_VIEWS: Record<MonitoringFailure, FailureView> = {
+  deviceOffline: {
+    tag: OFFLINE_TAG,
+    alertType: 'warning',
+    title: () => t('connection.deviceOffline'),
+    advice: () => t('connection.stopped.deviceOffline'),
+  },
+  connectionLost: {
+    tag: OFFLINE_TAG,
+    alertType: 'warning',
+    title: () => t('connection.deviceOffline'),
+    advice: () => t('connection.stopped.connectionLost'),
+  },
+  deviceNotFound: {
+    tag: FAILED_TAG,
+    alertType: 'error',
+    title: () => t('connection.cannotMonitor'),
+    advice: (device) => t('connection.stopped.deviceNotFound', { device }),
+  },
+  noParameters: {
+    tag: FAILED_TAG,
+    alertType: 'error',
+    title: () => t('connection.cannotMonitor'),
+    advice: (device) => t('connection.stopped.noParameters', { device }),
+  },
+  reconnectExhausted: {
+    tag: FAILED_TAG,
+    alertType: 'error',
+    title: () => t('connection.reconnectStopped'),
+    advice: () => t('connection.stopped.reconnectExhausted'),
+  },
+}
+
+// Two columns do not fit a phone beside the longer status texts.
+const statusColumns = computed(() => (tier.value === 'xs' ? 1 : 2))
+const canConnect = computed(() => CAN_CONNECT[connectionState.value])
+const failureView = computed(() => (failure.value ? FAILURE_VIEWS[failure.value] : null))
+const statusTag = computed(() => failureView.value?.tag ?? STATE_TAGS[connectionState.value])
+
 // null: not connected. Kept as a Date so the text follows a language switch.
 const connectionTime = ref<Date | null>(null)
 const connectionTimeText = computed(() =>
   connectionTime.value ? formatLocalizedDateTime(connectionTime.value, locale.value) : '-',
 )
+watch(isConnected, (connected) => {
+  connectionTime.value = connected ? new Date() : null
+})
+
 const deviceDetails = ref<DeviceDetails | null>(null)
 const detailsLoading = ref(false)
 
@@ -226,7 +309,17 @@ const loadDevices = async () => {
 }
 
 // ==================== Connection handlers ====================
+const RECONNECT_PAUSE_MS = 500
+let reconnectPauseTimer: ReturnType<typeof setTimeout> | null = null
+
+function cancelReconnectPause() {
+  if (reconnectPauseTimer === null) return
+  clearTimeout(reconnectPauseTimer)
+  reconnectPauseTimer = null
+}
+
 const handleConnect = async () => {
+  cancelReconnectPause()
   if (!form.value.deviceId) {
     ElMessage.warning(t('connection.selectDeviceFirst'))
     return
@@ -240,8 +333,6 @@ const handleConnect = async () => {
       parameters: form.value.parameters.length > 0 ? form.value.parameters : undefined,
       autoReconnect: form.value.autoReconnect,
     })
-
-    connectionTime.value = new Date()
   } catch (error) {
     const err = error as Error
     ElMessage.error(`${t('connection.connectionFailed')}: ${err.message}`)
@@ -251,7 +342,6 @@ const handleConnect = async () => {
 const handleDisconnect = async () => {
   try {
     await disconnect()
-    connectionTime.value = null
     ElMessage.info(t('connection.disconnectSuccess'))
   } catch (error) {
     const err = error as Error
@@ -261,9 +351,8 @@ const handleDisconnect = async () => {
 
 const handleReconnect = async () => {
   await handleDisconnect()
-  setTimeout(() => {
-    handleConnect()
-  }, 500)
+  cancelReconnectPause()
+  reconnectPauseTimer = setTimeout(handleConnect, RECONNECT_PAUSE_MS)
 }
 
 const handleDeviceSelect = async (deviceId: string) => {
@@ -340,7 +429,11 @@ onMounted(() => {
   loadDevices()
 })
 
-onBeforeUnmount(stopConstraintsRefresh)
+onBeforeUnmount(() => {
+  stopConstraintsRefresh()
+  cancelReconnectPause()
+  disconnect()
+})
 </script>
 
 <style scoped lang="scss">

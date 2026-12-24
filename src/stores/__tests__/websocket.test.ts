@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import zhTW from '@/i18n/locales/zh-TW'
 import { useWebSocketStore } from '@/stores/websocket'
 
-const MAX_RECONNECT_ATTEMPTS = 5
-// Base delay is 3000 ms with jitter applied; advancing well past the maximum
+const MAX_RECONNECT_ATTEMPTS = 8
+// The longest delay is 15000 ms with jitter applied; advancing well past the maximum
 // possible delay guarantees any scheduled reconnect timer has fired.
-const ADVANCE_PAST_RECONNECT_MS = 10_000
+const ADVANCE_PAST_RECONNECT_MS = 20_000
 const STORM_GUARD_CYCLES = 50
 
 class FakeWebSocket {
@@ -216,12 +216,8 @@ describe('websocket store reconnect behavior', () => {
       vi.advanceTimersByTime(ADVANCE_PAST_RECONNECT_MS)
     }
 
-    // Delays stay near the 3000 ms base but are not all identical (jitter applied).
-    for (const delay of delays) {
-      expect(delay).toBeGreaterThanOrEqual(3000 * 0.7)
-      expect(delay).toBeLessThanOrEqual(3000 * 1.3)
-    }
-    expect(new Set(delays).size).toBeGreaterThan(1)
+    // Each attempt doubles the 1000 ms base; the jitter moves it by -25 %, 0 and +25 %.
+    expect(delays).toEqual([1000 * 0.75, 2000, 4000 * 1.25])
   })
 
   it('ignores a stale close from a superseded socket (no terminal-flag leak)', () => {
@@ -283,7 +279,7 @@ describe('websocket store reconnect behavior', () => {
       if (FakeWebSocket.instances.length === prev) break
       prev = FakeWebSocket.instances.length
     }
-    // 6 sockets from the first exhausted loop + 1 explicit + MAX fresh retries.
+    // 1 + MAX sockets from the first exhausted loop + 1 explicit + MAX fresh retries.
     expect(FakeWebSocket.instances.length).toBe(
       1 + MAX_RECONNECT_ATTEMPTS + 1 + MAX_RECONNECT_ATTEMPTS,
     )
@@ -314,7 +310,7 @@ describe('websocket store reconnect behavior', () => {
     vi.advanceTimersByTime(ADVANCE_PAST_RECONNECT_MS)
     lastSocket().serverClose(1006)
     vi.advanceTimersByTime(ADVANCE_PAST_RECONNECT_MS)
-    // 6 exhausted + 1 explicit + 2 retries so far.
+    // 1 + MAX exhausted + 1 explicit + 2 retries so far.
     expect(FakeWebSocket.instances.length).toBe(4 + MAX_RECONNECT_ATTEMPTS)
 
     const proven = lastSocket()
@@ -337,7 +333,7 @@ describe('websocket store reconnect behavior', () => {
       prev = FakeWebSocket.instances.length
       lastSocket().serverClose(1006)
     }
-    // 9 sockets existed when the proven connection dropped + MAX fresh retries.
+    // 4 + MAX sockets existed when the proven connection dropped + MAX fresh retries.
     expect(FakeWebSocket.instances.length).toBe(4 + 2 * MAX_RECONNECT_ATTEMPTS)
   })
 

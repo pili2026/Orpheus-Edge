@@ -43,6 +43,7 @@ describe.each(LOCALES)('writeParameter errors in %s', (language, { deviceControl
   const connect = async () => {
     await ws.connect({ mode: 'single', deviceId: 'VFD_1', interval: 1 })
     FakeWebSocket.last.onopen?.()
+    FakeWebSocket.last.answer({ type: 'connection_status', status: 'connected' })
   }
 
   beforeEach(async () => {
@@ -75,10 +76,10 @@ describe.each(LOCALES)('writeParameter errors in %s', (language, { deviceControl
   it.each([
     ['without a reason', undefined, deviceControl.writeError.noReason],
     ['with a reason, shown as sent', 'RW_HZ out of range', 'RW_HZ out of range'],
-  ])('a refusal by Talos %s', async (_, message, expected) => {
+  ])('a refusal by Talos %s', async (_, error, expected) => {
     await connect()
-    const written = ws.writeParameter('RW_HZ', 50).catch((error: Error) => error.message)
-    FakeWebSocket.last.answer({ type: 'write_result', parameter: 'RW_HZ', success: false, message })
+    const written = ws.writeParameter('RW_HZ', 50).catch((failure: Error) => failure.message)
+    FakeWebSocket.last.answer({ type: 'write_result', parameter: 'RW_HZ', success: false, error })
     expect(await written).toBe(expected)
   })
 })

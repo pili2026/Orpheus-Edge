@@ -68,28 +68,37 @@ Run all of them, in this order:
 
 ## Architecture
 
-| Directory          | Role                                                                                |
-| ------------------ | ----------------------------------------------------------------------------------- |
-| `src/views/`       | Route views                                                                         |
-| `src/components/`  | SFCs by feature                                                                     |
-| `src/composables/` | `use*` composition functions                                                        |
-| `src/stores/`      | Pinia stores                                                                        |
-| `src/api/`         | `client.ts` (the axios instance), `errors.ts`, and one endpoint object per resource |
-| `src/utils/`       | Pure helpers and the browser logger                                                 |
-| `src/types/`       | Types shared by several modules                                                     |
+| Directory          | Role                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| `src/views/`       | Route views                                                                                             |
+| `src/components/`  | SFCs by feature                                                                                         |
+| `src/composables/` | `use*` composition functions                                                                            |
+| `src/stores/`      | Pinia stores                                                                                            |
+| `src/api/`         | `client.ts` (the axios instance), `errors.ts`, and one endpoint object per resource                     |
+| `src/services/`    | `liveSocket.ts` (the reconnecting WebSocket) and `pendingWrites.ts` (writes that wait for their result) |
+| `src/utils/`       | Pure helpers and the browser logger                                                                     |
+| `src/types/`       | Types shared by several modules                                                                         |
 
 - Every HTTP request goes through an endpoint object (`devicesApi`, `wifiApi`, …) in `src/api`.
   Stores, views, components and composables call those objects.
 - `axios` is imported, and the instance from `src/api/client.ts` is used, only inside `src/api`.
   Code that has to tell an HTTP failure from another error imports from `src/api/errors.ts`.
 - An endpoint object sends the request and returns the response body. It does not show messages.
-- `src/api` does not import components, views or stores. Stores do not import components or
-  views. Composables do not import components.
+- `src/api` and `src/services` do not import components, views or stores. Stores do not import
+  components or views. Composables do not import components.
 - The one URL that does not go through axios is the config export link
   (`configIoApi.exportUrl`), which carries the `/api` prefix itself.
-- The dashboard WebSocket is in `src/stores/websocket.ts`; the monitoring page's is in
+- `LiveSocketClient` in `src/services/liveSocket.ts` is the only code that opens a WebSocket. It
+  owns the retries: 8 attempts, 1 s doubling to 15 s, ±25 % jitter. It has two instances: the
+  dashboard's in `src/stores/websocket.ts` and the monitoring page's in
   `src/composables/useWebSocket.ts`. They are two connections, because Talos has one URL per
-  stream and no subscribe message. Do not open a WebSocket anywhere else.
+  stream and no subscribe message.
+- Parsing and storing messages stays with the two callers. A caller calls `markHealthy()` on a
+  message that proves the connection works, never when the socket opens. Only that call and an
+  explicit connect reset the retry counter.
+- A condition that a retry does not change (a refused subscription, a device Talos reports as
+  offline or unknown) ends in `failed`, without a retry. Leaving the page that uses a connection
+  disconnects it, in any state.
 - Talos computes and decides; Edge selects and displays. Where the UI mirrors a Talos rule, a
   code comment names the Talos source of that rule.
 - There is no login and no token.
@@ -107,7 +116,9 @@ Run all of them, in this order:
 - A `FormData` body needs an explicit `Content-Type: multipart/form-data`. Under the client's JSON
   default, axios would turn it into JSON.
 - Some Talos endpoints answer HTTP 200 with a `status` other than `success`. Endpoint methods for
-  those call `assertBodyStatusSucceeded`; do not leave that check to the caller.
+  those call `assertBodyStatusSucceeded`; do not leave that check to the caller. The exception is
+  `wifiApi.connect`: Talos can answer it with 200 and `status: "error"`, and it returns that body
+  unchecked. Its caller reads `accepted`.
 
 ## Wire names
 

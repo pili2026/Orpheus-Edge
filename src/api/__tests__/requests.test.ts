@@ -44,6 +44,7 @@ const onlyRequest = (): InternalAxiosRequestConfig => {
 
 const BUS = { port: '/dev/ttyUSB0', baudrate: 9600, timeout: 1 }
 const DEVICE = { model: 'M', type: 'inverter', model_file: 'f', slave_id: 3, bus: 'b', modes: {} }
+const WIFI_NETWORK = { ssid: 'a b', security: 'WPA2', psk: 'secret-psk' } as const
 const SYSTEM = { monitor_interval_seconds: 1, device_id_series: 2 }
 
 type Row = [request: string, timeout: number, body: unknown, call: () => Promise<unknown>]
@@ -106,6 +107,13 @@ const ROWS: Row[] = [
     20000,
     undefined,
     () => wifiApi.scan('wlan0'),
+  ],
+  ['POST /api/wifi/networks', 45000, WIFI_NETWORK, () => wifiApi.saveNetwork(WIFI_NETWORK)],
+  [
+    'POST /api/wifi/connect?ifname=wlan0',
+    45000,
+    WIFI_NETWORK,
+    () => wifiApi.connect(WIFI_NETWORK, 'wlan0'),
   ],
   ['DELETE /api/wifi/networks/3?ssid=a+b', 45000, undefined, () => wifiApi.deleteNetwork(3, 'a b')],
   ['GET /api/config/modbus', 10000, undefined, () => modbusConfigApi.get()],

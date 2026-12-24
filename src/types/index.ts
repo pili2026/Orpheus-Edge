@@ -69,7 +69,6 @@ export interface DataMessage {
   is_online?: boolean
 }
 
-/** Compatible with legacy fields `new_value` / `error` */
 export interface WriteResultMessage {
   success: boolean
   device_id: string
@@ -77,6 +76,7 @@ export interface WriteResultMessage {
   value: PrimitiveValue
   message?: string
   new_value?: PrimitiveValue
+  /** The reason of a failed write. Talos sends `message` on a success only. */
   error?: string
 }
 

@@ -58,6 +58,19 @@ const en = {
     connecting: 'Connecting...',
     connected: 'Connected',
     disconnected: 'Disconnected',
+    reconnecting: 'Reconnecting...',
+    deviceOffline: 'Device offline',
+    cannotMonitor: 'Cannot monitor',
+    reconnectStopped: 'Stopped reconnecting',
+    stopped: {
+      deviceOffline:
+        'The device is not responding. Check its power and wiring, then press Connect.',
+      connectionLost:
+        'The device stopped responding, so monitoring has stopped. Check the device, then press Connect.',
+      deviceNotFound: 'Talos cannot find device {device}. Check the Modbus configuration.',
+      noParameters: 'Device {device} has no parameters to monitor.',
+      reconnectExhausted: 'Cannot reach the monitoring service. Press Connect to try again later.',
+    },
     connectionSuccess: 'Connection successful',
     connectionFailed: 'Connection failed',
     disconnectSuccess: 'Disconnected',
@@ -157,6 +170,8 @@ const en = {
       notConnected: 'WebSocket is not connected',
       timeout: 'Write timeout',
       noReason: 'No reason given',
+      connectionClosed:
+        "The connection was lost, so the result of the write is unknown. Check the device's current value.",
     },
   },
 
@@ -457,7 +472,6 @@ const en = {
     filterByStatus: 'Filter by Status',
     showing: 'Showing',
     noParameterData: 'No parameter data',
-    socketError: 'WebSocket connection error',
     monitoringUnavailable: 'Dashboard monitoring is unavailable in the current server mode',
     reconnectExhausted: 'Unable to connect to monitoring service, please refresh the page',
     socketOpenFailed: 'Failed to establish WebSocket connection',

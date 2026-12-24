@@ -5,6 +5,7 @@
 
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import i18n from '@/i18n'
 import type {
   DeviceData,
   LogEntry,
@@ -148,7 +149,7 @@ export const useDataStore = defineStore('data', () => {
       )
     } else {
       addLog(
-        `✗ Write failed: ${message.parameter} - ${message.message || 'Unknown error'}`,
+        `✗ Write failed: ${message.parameter} - ${message.error || i18n.global.t('deviceControl.writeError.noReason')}`,
         'error',
       )
     }

@@ -14,7 +14,7 @@ const SOURCES = import.meta.glob<string>(['/src/**/*.{vue,ts}', '!/src/**/__test
   eager: true,
 })
 
-const SOCKET_FILES = ['/src/composables/useWebSocket.ts', '/src/stores/websocket.ts']
+const SOCKET_FILES = ['/src/services/liveSocket.ts']
 
 const REQUEST_CONSTRUCTORS = ['XMLHttpRequest', 'EventSource']
 const REQUEST_FUNCTIONS = ['fetch', 'sendBeacon']
@@ -94,7 +94,7 @@ describe('network boundary', () => {
     expect(filesUsing('request')).toEqual([])
   })
 
-  it('opens a WebSocket only in the listed files', () => {
+  it('opens a WebSocket only in the live socket client', () => {
     expect(filesUsing('socket')).toEqual(SOCKET_FILES)
   })
 

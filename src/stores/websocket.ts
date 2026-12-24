@@ -3,6 +3,7 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import i18n from '@/i18n'
+import { LiveSocketClient, type LiveConnectionState } from '@/services/liveSocket'
 
 export interface DeviceSnapshot {
   device_id: string
@@ -33,16 +34,6 @@ export const useWebSocketStore = defineStore('websocket', () => {
   const isConnected = ref(false)
   const isConnecting = ref(false)
   const error = ref<string | null>(null)
-
-  // WebSocket instance (global singleton)
-  let ws: WebSocket | null = null
-  let reconnectTimer: number | null = null
-  let reconnectAttempts = 0
-  const MAX_RECONNECT_ATTEMPTS = 5
-  const RECONNECT_BASE_DELAY_MS = 3000
-  const RECONNECT_JITTER_RATIO = 0.25
-  let isManualDisconnect = false
-  let shouldPreventReconnect = false
 
   // Computed
   const deviceList = computed(() => Array.from(devices.value.values()))
@@ -93,166 +84,84 @@ export const useWebSocketStore = defineStore('websocket', () => {
     }
   }
 
-  // Connect to WebSocket. Explicit (external) calls grant a fresh retry
-  // budget; the internal auto-reconnect timer passes resetBudget = false so
-  // its scheduled retries stay bounded by MAX_RECONNECT_ATTEMPTS.
-  const connect = (resetBudget = true) => {
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      console.log('[WebSocket] Already connected')
-      return
-    }
+  const handleStateChange = (state: LiveConnectionState) => {
+    console.log('[WebSocket] State:', state)
+    isConnected.value = state === 'connected'
+    isConnecting.value = state === 'connecting' || state === 'reconnecting'
+    // A refusal has set its own reason by now; without one, the retries are used up.
+    if (state === 'failed') error.value ??= i18n.global.t('dashboard.reconnectExhausted')
+  }
 
-    if (ws && ws.readyState === WebSocket.CONNECTING) {
-      console.log('[WebSocket] Already connecting')
-      return
-    }
-
-    if (resetBudget) {
-      reconnectAttempts = 0
-    }
-    isManualDisconnect = false
-    shouldPreventReconnect = false
-
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-    const host = window.location.host
-    const wsUrl = `${protocol}//${host}/api/monitoring/subscribe/dashboard`
-
-    console.log('[WebSocket] Connecting to:', wsUrl)
-    isConnecting.value = true
-    error.value = null
-
-    try {
-      ws = new WebSocket(wsUrl)
-      // Each callback below belongs to this specific socket. If disconnect()
-      // or a fresh connect() has replaced `ws` by the time a callback fires,
-      // the callback is stale and must not touch shared store state.
-      const socket = ws
-
-      socket.onopen = () => {
-        if (socket !== ws) return
-        console.log('[WebSocket] Connected')
-        isConnected.value = true
-        isConnecting.value = false
-      }
-
-      socket.onmessage = (event) => {
-        if (socket !== ws) return
-
-        try {
-          const message = JSON.parse(event.data)
-
-          // Filter keepalive messages
-          if (message.type === 'keepalive') {
-            // The retry counter resets only on a recognized valid message
-            // (keepalive or snapshot), not in onopen and not on arbitrary
-            // frames: a connection that opens, or emits garbage, and then
-            // closes has not proven itself, and resetting for it would
-            // defeat the retry ceiling.
-            reconnectAttempts = 0
-            console.log('[WebSocket] Received keepalive')
-            return
-          }
-
-          // Filter messages without device_id
-          if (!message.device_id) {
-            console.log('[WebSocket] Received non-device message:', message.type)
-            return
-          }
-
-          reconnectAttempts = 0
-          console.log('[WebSocket] Received snapshot:', message.device_id)
-
-          // Transform and store
-          const transformed = transformSnapshot(message)
-          devices.value.set(transformed.deviceId, transformed)
-        } catch (err) {
-          console.error('[WebSocket] Failed to parse message:', err)
-        }
-      }
-
-      socket.onerror = (err) => {
-        if (socket !== ws) return
-        console.error('[WebSocket] Error:', err)
-        error.value = i18n.global.t('dashboard.socketError')
-      }
-
-      socket.onclose = (event: CloseEvent) => {
-        if (socket !== ws) return
-        console.log('[WebSocket] Disconnected:', event.code, event.reason)
-        isConnected.value = false
-        isConnecting.value = false
-
-        // 1013: the backend deliberately refuses the dashboard subscription
-        // (WS_UNAVAILABLE, e.g. API running in standalone mode); 1000 is a
-        // clean close. Neither should trigger a reconnect.
-        if (!isManualDisconnect && (event.code === 1000 || event.code === 1013)) {
-          shouldPreventReconnect = true
-          if (event.code === 1013) {
-            error.value = event.reason || i18n.global.t('dashboard.monitoringUnavailable')
-          }
-        }
-
-        if (
-          !isManualDisconnect &&
-          !shouldPreventReconnect &&
-          reconnectAttempts < MAX_RECONNECT_ATTEMPTS
-        ) {
-          reconnectAttempts++
-          console.log(
-            `[WebSocket] Auto-reconnecting... (${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})`,
-          )
-
-          // Jitter spreads reconnects out so multiple clients do not retry in
-          // lockstep against a struggling backend.
-          const jitter = (Math.random() * 2 - 1) * RECONNECT_JITTER_RATIO * RECONNECT_BASE_DELAY_MS
-          reconnectTimer = window.setTimeout(
-            () => {
-              if (!isManualDisconnect && !shouldPreventReconnect) {
-                connect(false)
-              }
-            },
-            Math.round(RECONNECT_BASE_DELAY_MS + jitter),
-          )
-        } else if (isManualDisconnect) {
-          console.log('[WebSocket] Manual disconnect, not reconnecting')
-        } else if (shouldPreventReconnect) {
-          console.log(
-            '[WebSocket] Server refused or cleanly closed the connection, not reconnecting',
-          )
-        } else {
-          console.error('[WebSocket] Max reconnection attempts reached')
-          error.value = i18n.global.t('dashboard.reconnectExhausted')
-        }
-      }
-    } catch (err) {
-      console.error('[WebSocket] Failed to create connection:', err)
-      error.value = i18n.global.t('dashboard.socketOpenFailed')
-      isConnecting.value = false
+  const handleClose = ({ code, reason }: { code: number; reason: string }) => {
+    console.log('[WebSocket] Disconnected:', code, reason)
+    if (code === 1013) {
+      error.value = reason || i18n.global.t('dashboard.monitoringUnavailable')
     }
   }
 
-  // Disconnect from WebSocket
+  const handleMessage = (raw: string) => {
+    try {
+      const message = JSON.parse(raw)
+
+      // Filter keepalive messages
+      if (message.type === 'keepalive') {
+        // The retry counter resets only on a recognized valid message
+        // (keepalive or snapshot), not in onopen and not on arbitrary
+        // frames: a connection that opens, or emits garbage, and then
+        // closes has not proven itself, and resetting for it would
+        // defeat the retry ceiling.
+        socket.markHealthy()
+        console.log('[WebSocket] Received keepalive')
+        return
+      }
+
+      // Filter messages without device_id
+      if (!message.device_id) {
+        console.log('[WebSocket] Received non-device message:', message.type)
+        return
+      }
+
+      socket.markHealthy()
+      console.log('[WebSocket] Received snapshot:', message.device_id)
+
+      // Transform and store
+      const transformed = transformSnapshot(message)
+      devices.value.set(transformed.deviceId, transformed)
+    } catch (err) {
+      console.error('[WebSocket] Failed to parse message:', err)
+    }
+  }
+
+  const socket = new LiveSocketClient({
+    onMessage: handleMessage,
+    onStateChange: handleStateChange,
+    onClose: handleClose,
+    // 1013: the backend deliberately refuses the dashboard subscription
+    // (WS_UNAVAILABLE, e.g. API running in standalone mode); 1000 is a
+    // clean close. Neither should trigger a reconnect.
+    terminalCloseCodes: [1000, 1013],
+  })
+
+  const connect = () => {
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
+    const url = `${protocol}//${window.location.host}/api/monitoring/subscribe/dashboard`
+
+    error.value = null
+    try {
+      socket.connect(url)
+    } catch (err) {
+      console.error('[WebSocket] Failed to create connection:', err)
+      error.value = i18n.global.t('dashboard.socketOpenFailed')
+    }
+  }
+
   const disconnect = () => {
-    console.log('[WebSocket] Disconnecting manually')
-    isManualDisconnect = true
-
-    // 清除重連計時器
-    if (reconnectTimer) {
-      console.log('[WebSocket] Clearing reconnect timer')
-      clearTimeout(reconnectTimer)
-      reconnectTimer = null
-    }
-
-    // 關閉連接
-    if (ws) {
-      ws.close()
-      ws = null
-    }
-
     // Teardown state is owned here: the superseded socket's onclose is
     // ignored by the staleness guard, so it can no longer clear these flags.
-    isConnected.value = false
-    isConnecting.value = false
+    //
+    // EXCEPTION: the flags are cleared through handleStateChange, which the client calls before
+    // its disconnect() returns.
+    socket.disconnect()
     devices.value.clear()
   }
 

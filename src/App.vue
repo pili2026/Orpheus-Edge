@@ -190,26 +190,21 @@ const getPageTitle = () => {
   return routeTitleMap[route.path] || t('nav.configuration')
 }
 
-const wasConnectedByUs = ref(false)
-
 watch(
   needsWebSocket,
   (needs, wasNeeded) => {
-    if (needs && !isConnected.value) {
+    if (needs) {
       websocketStore.connect()
-      wasConnectedByUs.value = true
-    } else if (!needs && wasNeeded && isConnected.value && wasConnectedByUs.value) {
+    } else if (wasNeeded) {
+      // In any state: a connection still opening or waiting for a retry must end too.
       websocketStore.disconnect()
-      wasConnectedByUs.value = false
     }
   },
   { immediate: true },
 )
 
 onUnmounted(() => {
-  if (wasConnectedByUs.value && isConnected.value) {
-    websocketStore.disconnect()
-  }
+  websocketStore.disconnect()
 })
 </script>
 

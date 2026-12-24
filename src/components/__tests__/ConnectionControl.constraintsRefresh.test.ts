@@ -1,9 +1,10 @@
 import { mount, flushPromises, enableAutoUnmount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import ElementPlus from 'element-plus'
 import ConnectionControl from '@/components/ConnectionControl.vue'
+import { installMatchMedia, type MatchMediaStub } from '@/test-utils/matchMedia'
 import type { DeviceDetails } from '@/types'
 
 // The monitoring page reads the selected device's limits again every minute, so a time
@@ -19,7 +20,8 @@ vi.mock('@/api/constraints', () => ({ constraintsApi: { getByDevice: getDeviceCo
 vi.mock('@/composables/useWebSocket', () => ({
   useWebSocket: () => ({
     isConnected: ref(false),
-    isConnecting: ref(false),
+    connectionState: ref('idle'),
+    failure: ref(null),
     connectionConfig: ref(null),
     stats: ref({}),
     connect: vi.fn(),
@@ -28,6 +30,16 @@ vi.mock('@/composables/useWebSocket', () => ({
 }))
 
 enableAutoUnmount(afterEach)
+
+let media: MatchMediaStub
+
+beforeAll(() => {
+  media = installMatchMedia(1366)
+})
+
+afterAll(() => {
+  media.uninstall()
+})
 
 const REFRESH_MS = 60_000
 
