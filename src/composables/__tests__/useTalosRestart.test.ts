@@ -26,7 +26,7 @@ const { confirm, message, axiosGet, axiosPost } = vi.hoisted(() => ({
   ),
 }))
 
-vi.mock('axios', () => ({ default: { get: axiosGet, post: axiosPost } }))
+vi.mock('@/api/client', () => ({ default: { get: axiosGet, post: axiosPost } }))
 vi.mock('element-plus', async () => {
   const actual = await vi.importActual<Record<string, unknown>>('element-plus')
   return { ...actual, ElMessage: message, ElMessageBox: { confirm } }
@@ -120,7 +120,9 @@ describe('useTalosRestart', () => {
     const { api } = mountComposable({ onRestarted })
 
     await api.restartNow()
-    expect(axiosPost).toHaveBeenCalledWith('/api/provision/service/restart')
+    expect(axiosPost).toHaveBeenCalledWith('/provision/service/restart', undefined, {
+      timeout: 0,
+    })
     // nothing is cleared before the poll succeeds
     expect(store.hasPending).toBe(true)
     expect(api.isRestarting.value).toBe(true)
@@ -128,7 +130,7 @@ describe('useTalosRestart', () => {
 
     await letPollSucceed()
 
-    expect(axiosGet).toHaveBeenCalledWith('/api/provision/config', expect.anything())
+    expect(axiosGet).toHaveBeenCalledWith('/provision/config', expect.anything())
     expect(store.hasPending).toBe(false)
     expect(store.showBanner).toBe(false)
     expect(api.restartProgress.value).toBe(100)

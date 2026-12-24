@@ -98,7 +98,7 @@ import WiFiStatusCard from '@/components/wifi/WiFiStatusCard.vue'
 import WiFiSummaryRow from '@/components/wifi/WiFiSummaryRow.vue'
 import { useUIStore } from '@/stores/ui'
 import { useWiFiStore } from '@/stores/wifi'
-import { provisionService } from '@/services/provision'
+import { provisionApi } from '@/api/provision'
 import type { AccessPath } from '@/composables/useAccessPath'
 import { installMatchMedia, type MatchMediaStub } from '@/test-utils/matchMedia'
 import { format } from '@/test-utils/fillMessage'
@@ -111,7 +111,7 @@ import {
   type WiFiNetwork,
   type WiFiSaveNetworkResponse,
   type WiFiStatusInfo,
-} from '@/services/wifi'
+} from '@/api/wifi'
 import en from '@/i18n/locales/en'
 import zhTW from '@/i18n/locales/zh-TW'
 
@@ -680,7 +680,7 @@ describe('DebugNetworkPage: the connect confirmation', () => {
       vi.stubGlobal('location', new URL('http://192.168.6.100:8080/debug/wifi'))
       let settle: (value: unknown) => void = () => {}
       const lookup = vi
-        .spyOn(provisionService, 'getCurrentConfig')
+        .spyOn(provisionApi, 'getConfig')
         .mockReturnValue(new Promise((resolve) => (settle = resolve)) as never)
 
       await connectThrough()

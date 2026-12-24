@@ -10,7 +10,7 @@
  */
 import { h, type VNode } from 'vue'
 import type { AccessPath } from '@/composables/useAccessPath'
-import type { WiFiConfiguredNetwork } from '@/services/wifi'
+import type { WiFiConfiguredNetwork } from '@/api/wifi'
 
 /** The caller's vue-i18n `t`. */
 type Translate = (key: string, named?: Record<string, unknown>) => string

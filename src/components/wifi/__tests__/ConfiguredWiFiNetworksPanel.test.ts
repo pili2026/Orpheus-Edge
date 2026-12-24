@@ -13,7 +13,7 @@ import { AxiosError } from 'axios'
 // The panel is mounted over the real Wi-Fi API client with only the shared
 // HTTP instance replaced, so these tests exercise the request the panel
 // actually issues rather than arguments handed to a wrapper.
-vi.mock('@/services/api', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }))
+vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }))
 
 // The access path is the composable's to work out, and it has its own suite. It
 // is replaced here so its lookups never reach the listing queue above.
@@ -22,7 +22,7 @@ vi.mock('@/composables/useAccessPath', () => ({
   useAccessPath: () => ({ describe: describeMock }),
 }))
 
-import api from '@/services/api'
+import api from '@/api/client'
 import Panel from '@/components/wifi/ConfiguredWiFiNetworksPanel.vue'
 import type { AccessPath } from '@/composables/useAccessPath'
 import { format } from '@/test-utils/fillMessage'

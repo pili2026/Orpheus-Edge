@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest'
 
-vi.mock('@/services/api', () => ({
+vi.mock('@/api/client', () => ({
   default: {
     get: vi.fn(async () => ({ data: { ok: true } })),
     patch: vi.fn(async () => ({ data: { ok: true } })),
@@ -8,24 +8,17 @@ vi.mock('@/services/api', () => ({
   },
 }))
 
-import api from '@/services/api'
-import {
-  getMqttConfig,
-  getMqttStatus,
-  patchMqttConfig,
-  restartMqttService,
-  testOrionConnection,
-  registerMqttGateway,
-} from '@/services/mqtt'
+import api from '@/api/client'
+import { mqttApi } from '@/api/mqtt'
 
 describe('mqtt service', () => {
   it('calls mqtt APIs', async () => {
-    await getMqttConfig()
-    await getMqttStatus()
-    await patchMqttConfig({ enabled: true })
-    await restartMqttService()
-    await testOrionConnection()
-    await registerMqttGateway()
+    await mqttApi.getConfig()
+    await mqttApi.getStatus()
+    await mqttApi.patchConfig({ enabled: true })
+    await mqttApi.restart()
+    await mqttApi.testOrion()
+    await mqttApi.registerGateway()
 
     expect(api.get).toHaveBeenCalledWith('/mqtt/config')
     expect(api.get).toHaveBeenCalledWith('/mqtt/status')

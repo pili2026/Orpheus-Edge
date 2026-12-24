@@ -10,7 +10,7 @@ import { useConfigStore } from '@/stores/modbus_config'
 
 const { messageError, axiosGet } = vi.hoisted(() => ({ messageError: vi.fn(), axiosGet: vi.fn() }))
 
-vi.mock('axios', () => ({ default: { get: axiosGet, isAxiosError: () => false } }))
+vi.mock('@/api/client', () => ({ default: { get: axiosGet, isAxiosError: () => false } }))
 vi.mock('element-plus', () => ({ ElMessage: { error: messageError, success: vi.fn() } }))
 
 describe('modbus config store messages', () => {

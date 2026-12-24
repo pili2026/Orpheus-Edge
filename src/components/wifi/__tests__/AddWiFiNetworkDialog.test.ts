@@ -6,9 +6,9 @@ import { AxiosError, AxiosHeaders } from 'axios'
 
 // D5: the dialog runs over the real Wi-Fi API client with only the shared HTTP
 // instance replaced, and every control is driven by clicking what it renders.
-vi.mock('@/services/api', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
+vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 
-import api from '@/services/api'
+import api from '@/api/client'
 import Dialog from '@/components/wifi/AddWiFiNetworkDialog.vue'
 import { useUIStore } from '@/stores/ui'
 import en from '@/i18n/locales/en'

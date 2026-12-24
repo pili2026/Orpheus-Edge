@@ -5,12 +5,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import InstanceConfigView from '@/views/config/InstanceConfigView.vue'
 import i18n from '@/i18n'
 import { useUIStore } from '@/stores/ui'
-import type {
-  DriverModelInfo,
-  InstanceConfigRequest,
-  InstanceConfigResponse,
-} from '@/stores/instance_config'
-import type { PinMappingModelInfo } from '@/stores/pin_mapping'
+import type { DriverModelInfo } from '@/stores/instance_config'
+import type { InstanceConfigRequest, InstanceConfigResponse } from '@/api/instanceConfig'
+import type { PinMappingModelInfo } from '@/api/pinMapping'
 import { scheduledHasFindings } from '@/test-utils/scheduledConstraints'
 import { installMatchMedia, type MatchMediaStub } from '@/test-utils/matchMedia'
 import {
@@ -34,7 +31,7 @@ const { confirm, message, axiosGet, ioActions } = vi.hoisted(() => ({
   ioActions: { exportConfig: vi.fn(), importConfig: vi.fn(async () => undefined) },
 }))
 
-vi.mock('axios', () => ({ default: { get: axiosGet } }))
+vi.mock('@/api/client', () => ({ default: { get: axiosGet } }))
 vi.mock('element-plus', async () => {
   const actual = await vi.importActual<Record<string, unknown>>('element-plus')
   return { ...actual, ElMessage: message, ElMessageBox: { confirm } }

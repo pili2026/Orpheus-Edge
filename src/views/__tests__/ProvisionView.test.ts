@@ -134,15 +134,15 @@ vi.mock('@/stores/mqtt', () => ({
     loadStatus,
   }),
 }))
-vi.mock('@/services/provision', () => ({
-  provisionService: {
-    getCurrentConfig: vi.fn(async () => ({
+vi.mock('@/api/provision', () => ({
+  provisionApi: {
+    getConfig: vi.fn(async () => ({
       hostname: 'h',
       reverse_port: 8600,
       port_source: 'service',
     })),
     setConfig: vi.fn(),
-    triggerReboot: vi.fn(),
+    reboot: vi.fn(),
   },
 }))
 

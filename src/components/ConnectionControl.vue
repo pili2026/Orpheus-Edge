@@ -168,8 +168,8 @@ import { storeToRefs } from 'pinia'
 import { useI18n } from 'vue-i18n'
 import { useUIStore } from '@/stores/ui'
 import type { Device, DeviceDetails } from '@/types'
-import api from '@/services/api'
-import { deviceService } from '@/services/device'
+import { constraintsApi } from '@/api/constraints'
+import { devicesApi } from '@/api/devices'
 import { formatLocalizedDateTime } from '@/utils/formatter'
 
 // ==================== Composables ====================
@@ -213,7 +213,7 @@ const loadDevices = async () => {
 
   devicesLoading.value = true
   try {
-    const response = await deviceService.getAllDevices(false)
+    const response = await devicesApi.list(false)
     availableDevices.value = response.devices || []
     console.log('[ConnectionControl] Loaded devices:', availableDevices.value)
   } catch (error) {
@@ -270,9 +270,9 @@ const handleDeviceSelect = async (deviceId: string) => {
   if (!deviceId) return
 
   try {
-    const response = await api.get(`/devices/${deviceId}`)
-    if (response.data.available_parameters) {
-      dataStore.setDeviceParameters(deviceId, response.data.available_parameters)
+    const device = await devicesApi.getById(deviceId)
+    if (device.available_parameters) {
+      dataStore.setDeviceParameters(deviceId, device.available_parameters)
     }
   } catch (error) {
     console.error('Failed to get device parameters:', error)
@@ -287,7 +287,7 @@ const loadDeviceConstraints = async (deviceId: string) => {
   }
   detailsLoading.value = true
   try {
-    const details = await deviceService.getDeviceConstraints(deviceId)
+    const details = await constraintsApi.getByDevice(deviceId)
     // A reply for a device that is no longer selected must not replace the current one.
     if (form.value.deviceId !== deviceId) return
     deviceDetails.value = details

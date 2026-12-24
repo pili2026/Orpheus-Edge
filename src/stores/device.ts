@@ -6,7 +6,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import i18n from '@/i18n'
-import { deviceService, type DeviceApiResponse } from '@/services/device'
+import { devicesApi, type DeviceApiResponse } from '@/api/devices'
 import type { Device, DeviceDetails, ParameterInfo } from '@/types'
 
 export const useDeviceStore = defineStore('device', () => {
@@ -72,7 +72,7 @@ export const useDeviceStore = defineStore('device', () => {
     error.value = null
 
     try {
-      const response = await deviceService.getAllDevices(false)
+      const response = await devicesApi.list(false)
 
       // Convert API response to internal format
       devices.value = response.devices.map(convertApiResponseToDevice)
@@ -99,7 +99,7 @@ export const useDeviceStore = defineStore('device', () => {
       }
 
       console.log(`[Device Store] Loading details for device: ${deviceId}`)
-      const apiResponse = await deviceService.getDeviceDetails(deviceId, true)
+      const apiResponse = await devicesApi.getById(deviceId, { includeStatus: true })
 
       // Convert API response to internal format
       const details = convertApiResponseToDeviceDetails(apiResponse)

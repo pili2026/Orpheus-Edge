@@ -4,8 +4,9 @@ import { ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import InstanceConfigView from '@/views/config/InstanceConfigView.vue'
 import { useUIStore } from '@/stores/ui'
-import type { DriverModelInfo, InstanceConfigResponse } from '@/stores/instance_config'
-import type { PinMappingModelInfo } from '@/stores/pin_mapping'
+import type { DriverModelInfo } from '@/stores/instance_config'
+import type { InstanceConfigResponse } from '@/api/instanceConfig'
+import type { PinMappingModelInfo } from '@/api/pinMapping'
 import {
   STUBS,
   DIRECTIVES,
@@ -28,7 +29,7 @@ afterAll(() => {
 
 // The metadata card's "last modified" follows the UI language, not the browser's.
 
-vi.mock('axios', () => ({
+vi.mock('@/api/client', () => ({
   default: { get: vi.fn(async () => ({ data: {} })), post: vi.fn(async () => ({ data: {} })) },
 }))
 

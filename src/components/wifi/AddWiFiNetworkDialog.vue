@@ -112,7 +112,7 @@
  * response carries one and nothing reads it.
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import axios, { AxiosError } from 'axios'
+import { AxiosError, isAxiosError } from '@/api/errors'
 import { ElMessage } from 'element-plus'
 import { WarningFilled } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
@@ -122,7 +122,7 @@ import {
   type WiFiSaveNetworkRequest,
   type WiFiSaveNetworkResponse,
   type WiFiSaveSecurity,
-} from '@/services/wifi'
+} from '@/api/wifi'
 
 const props = defineProps<{
   modelValue: boolean
@@ -278,7 +278,7 @@ const successMessage = (res: WiFiSaveNetworkResponse, sent: WiFiSaveSecurity): s
 const describeFailure = (e: unknown): { failure: Failure; reload: boolean } => {
   // Not an HTTP failure: `assertBodyStatusSucceeded` rejected a 200 whose body
   // said the save failed (I6), with the server's own message.
-  if (!axios.isAxiosError(e)) {
+  if (!isAxiosError(e)) {
     const detail = e instanceof Error ? e.message : String(e)
     return {
       failure: { type: 'error', title: t('wifi.addNetwork.saveFailed'), detail },

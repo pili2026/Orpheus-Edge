@@ -5,7 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import ModbusConfigView from '@/views/config/ModbusConfigView.vue'
 import i18n from '@/i18n'
 import { useRestartStore } from '@/stores/restart'
-import type { ModbusDevice } from '@/stores/modbus_config'
+import type { ModbusDevice } from '@/api/modbusConfig'
 import {
   STUBS,
   DIRECTIVES,
@@ -40,7 +40,7 @@ const { confirm, message, axiosGet, axiosPost } = vi.hoisted(() => ({
   axiosPost: vi.fn(async (): Promise<unknown> => ({ data: { success: true } })),
 }))
 
-vi.mock('axios', () => ({ default: { get: axiosGet, post: axiosPost } }))
+vi.mock('@/api/client', () => ({ default: { get: axiosGet, post: axiosPost } }))
 vi.mock('element-plus', async () => {
   const actual = await vi.importActual<Record<string, unknown>>('element-plus')
   return { ...actual, ElMessage: message, ElMessageBox: { confirm } }
@@ -280,7 +280,9 @@ describe('ModbusConfigView', () => {
       await flushPromises()
 
       expect(confirm).not.toHaveBeenCalled()
-      expect(axiosPost).toHaveBeenCalledWith('/api/provision/service/restart')
+      expect(axiosPost).toHaveBeenCalledWith('/provision/service/restart', undefined, {
+        timeout: 0,
+      })
     })
   })
 
@@ -299,7 +301,9 @@ describe('ModbusConfigView', () => {
         t.value.config.talos.restartTitle,
         expect.anything(),
       )
-      expect(axiosPost).toHaveBeenCalledWith('/api/provision/service/restart')
+      expect(axiosPost).toHaveBeenCalledWith('/provision/service/restart', undefined, {
+        timeout: 0,
+      })
       // still pending until the poll succeeds
       expect(bannerVisible(wrapper)).toBe(true)
 

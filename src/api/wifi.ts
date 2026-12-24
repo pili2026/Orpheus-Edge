@@ -1,4 +1,4 @@
-import api from '@/services/api'
+import api from '@/api/client'
 
 export type SecurityType = 'open' | 'wpa-psk' | 'wpa2-psk' | 'wpa3-sae' | 'wep' | 'unknown' | string
 

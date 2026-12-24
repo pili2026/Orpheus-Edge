@@ -6,7 +6,7 @@ import ModbusConfigView from '@/views/config/ModbusConfigView.vue'
 import SystemConfigView from '@/views/config/SystemConfigView.vue'
 import i18n from '@/i18n'
 import { useRestartStore } from '@/stores/restart'
-import type { ModbusDevice } from '@/stores/modbus_config'
+import type { ModbusDevice } from '@/api/modbusConfig'
 import {
   STUBS,
   DIRECTIVES,
@@ -38,7 +38,7 @@ const { confirm, message, axiosGet, axiosPost } = vi.hoisted(() => ({
   axiosPost: vi.fn(async (): Promise<unknown> => ({ data: { success: true } })),
 }))
 
-vi.mock('axios', () => ({ default: { get: axiosGet, post: axiosPost } }))
+vi.mock('@/api/client', () => ({ default: { get: axiosGet, post: axiosPost } }))
 vi.mock('element-plus', async () => {
   const actual = await vi.importActual<Record<string, unknown>>('element-plus')
   return { ...actual, ElMessage: message, ElMessageBox: { confirm } }

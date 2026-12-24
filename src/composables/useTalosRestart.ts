@@ -1,9 +1,7 @@
 import { ref, onUnmounted, type Ref } from 'vue'
-import axios from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { provisionApi } from '@/api/provision'
 import { useRestartStore, type PendingSnapshot } from '@/stores/restart'
-
-type RestartApiResp = { success: boolean; message?: string }
 
 export interface TalosRestartI18n {
   // confirm
@@ -24,18 +22,6 @@ export interface TalosRestartI18n {
 }
 
 export interface UseTalosRestartOptions {
-  /**
-   * Restart API endpoint.
-   * default: /api/provision/service/restart
-   */
-  restartUrl?: string
-
-  /**
-   * Poll API endpoint to check if service is back.
-   * default: /api/provision/config
-   */
-  pollUrl?: string
-
   /**
    * When restart finishes, run callback (e.g., reload config)
    */
@@ -83,8 +69,6 @@ export const useTalosRestart = (i18n: Ref<TalosRestartI18n>, opts: UseTalosResta
   const restartStore = useRestartStore()
 
   // ===== Options =====
-  const restartUrl = opts.restartUrl ?? '/api/provision/service/restart'
-  const pollUrl = opts.pollUrl ?? '/api/provision/config'
   const onRestarted = opts.onRestarted
   const fakeProgressDurationSec = opts.fakeProgressDurationSec ?? 15
   const pollInitialDelayMs = opts.pollInitialDelayMs ?? 3000
@@ -149,7 +133,7 @@ export const useTalosRestart = (i18n: Ref<TalosRestartI18n>, opts: UseTalosResta
     }
 
     try {
-      await axios.get(pollUrl, { timeout: 2000 })
+      await provisionApi.probe()
       if (seq !== pollingSeq) return
 
       stopTimers()
@@ -191,15 +175,15 @@ export const useTalosRestart = (i18n: Ref<TalosRestartI18n>, opts: UseTalosResta
     const snapshot = restartStore.snapshotPending()
 
     try {
-      const resp = await axios.post<RestartApiResp>(restartUrl)
-      if (resp.data.success) {
+      const result = await provisionApi.restartService()
+      if (result.success) {
         startCountdown(snapshot)
         return
       }
       // Defensive: Talos does not currently return `success: false`
       // (docs/scan/talos-config-restart-cost.md §11).
       ElMessage.warning({
-        message: resp.data.message || i18n.value.restartWarning,
+        message: result.message || i18n.value.restartWarning,
         duration: 5000,
       })
       isRestarting.value = false

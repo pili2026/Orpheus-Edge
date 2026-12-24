@@ -1,9 +1,4 @@
-/**
- * Parameter Service
- * 處理參數讀取和寫入的 API 請求
- */
-
-import api from '@/services/api'
+import api from '@/api/client'
 import type {
   ReadSingleParameterRequest,
   ReadMultipleParametersRequest,
@@ -13,11 +8,11 @@ import type {
   WriteParameterResponse,
 } from '@/types/parameter'
 
-class ParameterService {
+export const parametersApi = {
   /**
-   * 讀取單一參數
+   * Read one parameter
    */
-  async readSingleParameter(deviceId: string, parameter: string): Promise<ReadParameterResponse> {
+  async read(deviceId: string, parameter: string): Promise<ReadParameterResponse> {
     const payload: ReadSingleParameterRequest = {
       device_id: deviceId,
       parameter: parameter,
@@ -25,12 +20,12 @@ class ParameterService {
 
     const response = await api.post<ReadParameterResponse>('/parameters/read', payload)
     return response.data
-  }
+  },
 
   /**
-   * 讀取多個參數
+   * Read several parameters
    */
-  async readMultipleParameters(
+  async readMultiple(
     deviceId: string,
     parameters: string[],
   ): Promise<ReadMultipleParametersResponse> {
@@ -44,12 +39,12 @@ class ParameterService {
       payload,
     )
     return response.data
-  }
+  },
 
   /**
-   * 寫入參數
+   * Write a parameter
    */
-  async writeParameter(
+  async write(
     deviceId: string,
     parameter: string,
     value: number,
@@ -64,7 +59,5 @@ class ParameterService {
 
     const response = await api.post<WriteParameterResponse>('/parameters/write', payload)
     return response.data
-  }
+  },
 }
-
-export const parameterService = new ParameterService()

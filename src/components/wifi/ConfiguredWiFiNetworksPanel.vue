@@ -172,12 +172,12 @@
  * response writes neither rows nor an error.
  */
 import { computed, onMounted, ref } from 'vue'
-import axios from 'axios'
+import { isAxiosError } from '@/api/errors'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Delete, Plus, Refresh } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
 import { useAccessPath } from '@/composables/useAccessPath'
-import { wifiApi, type WiFiConfiguredNetwork } from '@/services/wifi'
+import { wifiApi, type WiFiConfiguredNetwork } from '@/api/wifi'
 import AddWiFiNetworkDialog from '@/components/wifi/AddWiFiNetworkDialog.vue'
 import { buildDeleteConfirmation, displaySsid } from '@/components/wifi/deleteNetworkConfirmation'
 
@@ -313,7 +313,7 @@ const describeDeleteFailure = (
 
   // Not an HTTP failure: `assertBodyStatusSucceeded` rejected a 200 whose body
   // said the delete failed (I6), with the server's own message.
-  if (!axios.isAxiosError(e)) {
+  if (!isAxiosError(e)) {
     const detail = e instanceof Error ? e.message : String(e)
     return {
       outcome: {

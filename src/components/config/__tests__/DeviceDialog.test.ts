@@ -2,7 +2,7 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import DeviceDialog from '@/components/config/DeviceDialog.vue'
-import type { ModbusDevice } from '@/stores/modbus_config'
+import type { ModbusDevice } from '@/api/modbusConfig'
 import i18n from '@/i18n'
 import en from '@/i18n/locales/en'
 
@@ -26,7 +26,7 @@ const storeState = {
 
 vi.mock('pinia', () => ({ storeToRefs: (s: any) => s }))
 vi.mock('@/stores/modbus_config', () => ({ useConfigStore: () => storeState }))
-vi.mock('axios', () => ({ default: { get: axiosGet } }))
+vi.mock('@/api/client', () => ({ default: { get: axiosGet } }))
 vi.mock('element-plus', async () => {
   const actual = await vi.importActual<any>('element-plus')
   return {

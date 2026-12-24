@@ -1,4 +1,4 @@
-import type { WiFiInterfaceInfo, WiFiStatusInfo } from '@/services/wifi'
+import type { WiFiInterfaceInfo, WiFiStatusInfo } from '@/api/wifi'
 
 /**
  * One Wi-Fi verdict for the debug page, worked out layer by layer: the

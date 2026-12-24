@@ -5,7 +5,7 @@ import type {
   WiFiInterfacesResponse,
   WiFiListResponse,
   WiFiStatusResponse,
-} from '../../src/services/wifi'
+} from '../../src/api/wifi'
 
 // Wi-Fi endpoints the header WiFiSelector reads, for e2e runs without a Talos backend.
 // Register them after the blanket 503 stub: Playwright tries the newest route first.

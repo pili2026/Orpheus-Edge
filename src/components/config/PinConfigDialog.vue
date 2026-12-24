@@ -90,11 +90,11 @@
 </template>
 
 <script setup lang="ts">
-import axios from 'axios'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { usePinMappingStore } from '@/stores/pin_mapping'
-import type { InstanceConfigRequest, PinConfig } from '@/stores/instance_config'
+import type { InstanceConfigRequest, PinConfig } from '@/api/instanceConfig'
+import { modbusDriversApi } from '@/api/modbusDrivers'
 
 const props = defineProps<{
   visible: boolean
@@ -176,8 +176,8 @@ watch(
     } else {
       // DI: From driver register_map to get pin list
       try {
-        const { data } = await axios.get(`/api/config/modbus_drivers/${row.model}`)
-        driverPinKeys = Object.keys(data.register_map ?? {})
+        const driver = await modbusDriversApi.getByModel(row.model)
+        driverPinKeys = Object.keys(driver.register_map ?? {})
       } catch {
         // fallback to existing pins
       }

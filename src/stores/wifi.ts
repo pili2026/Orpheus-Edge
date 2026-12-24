@@ -6,7 +6,7 @@ import {
   type WiFiInterfaceInfo,
   type WiFiNetwork,
   type WiFiStatusInfo,
-} from '@/services/wifi'
+} from '@/api/wifi'
 
 type LoadingState = {
   init: boolean

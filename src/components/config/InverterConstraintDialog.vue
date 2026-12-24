@@ -115,7 +115,7 @@
 <script setup lang="ts">
 import { computed, reactive, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import type { InstanceConfigRequest } from '@/stores/instance_config'
+import type { InstanceConfigRequest } from '@/api/instanceConfig'
 import { fallbackHzLimit } from '@/utils/applied_hz_limit'
 import {
   formatBoundRange,

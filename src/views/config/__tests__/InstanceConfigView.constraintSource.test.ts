@@ -6,13 +6,13 @@ import InstanceConfigView from '@/views/config/InstanceConfigView.vue'
 import i18n from '@/i18n'
 import { useUIStore } from '@/stores/ui'
 import { useRestartStore } from '@/stores/restart'
+import type { DriverModelInfo } from '@/stores/instance_config'
 import type {
-  DriverModelInfo,
   InstanceConfigInfo,
   InstanceConfigRequest,
   InstanceConfigResponse,
-} from '@/stores/instance_config'
-import type { PinMappingModelInfo } from '@/stores/pin_mapping'
+} from '@/api/instanceConfig'
+import type { PinMappingModelInfo } from '@/api/pinMapping'
 import {
   STUBS,
   DIRECTIVES,
@@ -46,7 +46,7 @@ const { confirm, message, axiosGet } = vi.hoisted(() => ({
   axiosGet: vi.fn(async (): Promise<unknown> => ({ data: {} })),
 }))
 
-vi.mock('axios', () => ({ default: { get: axiosGet } }))
+vi.mock('@/api/client', () => ({ default: { get: axiosGet } }))
 vi.mock('element-plus', async () => {
   const actual = await vi.importActual<Record<string, unknown>>('element-plus')
   return { ...actual, ElMessage: message, ElMessageBox: { confirm } }

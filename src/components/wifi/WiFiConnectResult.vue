@@ -87,7 +87,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import type { WiFiConnectResponse } from '@/services/wifi'
+import type { WiFiConnectResponse } from '@/api/wifi'
 
 /**
  * The last connect's outcome, presentational: the page works out the badge, the

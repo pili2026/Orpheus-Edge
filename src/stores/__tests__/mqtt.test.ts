@@ -1,7 +1,7 @@
 import { setActivePinia, createPinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import zhTW from '@/i18n/locales/zh-TW'
-import type { OrionConnectionResult } from '@/services/mqtt'
+import type { OrionConnectionResult } from '@/api/mqtt'
 import { useMqttStore } from '@/stores/mqtt'
 
 const { elMessageError, elMessageSuccess, elMessageWarning } = vi.hoisted(() => ({
@@ -47,13 +47,15 @@ const { getMqttStatus, getMqttConfig, registerMqttGateway, testOrionConnection }
     })),
   }),
 )
-vi.mock('@/services/mqtt', () => ({
-  getMqttConfig,
-  getMqttStatus,
-  patchMqttConfig: vi.fn(async (p: unknown) => p),
-  restartMqttService: vi.fn(async () => ({})),
-  registerMqttGateway,
-  testOrionConnection,
+vi.mock('@/api/mqtt', () => ({
+  mqttApi: {
+    getConfig: getMqttConfig,
+    getStatus: getMqttStatus,
+    patchConfig: vi.fn(async (p: unknown) => p),
+    restart: vi.fn(async () => ({})),
+    registerGateway: registerMqttGateway,
+    testOrion: testOrionConnection,
+  },
 }))
 
 describe('mqtt store', () => {

@@ -303,7 +303,7 @@ import { ElMessage } from 'element-plus'
 import { Refresh, Document, List, Edit, QuestionFilled } from '@element-plus/icons-vue'
 import { useDeviceStore } from '@/stores/device'
 import { useI18n } from 'vue-i18n'
-import { parameterService } from '@/services/parameter'
+import { parametersApi } from '@/api/parameters'
 import type {
   ReadParameterResponse,
   ReadMultipleParametersResponse,
@@ -377,10 +377,7 @@ async function readSingleParameter() {
   singleResult.value = null
 
   try {
-    const result = await parameterService.readSingleParameter(
-      selectedDeviceId.value,
-      singleParameter.value,
-    )
+    const result = await parametersApi.read(selectedDeviceId.value, singleParameter.value)
     singleResult.value = result
 
     if (result.parameter.is_valid && result.parameter.value !== -1) {
@@ -401,7 +398,7 @@ async function readMultipleParameters() {
   multipleResult.value = null
 
   try {
-    const result = await parameterService.readMultipleParameters(
+    const result = await parametersApi.readMultiple(
       selectedDeviceId.value,
       multipleParameters.value,
     )
@@ -433,7 +430,7 @@ async function writeParameterValue() {
   writeResult.value = null
 
   try {
-    const result = await parameterService.writeParameter(
+    const result = await parametersApi.write(
       selectedDeviceId.value,
       writeParameter.value,
       writeValue.value,

@@ -3,17 +3,12 @@ import { computed, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import i18n from '@/i18n'
 import {
-  getMqttConfig,
-  getMqttStatus,
-  patchMqttConfig,
-  restartMqttService,
-  registerMqttGateway,
-  testOrionConnection as testOrionConnectionApi,
+  mqttApi,
   type MqttConfig,
   type MqttConfigPatch,
   type MqttStatus,
   type OrionConnectionResult,
-} from '@/services/mqtt'
+} from '@/api/mqtt'
 
 export interface NormalizedOrionConnectionResult {
   ok: boolean | null
@@ -117,7 +112,7 @@ export const useMqttStore = defineStore('mqtt', () => {
     loadingConfig.value = true
     configLoadError.value = null
     try {
-      config.value = await getMqttConfig()
+      config.value = await mqttApi.getConfig()
       configLoaded.value = true
     } catch (error) {
       configLoaded.value = false
@@ -134,7 +129,7 @@ export const useMqttStore = defineStore('mqtt', () => {
     loadingStatus.value = true
     statusLoadError.value = null
     try {
-      status.value = await getMqttStatus()
+      status.value = await mqttApi.getStatus()
     } catch (error) {
       status.value = null
       statusLoadError.value = i18n.global.t('config.mqtt.loadStatusError')
@@ -161,7 +156,7 @@ export const useMqttStore = defineStore('mqtt', () => {
     testingOrion.value = true
     registrationError.value = null
     try {
-      const result = await testOrionConnectionApi()
+      const result = await mqttApi.testOrion()
       const normalizedResult = normalizeOrionConnectionResult(result)
       orionTestResult.value = normalizedResult
       return normalizedResult
@@ -181,7 +176,7 @@ export const useMqttStore = defineStore('mqtt', () => {
     registrationError.value = null
     registrationSuccess.value = null
     try {
-      const result = await registerMqttGateway()
+      const result = await mqttApi.registerGateway()
       if (result.success !== true) {
         registrationError.value =
           result.message || i18n.global.t('provision.mqttRegistration.registerError')
@@ -222,7 +217,7 @@ export const useMqttStore = defineStore('mqtt', () => {
   const saveConfig = async (payload: MqttConfigPatch) => {
     saving.value = true
     try {
-      config.value = await patchMqttConfig(payload)
+      config.value = await mqttApi.patchConfig(payload)
       restartRequired.value = true
       ElMessage.success(i18n.global.t('config.mqtt.saveSuccess'))
     } catch (error) {
@@ -236,7 +231,7 @@ export const useMqttStore = defineStore('mqtt', () => {
   const restartService = async () => {
     restarting.value = true
     try {
-      await restartMqttService()
+      await mqttApi.restart()
       restartRequired.value = false
       ElMessage.success(i18n.global.t('config.mqtt.restartRequested'))
     } catch (error) {

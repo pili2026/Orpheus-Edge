@@ -5,10 +5,10 @@ import ElementPlus from 'element-plus'
 
 // The selector runs over the real store and Wi-Fi client with only the shared
 // HTTP instance replaced; no interface is reported, so it asks for nothing more.
-vi.mock('@/services/api', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }))
+vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }))
 vi.mock('vue-router', () => ({ useRouter: () => ({ push: vi.fn() }) }))
 
-import api from '@/services/api'
+import api from '@/api/client'
 import WiFiSelector from '@/components/common/WiFiSelector.vue'
 import { useUIStore } from '@/stores/ui'
 import en from '@/i18n/locales/en'

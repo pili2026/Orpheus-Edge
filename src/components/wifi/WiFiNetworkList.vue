@@ -56,7 +56,7 @@
 <script setup lang="ts">
 import { Lock } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
-import type { SecurityType, WiFiNetwork } from '@/services/wifi'
+import type { SecurityType, WiFiNetwork } from '@/api/wifi'
 
 /** The scan list as rows to tap, for a phone; the page decides what a tap does. */
 defineProps<{

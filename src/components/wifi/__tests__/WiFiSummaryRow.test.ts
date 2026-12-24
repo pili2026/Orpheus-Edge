@@ -7,7 +7,7 @@ import WiFiSummaryRow from '@/components/wifi/WiFiSummaryRow.vue'
 import WiFiStatusCard from '@/components/wifi/WiFiStatusCard.vue'
 import { useUIStore } from '@/stores/ui'
 import { deriveWifiStatus, type WifiStatus, type WifiStatusInput } from '@/utils/wifi_status'
-import type { WiFiInterfaceInfo, WiFiStatusInfo } from '@/services/wifi'
+import type { WiFiInterfaceInfo, WiFiStatusInfo } from '@/api/wifi'
 
 // The fixtures WiFiStatusCard.test.ts and DebugNetworkPage.test.ts use, so the row is
 // held to the card on every verdict the card itself is tested on.

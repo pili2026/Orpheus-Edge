@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { deriveWifiStatus, type WifiStatusInput } from '@/utils/wifi_status'
-import type { WiFiInterfaceInfo, WiFiStatusInfo } from '@/services/wifi'
+import type { WiFiInterfaceInfo, WiFiStatusInfo } from '@/api/wifi'
 
 const WLAN0: WiFiInterfaceInfo = {
   ifname: 'wlan0',

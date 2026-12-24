@@ -25,7 +25,7 @@ const { confirm, message, axiosGet, axiosPost } = vi.hoisted(() => ({
   axiosPost: vi.fn(async (): Promise<unknown> => ({ data: { success: true } })),
 }))
 
-vi.mock('axios', () => ({ default: { get: axiosGet, post: axiosPost } }))
+vi.mock('@/api/client', () => ({ default: { get: axiosGet, post: axiosPost } }))
 vi.mock('element-plus', async () => {
   const actual = await vi.importActual<Record<string, unknown>>('element-plus')
   return { ...actual, ElMessage: message, ElMessageBox: { confirm } }
@@ -222,7 +222,9 @@ describe('SystemConfigView', () => {
         t.value.config.talos.restartTitle,
         expect.anything(),
       )
-      expect(axiosPost).toHaveBeenCalledWith('/api/provision/service/restart')
+      expect(axiosPost).toHaveBeenCalledWith('/provision/service/restart', undefined, {
+        timeout: 0,
+      })
       expect(bannerVisible(wrapper)).toBe(true)
 
       await letRestartSucceed()

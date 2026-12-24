@@ -1,10 +1,7 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  useInstanceConfigStore,
-  type InstanceConfigRequest,
-  type InstanceConfigResponse,
-} from '@/stores/instance_config'
+import { useInstanceConfigStore } from '@/stores/instance_config'
+import type { InstanceConfigRequest, InstanceConfigResponse } from '@/api/instanceConfig'
 import { scheduledLocked, scheduledNoFindings } from '@/test-utils/scheduledConstraints'
 
 // ==================== The store keeps Talos's time-window limits ====================
@@ -17,7 +14,7 @@ const { axiosGet, axiosPut } = vi.hoisted(() => ({
   axiosGet: vi.fn<(url: string) => Promise<{ data: unknown }>>(),
   axiosPut: vi.fn<(url: string, body: unknown) => Promise<{ data: unknown }>>(),
 }))
-vi.mock('axios', () => ({ default: { get: axiosGet, put: axiosPut } }))
+vi.mock('@/api/client', () => ({ default: { get: axiosGet, put: axiosPut } }))
 vi.mock('element-plus', () => ({ ElMessage: { error: vi.fn(), success: vi.fn() } }))
 
 /** A Talos response with INV1 slave 1 carrying the given windows. */
@@ -77,7 +74,7 @@ describe('instance_config store: scheduled_constraints across a save', () => {
     await store.updateInstance('INV1', '1', body)
 
     expect(axiosPut).toHaveBeenCalledTimes(1)
-    expect(axiosPut.mock.calls[0]![0]).toBe('/api/config/instance/INV1/1')
+    expect(axiosPut.mock.calls[0]![0]).toBe('/config/instance/INV1/1')
     expect(axiosPut.mock.calls[0]![1]).toStrictEqual(body)
     // No refetch: the PUT response is the new config, and its windows are kept.
     expect(axiosGet).toHaveBeenCalledTimes(1)

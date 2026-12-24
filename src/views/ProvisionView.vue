@@ -431,7 +431,7 @@ import {
   RefreshLeft,
   Loading,
 } from '@element-plus/icons-vue'
-import { provisionService } from '@/services/provision'
+import { provisionApi } from '@/api/provision'
 import { useMqttStore } from '@/stores/mqtt'
 import { useI18n } from 'vue-i18n'
 import type { ProvisionCurrentConfig, ProvisionSetConfigResult } from '@/types/provision'
@@ -600,7 +600,7 @@ const loadCurrentConfig = async () => {
   loadError.value = null
 
   try {
-    const config = await provisionService.getCurrentConfig()
+    const config = await provisionApi.getConfig()
     currentConfig.value = config
 
     // Update form data
@@ -631,7 +631,7 @@ const handleSaveConfig = async () => {
   saving.value = true
 
   try {
-    const result: ProvisionSetConfigResult = await provisionService.setConfig(
+    const result: ProvisionSetConfigResult = await provisionApi.setConfig(
       formData.value.hostname,
       formData.value.reverse_port,
     )
@@ -701,7 +701,7 @@ const handleConfirmReboot = async () => {
   rebooting.value = true
 
   try {
-    const result = await provisionService.triggerReboot()
+    const result = await provisionApi.reboot()
 
     if (result.success) {
       ElMessage.success({
@@ -761,7 +761,7 @@ const checkSystemHealth = async () => {
 
   try {
     // Try to get current config as a health check
-    const config = await provisionService.getCurrentConfig()
+    const config = await provisionApi.getConfig()
 
     if (config) {
       // System is back online

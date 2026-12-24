@@ -323,12 +323,7 @@ import {
   type SentRequest,
   type Tier,
 } from '@/views/debug/connectOwnership'
-import type {
-  WiFiInterfaceInfo,
-  WiFiNetwork,
-  SecurityType,
-  WiFiConnectRequest,
-} from '@/services/wifi'
+import type { WiFiInterfaceInfo, WiFiNetwork, SecurityType, WiFiConnectRequest } from '@/api/wifi'
 
 const { t } = useI18n()
 const wifi = useWiFiStore()

@@ -5,7 +5,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import ModbusConfigView from '@/views/config/ModbusConfigView.vue'
 import i18n from '@/i18n'
 import { useUIStore } from '@/stores/ui'
-import type { ModbusDevice } from '@/stores/modbus_config'
+import type { ModbusDevice } from '@/api/modbusConfig'
 import { installMatchMedia, type MatchMediaStub } from '@/test-utils/matchMedia'
 import { STUBS, DIRECTIVES, DeviceDialogStub, BackupDialogStub } from './configViewHarness'
 
@@ -22,7 +22,7 @@ const { confirm, message, axiosGet, axiosPost } = vi.hoisted(() => ({
   axiosPost: vi.fn(async (): Promise<unknown> => ({ data: { success: true } })),
 }))
 
-vi.mock('axios', () => ({ default: { get: axiosGet, post: axiosPost } }))
+vi.mock('@/api/client', () => ({ default: { get: axiosGet, post: axiosPost } }))
 vi.mock('element-plus', async () => {
   const actual = await vi.importActual<Record<string, unknown>>('element-plus')
   return { ...actual, ElMessage: message, ElMessageBox: { confirm } }

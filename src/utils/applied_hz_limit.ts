@@ -9,7 +9,7 @@
  * for it.
  */
 
-import type { ConstraintConfigRequest, InstanceConfigInfo } from '@/stores/instance_config'
+import type { ConstraintConfigRequest, InstanceConfigInfo } from '@/api/instanceConfig'
 
 /** The register the base limits edit; its range is in Hz. */
 const HZ_TARGET = 'RW_HZ'

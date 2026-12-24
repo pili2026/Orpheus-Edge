@@ -1,33 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import axios from 'axios'
-
-export interface PinMappingModelInfo {
-  model: string
-  has_override: boolean
-  source: 'override' | 'template'
-}
-
-export interface PinEntry {
-  name?: string
-  formula?: number[]
-  type?: string
-  unit?: string
-  precision?: number
-  remark?: string
-}
-
-export interface PinMappingConfig {
-  driver_model: string
-  mapping_name: string
-  description?: string
-  pin_mappings: Record<string, PinEntry>
-  metadata?: {
-    generation: number
-    checksum?: string
-    last_modified?: string
-  }
-}
+import { pinMappingApi, type PinMappingConfig, type PinMappingModelInfo } from '@/api/pinMapping'
 
 export const usePinMappingStore = defineStore('pinMapping', () => {
   const models = ref<PinMappingModelInfo[]>([])
@@ -40,7 +13,7 @@ export const usePinMappingStore = defineStore('pinMapping', () => {
   const fetchModels = async () => {
     isLoading.value = true
     try {
-      const { data } = await axios.get('/api/config/pin_mapping')
+      const data = await pinMappingApi.list()
       models.value = data.models
     } finally {
       isLoading.value = false
@@ -50,7 +23,7 @@ export const usePinMappingStore = defineStore('pinMapping', () => {
   const fetchPinMapping = async (model: string) => {
     isLoading.value = true
     try {
-      const { data } = await axios.get(`/api/config/pin_mapping/${model}`)
+      const data = await pinMappingApi.getByModel(model)
       currentConfig.value = data.config
       currentModel.value = model
       currentSource.value = data.source
@@ -62,8 +35,8 @@ export const usePinMappingStore = defineStore('pinMapping', () => {
   const fetchTemplate = async (model: string) => {
     isLoading.value = true
     try {
-      const { data } = await axios.get(`/api/config/pin_mapping/${model}/template`)
-      return data.config as PinMappingConfig
+      const { config } = await pinMappingApi.getTemplate(model)
+      return config
     } finally {
       isLoading.value = false
     }

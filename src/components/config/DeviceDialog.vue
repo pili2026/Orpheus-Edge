@@ -196,8 +196,8 @@ import { useI18n } from 'vue-i18n'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { Document, ArrowDown, ArrowUp, WarningFilled } from '@element-plus/icons-vue'
 import { useConfigStore } from '@/stores/modbus_config'
-import type { ModbusDevice } from '@/stores/modbus_config'
-import axios from 'axios'
+import type { ModbusDevice } from '@/api/modbusConfig'
+import { modbusDriversApi } from '@/api/modbusDrivers'
 
 // ===== Props & Emits =====
 interface Props {
@@ -308,8 +308,8 @@ const rules = computed<FormRules>(() => ({
 
 const fetchDrivers = async () => {
   try {
-    const response = await axios.get('/api/config/modbus_drivers')
-    availableDrivers.value = response.data.drivers
+    const response = await modbusDriversApi.list()
+    availableDrivers.value = response.drivers
   } catch (error) {
     console.error('Failed to fetch drivers:', error)
     ElMessage.error(t('config.device.loadDriversFailed'))

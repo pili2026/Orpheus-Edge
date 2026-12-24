@@ -169,7 +169,7 @@ import {
   RefreshLeft,
 } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import axios from 'axios'
+import { devicesApi } from '@/api/devices'
 import DeviceCard from '@/components/DeviceCard.vue'
 import { useDashboard } from '@/composables/useDashboard'
 
@@ -441,7 +441,7 @@ const handleRefresh = async () => {
   lastRefreshTime.value = now
 
   try {
-    await axios.post('/api/devices/refresh')
+    await devicesApi.refresh()
     ElMessage.success(t('dashboard.refreshed'))
   } catch (error: any) {
     console.error('[Dashboard] Refresh failed:', error)

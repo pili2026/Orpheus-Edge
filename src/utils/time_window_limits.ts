@@ -10,7 +10,7 @@ import type {
   ScheduledConstraintFindingInfo,
   ScheduledConstraintsInfo,
   ScheduledConstraintWindowInfo,
-} from '@/stores/instance_config'
+} from '@/api/instanceConfig'
 
 // The known values live here, not in the store module: a spec that mocks the store
 // must not lose them, and this module stays free of Pinia at runtime.

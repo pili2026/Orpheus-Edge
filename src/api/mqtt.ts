@@ -1,4 +1,4 @@
-import api from '@/services/api'
+import api from '@/api/client'
 
 export interface MqttConfig {
   enabled: boolean
@@ -61,12 +61,28 @@ export interface RegisterGatewayResult {
   restart_required?: boolean
 }
 
-export const getMqttConfig = async () => (await api.get<MqttConfig>('/mqtt/config')).data
-export const patchMqttConfig = async (payload: MqttConfigPatch) =>
-  (await api.patch<MqttConfig>('/mqtt/config', payload)).data
-export const getMqttStatus = async () => (await api.get<MqttStatus>('/mqtt/status')).data
-export const restartMqttService = async () => api.post('/mqtt/restart')
-export const testOrionConnection = async () =>
-  (await api.post<OrionConnectionResult>('/mqtt/test-orion')).data
-export const registerMqttGateway = async () =>
-  (await api.post<RegisterGatewayResult>('/mqtt/register-gateway')).data
+export const mqttApi = {
+  async getConfig(): Promise<MqttConfig> {
+    return (await api.get<MqttConfig>('/mqtt/config')).data
+  },
+
+  async patchConfig(payload: MqttConfigPatch): Promise<MqttConfig> {
+    return (await api.patch<MqttConfig>('/mqtt/config', payload)).data
+  },
+
+  async getStatus(): Promise<MqttStatus> {
+    return (await api.get<MqttStatus>('/mqtt/status')).data
+  },
+
+  async restart(): Promise<void> {
+    await api.post('/mqtt/restart')
+  },
+
+  async testOrion(): Promise<OrionConnectionResult> {
+    return (await api.post<OrionConnectionResult>('/mqtt/test-orion')).data
+  },
+
+  async registerGateway(): Promise<RegisterGatewayResult> {
+    return (await api.post<RegisterGatewayResult>('/mqtt/register-gateway')).data
+  },
+}

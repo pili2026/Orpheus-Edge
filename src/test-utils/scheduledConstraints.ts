@@ -13,7 +13,7 @@ import type {
   ScheduledConstraintFindingInfo,
   ScheduledConstraintsInfo,
   ScheduledConstraintWindowInfo,
-} from '@/stores/instance_config'
+} from '@/api/instanceConfig'
 import type {
   ScheduledConstraintProblem,
   ScheduledConstraintsState,

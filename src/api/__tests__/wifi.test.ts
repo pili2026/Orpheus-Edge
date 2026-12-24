@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 // uses, in the style of the MQTT service test. Other parts of the tree call a
 // bare HTTP library with literal full paths; that is not this file's
 // convention, so those tests are not this test's model.
-vi.mock('@/services/api', () => ({
+vi.mock('@/api/client', () => ({
   default: {
     get: vi.fn(async () => ({
       data: {
@@ -21,8 +21,8 @@ vi.mock('@/services/api', () => ({
 }))
 
 import { AxiosError, AxiosHeaders } from 'axios'
-import api from '@/services/api'
-import { assertBodyStatusSucceeded, wifiApi } from '@/services/wifi'
+import api from '@/api/client'
+import { assertBodyStatusSucceeded, wifiApi } from '@/api/wifi'
 
 const getMock = vi.mocked(api.get)
 const postMock = vi.mocked(api.post)

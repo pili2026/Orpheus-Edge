@@ -6,6 +6,14 @@ import axios, { AxiosError } from 'axios'
 import type { AxiosInstance, InternalAxiosRequestConfig } from 'axios'
 import type { ApiResponse } from '@/types'
 
+declare module 'axios' {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- must repeat axios's type parameter
+  interface AxiosRequestConfig<D> {
+    /** For a request that is expected to fail, such as a poll while Talos restarts. It still rejects. */
+    skipErrorLog?: boolean
+  }
+}
+
 // Create axios instance
 const api: AxiosInstance = axios.create({
   baseURL: '/api', // Use relative path; automatically resolves to current page host
@@ -37,6 +45,8 @@ api.interceptors.response.use(
     return response
   },
   (error: AxiosError<ApiResponse>) => {
+    if (error.config?.skipErrorLog) return Promise.reject(error)
+
     // Unified error handling
     if (error.response) {
       // Server returned an error status code

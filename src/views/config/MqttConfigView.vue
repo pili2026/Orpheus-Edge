@@ -154,7 +154,7 @@ import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useMqttStore } from '@/stores/mqtt'
-import type { MqttConfig, MqttConfigPatch } from '@/services/mqtt'
+import type { MqttConfig, MqttConfigPatch } from '@/api/mqtt'
 
 const mqttStore = useMqttStore()
 const route = useRoute()

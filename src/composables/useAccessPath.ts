@@ -11,8 +11,8 @@
  * opens at once and never reflects a lookup that resolved after the question
  * was asked.
  */
-import { wifiApi } from '@/services/wifi'
-import { provisionService } from '@/services/provision'
+import { wifiApi } from '@/api/wifi'
+import { provisionApi } from '@/api/provision'
 
 export type AccessKind = 'wifi-ip' | 'other-ip' | 'ip-unknown' | 'hostname'
 
@@ -45,7 +45,7 @@ let prefetchInFlight: Promise<void> | null = null
 export const prefetchHostname = (): void => {
   try {
     if (cachedHostname !== null || prefetchInFlight !== null) return
-    prefetchInFlight = provisionService.getCurrentConfig().then(
+    prefetchInFlight = provisionApi.getConfig().then(
       (config) => {
         if (typeof config?.hostname === 'string') cachedHostname = config.hostname
         prefetchInFlight = null

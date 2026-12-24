@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
-import type { ModbusConfig } from '../../src/stores/modbus_config'
-import type { InstanceConfigResponse } from '../../src/stores/instance_config'
-import type { PinMappingModelInfo } from '../../src/stores/pin_mapping'
+import type { ModbusConfig } from '../../src/api/modbusConfig'
+import type { InstanceConfigResponse } from '../../src/api/instanceConfig'
+import type { PinMappingModelInfo } from '../../src/api/pinMapping'
 import { scheduledHasFindings, scheduledLocked } from '../../src/test-utils/scheduledConstraints'
 
 // Settings endpoints that /config/modbus and /config/instance read, for e2e runs without

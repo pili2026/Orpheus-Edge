@@ -111,7 +111,7 @@ import { useRouter } from 'vue-router'
 
 import { useI18n } from 'vue-i18n'
 import { useWiFiStore } from '@/stores/wifi'
-import type { WiFiInterfaceInfo } from '@/services/wifi'
+import type { WiFiInterfaceInfo } from '@/api/wifi'
 
 const { t } = useI18n()
 const router = useRouter()

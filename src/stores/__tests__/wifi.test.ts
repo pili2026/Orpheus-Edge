@@ -4,11 +4,11 @@ import { AxiosError } from 'axios'
 
 // The store runs over the real Wi-Fi API client with only the shared HTTP
 // instance replaced, so a rejection reaches it exactly as axios delivers one.
-vi.mock('@/services/api', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }))
+vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }))
 
-import api from '@/services/api'
+import api from '@/api/client'
 import { useWiFiStore } from '@/stores/wifi'
-import type { WiFiConnectRequest } from '@/services/wifi'
+import type { WiFiConnectRequest } from '@/api/wifi'
 
 const getMock = vi.mocked(api.get)
 const postMock = vi.mocked(api.post)

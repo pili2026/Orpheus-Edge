@@ -1,56 +1,21 @@
 import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { ElMessage } from 'element-plus'
-import axios from 'axios'
 import i18n from '@/i18n'
-
-// ===== Type Definitions =====
-
-export interface ConfigMetadata {
-  generation: number
-  source: string
-  last_modified: string
-  last_modified_by: string
-  checksum: string
-  applied_at: string | null
-  cloud_sync_id: string | null
-}
-
-export interface ModbusBus {
-  name: string
-  port: string
-  baudrate: number
-  timeout: number
-}
-
-export interface ModbusDevice {
-  model: string
-  type: string
-  model_file: string
-  slave_id: number
-  bus: string
-  modes: Record<string, unknown>
-}
-
-export interface ModbusConfig {
-  metadata: ConfigMetadata
-  buses: Record<string, ModbusBus>
-  devices: ModbusDevice[]
-}
+import { isAxiosError } from '@/api/errors'
+import { modbusConfigApi, type ModbusConfig, type ModbusDevice } from '@/api/modbusConfig'
 
 // ===== Internal Helpers =====
 
 type ApiErrorResponse = { detail?: string }
 
 const getErrorMessage = (err: unknown, fallback: string): string => {
-  if (axios.isAxiosError<ApiErrorResponse>(err)) {
+  if (isAxiosError<ApiErrorResponse>(err)) {
     const detail = err.response?.data?.detail
     return typeof detail === 'string' && detail.trim() ? detail : fallback
   }
   return fallback
 }
-
-const makeHeaders = (userEmail?: string) => (userEmail ? { 'X-User-Email': userEmail } : {})
 
 // ===== Store =====
 
@@ -71,9 +36,6 @@ export const useConfigStore = defineStore('config', () => {
     })),
   )
 
-  // ===== API Base URL =====
-  const API_BASE = '/api/config/modbus'
-
   // ===== Small wrapper to unify loading/error behavior =====
   const withLoading = async <T>(fn: () => Promise<T>): Promise<T> => {
     isLoading.value = true
@@ -93,9 +55,9 @@ export const useConfigStore = defineStore('config', () => {
   const fetchConfig = async () =>
     withLoading(async () => {
       try {
-        const response = await axios.get<ModbusConfig>(API_BASE)
-        config.value = response.data
-        console.log('[ConfigStore] Config loaded:', response.data)
+        const data = await modbusConfigApi.get()
+        config.value = data
+        console.log('[ConfigStore] Config loaded:', data)
       } catch (err: unknown) {
         const msg = getErrorMessage(err, i18n.global.t('config.common.loadFailed'))
         error.value = msg
@@ -114,8 +76,7 @@ export const useConfigStore = defineStore('config', () => {
   ) =>
     withLoading(async () => {
       try {
-        const headers = makeHeaders(userEmail)
-        await axios.post(`${API_BASE}/buses/${name}`, bus, { headers })
+        await modbusConfigApi.saveBus(name, bus, userEmail)
 
         ElMessage.success(i18n.global.t('config.bus.saveSuccess'))
         await fetchConfig()
@@ -132,8 +93,7 @@ export const useConfigStore = defineStore('config', () => {
   const deleteBus = async (name: string, userEmail?: string) =>
     withLoading(async () => {
       try {
-        const headers = makeHeaders(userEmail)
-        await axios.delete(`${API_BASE}/buses/${name}`, { headers })
+        await modbusConfigApi.deleteBus(name, userEmail)
 
         ElMessage.success(i18n.global.t('config.bus.deleteSuccess'))
         await fetchConfig()
@@ -150,8 +110,7 @@ export const useConfigStore = defineStore('config', () => {
   const createOrUpdateDevice = async (device: ModbusDevice, userEmail?: string) =>
     withLoading(async () => {
       try {
-        const headers = makeHeaders(userEmail)
-        await axios.post(`${API_BASE}/devices`, device, { headers })
+        await modbusConfigApi.saveDevice(device, userEmail)
 
         ElMessage.success(i18n.global.t('config.device.saveSuccess'))
         await fetchConfig()
@@ -168,8 +127,7 @@ export const useConfigStore = defineStore('config', () => {
   const deleteDevice = async (model: string, slaveId: number, userEmail?: string) =>
     withLoading(async () => {
       try {
-        const headers = makeHeaders(userEmail)
-        await axios.delete(`${API_BASE}/devices/${model}/${slaveId}`, { headers })
+        await modbusConfigApi.deleteDevice(model, slaveId, userEmail)
 
         ElMessage.success(i18n.global.t('config.device.deleteSuccess'))
         await fetchConfig()

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { appliedHzLimit, fallbackHzLimit } from '@/utils/applied_hz_limit'
-import type { InstanceConfigInfo } from '@/stores/instance_config'
+import type { InstanceConfigInfo } from '@/api/instanceConfig'
 
 // Talos: own limit; else the model default only when use_default_constraints is
 // true (absent = true); else no limit, and no floor beneath it.

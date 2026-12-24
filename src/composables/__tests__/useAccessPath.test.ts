@@ -2,10 +2,10 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 // The composable runs over the real Wi-Fi and provision clients with only the
 // shared HTTP instance replaced, so these tests see the requests it issues.
-vi.mock('@/services/api', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }))
+vi.mock('@/api/client', () => ({ default: { get: vi.fn(), post: vi.fn(), delete: vi.fn() } }))
 
 type Composable = typeof import('@/composables/useAccessPath')
-type Api = typeof import('@/services/api')
+type Api = typeof import('@/api/client')
 type AccessPath = import('@/composables/useAccessPath').AccessPath
 
 let mod: Composable
@@ -52,7 +52,7 @@ const prefetched = async (hostname: string) => {
 beforeEach(async () => {
   // The hostname cache is module state; every test starts from an empty one.
   vi.resetModules()
-  const api: Api = await import('@/services/api')
+  const api: Api = await import('@/api/client')
   getMock = vi.mocked(api.default.get) as unknown as ReturnType<typeof vi.fn>
   getMock.mockReset()
   mod = await import('@/composables/useAccessPath')

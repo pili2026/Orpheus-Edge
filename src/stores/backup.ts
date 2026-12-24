@@ -1,44 +1,17 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
-import axios from 'axios'
 import { ElMessage } from 'element-plus'
 import i18n from '@/i18n'
+import { backupsApi, type BackupDetail, type BackupInfo } from '@/api/backups'
+import { isAxiosError } from '@/api/errors'
 import type { ConfigType } from '@/types/config'
-
-export type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
-export type JsonObject = { [key: string]: Json }
-
-export interface BackupInfo {
-  filename: string
-  generation: number | null
-  created_at: string
-  size_bytes: number
-}
-
-export interface BackupDetail {
-  filename: string
-  metadata: JsonObject
-  content: JsonObject
-}
-
-type BackupDetailResponse = {
-  status: string
-  filename: string
-  metadata: JsonObject
-  content: JsonObject
-}
-
-type BackupListResponse = {
-  backups: BackupInfo[]
-  total: number
-}
 
 type ApiErrorBody = {
   detail?: string
 }
 
 const getErrorMessage = (err: unknown, fallback: string): string => {
-  if (axios.isAxiosError(err)) {
+  if (isAxiosError(err)) {
     const data = err.response?.data as ApiErrorBody | undefined
     if (data?.detail && typeof data.detail === 'string') return data.detail
     return fallback
@@ -52,8 +25,6 @@ const normalizeError = (err: unknown, fallback: string): Error => {
   return err instanceof Error ? err : new Error(msg)
 }
 
-const buildQuery = (model?: string) => (model ? `?model=${encodeURIComponent(model)}` : '')
-
 export const useBackupStore = defineStore('backup', () => {
   const backups = ref<BackupInfo[]>([])
   const total = ref(0)
@@ -62,23 +33,14 @@ export const useBackupStore = defineStore('backup', () => {
   const isLoading = ref(false)
   const isLoadingDetail = ref(false)
 
-  const backupsUrl = (t: ConfigType, model?: string) =>
-    `/api/config/backups/${t}${buildQuery(model)}`
-
-  const backupDetailUrl = (t: ConfigType, f: string, model?: string) =>
-    `/api/config/backups/${t}/${encodeURIComponent(f)}${buildQuery(model)}`
-
-  const restoreUrl = (t: ConfigType, f: string, model?: string) =>
-    `/api/config/backups/${t}/${encodeURIComponent(f)}/restore${buildQuery(model)}`
-
   let detailReqSeq = 0
 
   const fetchBackups = async (configType: ConfigType, model?: string) => {
     isLoading.value = true
     try {
-      const resp = await axios.get<BackupListResponse>(backupsUrl(configType, model))
-      backups.value = resp.data.backups
-      total.value = resp.data.total
+      const resp = await backupsApi.list(configType, model)
+      backups.value = resp.backups
+      total.value = resp.total
     } catch (err: unknown) {
       console.error(`Failed to fetch backups for ${configType}:`, err)
       const msg = getErrorMessage(err, i18n.global.t('config.backup.loadListFailed'))
@@ -94,16 +56,14 @@ export const useBackupStore = defineStore('backup', () => {
     const seq = ++detailReqSeq
 
     try {
-      const resp = await axios.get<BackupDetailResponse>(
-        backupDetailUrl(configType, filename, model),
-      )
+      const resp = await backupsApi.getDetail(configType, filename, model)
 
       if (seq !== detailReqSeq) return
 
       currentDetail.value = {
-        filename: resp.data.filename,
-        metadata: resp.data.metadata,
-        content: resp.data.content,
+        filename: resp.filename,
+        metadata: resp.metadata,
+        content: resp.content,
       }
     } catch (err: unknown) {
       if (seq !== detailReqSeq) return
@@ -121,7 +81,7 @@ export const useBackupStore = defineStore('backup', () => {
   const restoreBackup = async (configType: ConfigType, filename: string, model?: string) => {
     isLoading.value = true
     try {
-      await axios.post(restoreUrl(configType, filename, model))
+      await backupsApi.restore(configType, filename, model)
       ElMessage.success(i18n.global.t('config.backup.restoreDone'))
       await fetchBackups(configType, model)
     } catch (err: unknown) {

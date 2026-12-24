@@ -5,8 +5,9 @@ import { createPinia, setActivePinia } from 'pinia'
 import InstanceConfigView from '@/views/config/InstanceConfigView.vue'
 import i18n from '@/i18n'
 import { useRestartStore } from '@/stores/restart'
-import type { DriverModelInfo, InstanceConfigResponse } from '@/stores/instance_config'
-import type { PinMappingModelInfo } from '@/stores/pin_mapping'
+import type { DriverModelInfo } from '@/stores/instance_config'
+import type { InstanceConfigResponse } from '@/api/instanceConfig'
+import type { PinMappingModelInfo } from '@/api/pinMapping'
 import {
   STUBS,
   DIRECTIVES,
@@ -42,7 +43,7 @@ const { confirm, message, axiosGet, axiosPost } = vi.hoisted(() => ({
   axiosPost: vi.fn(async (): Promise<unknown> => ({ data: { success: true } })),
 }))
 
-vi.mock('axios', () => ({ default: { get: axiosGet, post: axiosPost } }))
+vi.mock('@/api/client', () => ({ default: { get: axiosGet, post: axiosPost } }))
 vi.mock('element-plus', async () => {
   const actual = await vi.importActual<Record<string, unknown>>('element-plus')
   return { ...actual, ElMessage: message, ElMessageBox: { confirm } }
@@ -348,7 +349,9 @@ describe('InstanceConfigView', () => {
         t.value.config.talos.restartTitle,
         expect.anything(),
       )
-      expect(axiosPost).toHaveBeenCalledWith('/api/provision/service/restart')
+      expect(axiosPost).toHaveBeenCalledWith('/provision/service/restart', undefined, {
+        timeout: 0,
+      })
       expect(bannerVisible(wrapper)).toBe(true)
 
       await letRestartSucceed()

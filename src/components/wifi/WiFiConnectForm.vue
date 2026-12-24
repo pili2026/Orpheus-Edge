@@ -56,7 +56,7 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import type { WiFiNetwork } from '@/services/wifi'
+import type { WiFiNetwork } from '@/api/wifi'
 
 /**
  * The connect form, presentational: the page owns its state, its checks and the
