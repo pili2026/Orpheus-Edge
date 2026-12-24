@@ -571,6 +571,8 @@ watch(isConnected, (connected) => {
 
   .inverter-item {
     display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
     align-items: center;
     justify-content: space-between;
     padding: 12px;
@@ -598,6 +600,7 @@ watch(isConnected, (connected) => {
     .inverter-input-group,
     .inverter-button-group {
       display: flex;
+      flex-wrap: wrap;
       gap: 12px;
       align-items: center;
     }

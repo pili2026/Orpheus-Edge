@@ -362,6 +362,7 @@ import {
   Upload,
 } from '@element-plus/icons-vue'
 import { ElMessage, type FormInstance } from 'element-plus'
+import { useDeviceTypeLabel } from '@/composables/useDeviceTypeLabel'
 import { useUIStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/modbus_config'
 import type { ModbusDevice, ModbusBus } from '@/api/modbusConfig'
@@ -380,6 +381,7 @@ type TagType = 'success' | 'info' | 'warning' | 'danger' | ''
 
 // ===== Stores =====
 const { t } = useI18n()
+const { getDeviceTypeLabel } = useDeviceTypeLabel()
 const { locale } = storeToRefs(useUIStore())
 const configStore = useConfigStore()
 const configIOStore = useConfigIOStore()
@@ -567,24 +569,6 @@ const getModeString = (modes: Record<string, unknown> | undefined, key: string):
   return typeof v === 'string' && v.trim() ? v : '-'
 }
 
-const getDeviceTypeLabel = (type: string): string => {
-  const m: Record<string, string> = {
-    vfd: t('config.device.types.vfd'),
-    inverter: t('config.device.types.vfd'),
-    power_meter: t('config.device.types.powerMeter'),
-    powerMeter: t('config.device.types.powerMeter'),
-    analog_input: t('config.device.types.analogInput'),
-    analogInput: t('config.device.types.analogInput'),
-    sensor: t('config.device.types.sensor'),
-    other: t('config.device.types.other'),
-    di_module: 'DI',
-    ai_module: 'AI',
-    io_module: 'IO',
-    panel_meter: t('config.device.types.panel_meter'),
-  }
-  return m[type] ?? type
-}
-
 const getDeviceTypeColor = (type: string): TagType => {
   const colorMap: Record<string, TagType> = {
     vfd: 'warning',
@@ -623,11 +607,13 @@ const getDeviceTypeColor = (type: string): TagType => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 20px;
 }
 .header-left {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }
@@ -640,6 +626,10 @@ const getDeviceTypeColor = (type: string): TagType => {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+/* The gap spaces the buttons; Element Plus's own margin would indent a wrapped row. */
+.header-right .el-button + .el-button {
+  margin-left: 0;
 }
 .metadata-card {
   margin-bottom: 20px;
@@ -674,17 +664,6 @@ const getDeviceTypeColor = (type: string): TagType => {
 }
 .tab-header {
   margin-bottom: 16px;
-}
-@media (max-width: 768px) {
-  .config-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-  .header-right {
-    width: 100%;
-    flex-wrap: wrap;
-  }
 }
 .restarting-content {
   display: flex;

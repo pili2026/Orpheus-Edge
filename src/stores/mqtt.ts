@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import i18n from '@/i18n'
+import { isAxiosError } from '@/api/errors'
 import {
   mqttApi,
   type MqttConfig,
@@ -16,6 +17,18 @@ export interface NormalizedOrionConnectionResult {
   reachable: boolean | null
   message: string
   latency_ms: number | null
+}
+
+/**
+ * The answer inside a refused cloud test. Talos refuses with 400 or 502 and still sends the result
+ * as the body (`test_orion_connection` in its mqtt_api_service.py). Null when the failure
+ * carries no such answer: a timeout, no connection, another error.
+ */
+function refusedCloudTestAnswer(error: unknown): OrionConnectionResult | null {
+  if (!isAxiosError<OrionConnectionResult>(error)) return null
+  const { status, data } = error.response ?? {}
+  if (status !== 400 && status !== 502) return null
+  return typeof data?.message === 'string' && data.message.trim() ? data : null
 }
 
 export const useMqttStore = defineStore('mqtt', () => {
@@ -161,10 +174,15 @@ export const useMqttStore = defineStore('mqtt', () => {
       orionTestResult.value = normalizedResult
       return normalizedResult
     } catch (error) {
-      orionTestResult.value = normalizeOrionConnectionFailure(
-        i18n.global.t('provision.mqttRegistration.testError'),
-      )
-      registrationError.value = i18n.global.t('provision.mqttRegistration.testError')
+      const refusal = refusedCloudTestAnswer(error)
+      if (refusal) {
+        orionTestResult.value = normalizeOrionConnectionFailure(refusal.message?.trim())
+      } else {
+        orionTestResult.value = normalizeOrionConnectionFailure(
+          i18n.global.t('provision.mqttRegistration.testError'),
+        )
+        registrationError.value = i18n.global.t('provision.mqttRegistration.testError')
+      }
       throw error
     } finally {
       testingOrion.value = false

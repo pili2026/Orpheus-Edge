@@ -1,5 +1,5 @@
 import { mount, flushPromises, enableAutoUnmount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import SystemConfigView from '@/views/config/SystemConfigView.vue'
@@ -12,6 +12,17 @@ import {
   buttonByText,
   headerRestartButton,
 } from './configViewHarness'
+import { installMatchMedia, type MatchMediaStub } from '@/test-utils/matchMedia'
+
+// The view places its form labels by useBreakpoint, which needs matchMedia.
+// Every test here runs at a laptop width.
+let media: MatchMediaStub
+beforeAll(() => {
+  media = installMatchMedia(1366)
+})
+afterAll(() => {
+  media.uninstall()
+})
 
 // ==================== Restart banner wiring ====================
 //

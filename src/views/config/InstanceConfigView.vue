@@ -897,10 +897,13 @@ onMounted(async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 20px;
 }
 .header-left {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
 }
@@ -911,7 +914,12 @@ onMounted(async () => {
 }
 .header-right {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
+}
+/* The gap spaces the buttons; Element Plus's own margin would indent a wrapped row. */
+.header-right .el-button + .el-button {
+  margin-left: 0;
 }
 .metadata-card {
   margin-bottom: 20px;
@@ -985,16 +993,5 @@ onMounted(async () => {
 }
 .restarting-content :deep(.el-progress) {
   width: 100%;
-}
-@media (max-width: 768px) {
-  .config-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
-  }
-  .header-right {
-    width: 100%;
-    flex-wrap: wrap;
-  }
 }
 </style>

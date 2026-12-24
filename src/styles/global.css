@@ -3,8 +3,24 @@
  * rule here with the same specificity as an Element Plus rule wins deterministically.
  */
 
+/* System fonts only, so nothing is downloaded. Element Plus reads the variable. */
+:root {
+  --el-font-family:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'PingFang TC', 'Microsoft JhengHei',
+    'Noto Sans TC', sans-serif;
+}
+
 body {
   margin: 0;
+  font-family: var(--el-font-family);
+}
+
+/* Browsers give form controls a font of their own. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 /* A fixed dialog width never pushes past the viewport; 16px gutter on each side. */

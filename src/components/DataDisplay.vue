@@ -53,16 +53,16 @@
     <template v-if="hasData" #footer>
       <div class="data-footer">
         <el-space wrap>
-          <el-tag size="small">
+          <el-tag size="small" class="icon-tag">
             <el-icon><InfoFilled /></el-icon>
             {{ t('dataDisplay.parameterCount') }}: {{ paramCount }}
           </el-tag>
-          <el-tag size="small" type="success">
+          <el-tag size="small" type="success" class="icon-tag">
             <el-icon><Clock /></el-icon>
             {{ t('dataDisplay.updateRate') }}: {{ updateRate }}
             {{ t('dataDisplay.updateRateUnit') }}
           </el-tag>
-          <el-tag size="small" :type="freshnessType">
+          <el-tag size="small" :type="freshnessType" class="icon-tag">
             <el-icon><Select /></el-icon>
             {{ t('dataDisplay.dataFreshness') }}: {{ freshnessText }}
           </el-tag>
@@ -406,3 +406,5 @@ function handleRefresh() {
   }
 }
 </style>
+
+<style scoped src="@/styles/iconTag.css"></style>

@@ -207,6 +207,18 @@ export async function serveWifiPage(page: Page) {
   )
 }
 
+/** On a phone the configured networks sit in a collapse that starts closed; this opens it. */
+export async function showConfiguredNetworks(page: Page) {
+  if (page.viewportSize()!.width >= 768) return
+  await page.locator('.configured-collapse .el-collapse-item__header').click()
+}
+
+/** On a phone the status card is behind the summary row; this opens it. */
+export async function showWifiDetails(page: Page) {
+  if (page.viewportSize()!.width >= 768) return
+  await page.locator('.wifi-summary-row').click()
+}
+
 /** POST /wifi/connect to LONG_SSID, refused: a definite rejection, with Talos's reason. */
 export const connectRejectedResponse: WiFiConnectResponse = {
   interface: 'wlan0',

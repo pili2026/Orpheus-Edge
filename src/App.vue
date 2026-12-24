@@ -84,13 +84,13 @@
               :type="isConnected ? 'success' : 'danger'"
               size="small"
               effect="plain"
-              class="connection-status"
+              class="connection-status icon-tag"
               :class="{ 'is-icon-only': isXs }"
               :title="isXs ? connectionLabel : undefined"
               :aria-label="isXs ? connectionLabel : undefined"
               :role="isXs ? 'img' : undefined"
             >
-              <el-icon class="status-icon">
+              <el-icon>
                 <component :is="isConnected ? CircleCheck : CircleClose" />
               </el-icon>
               <template v-if="!isXs">{{ connectionLabel }}</template>
@@ -373,12 +373,8 @@ onUnmounted(() => {
 }
 
 .connection-status {
-  padding: 4px 12px;
-}
-
-.status-icon {
-  margin-right: 4px;
-  vertical-align: middle;
+  flex-shrink: 0;
+  padding: 0 8px;
 }
 
 /* xs header: hamburger + truncating title on the left, icon-only controls on the right */
@@ -405,11 +401,7 @@ onUnmounted(() => {
 }
 
 .connection-status.is-icon-only {
-  padding: 4px 6px;
-}
-
-.connection-status.is-icon-only .status-icon {
-  margin-right: 0;
+  padding: 0 6px;
 }
 
 :deep(.app-nav-drawer .el-drawer__body) {
@@ -445,3 +437,5 @@ onUnmounted(() => {
   background: #9ca3af;
 }
 </style>
+
+<style scoped src="@/styles/iconTag.css"></style>

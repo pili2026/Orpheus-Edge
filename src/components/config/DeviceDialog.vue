@@ -72,7 +72,7 @@
 
       <el-form-item :label="t('config.device.type')">
         <el-tag v-if="form.type" :type="getDriverTypeColor(form.type)">
-          {{ getDriverTypeLabel(form.type) }}
+          {{ getDeviceTypeLabel(form.type) }}
         </el-tag>
         <span v-else class="placeholder-text">{{ t('config.device.willAutoFill') }}</span>
       </el-form-item>
@@ -195,6 +195,7 @@ import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { Document, ArrowDown, ArrowUp, WarningFilled } from '@element-plus/icons-vue'
+import { useDeviceTypeLabel } from '@/composables/useDeviceTypeLabel'
 import { useConfigStore } from '@/stores/modbus_config'
 import type { ModbusDevice } from '@/api/modbusConfig'
 import { modbusDriversApi } from '@/api/modbusDrivers'
@@ -216,7 +217,8 @@ const emit = defineEmits<{
 }>()
 
 // ===== Stores =====
-const { t, te } = useI18n()
+const { t } = useI18n()
+const { getDeviceTypeLabel } = useDeviceTypeLabel()
 const configStore = useConfigStore()
 
 // ===== Data =====
@@ -252,14 +254,16 @@ const availableBuses = computed(() => configStore.busList)
 
 const availableTypes = computed(() => {
   const types = [
-    { value: 'inverter', label: t('config.device.types.inverter'), color: 'warning' },
-    { value: 'power_meter', label: t('config.device.types.power_meter'), color: 'success' },
-    { value: 'ai_module', label: t('config.device.types.ai_module'), color: 'info' },
-    { value: 'di_module', label: t('config.device.types.di_module'), color: 'info' },
-    { value: 'io_module', label: t('config.device.types.io_module'), color: '' },
-    { value: 'sensor', label: t('config.device.types.sensor'), color: 'primary' },
-    { value: 'panel_meter', label: t('config.device.types.panel_meter'), color: 'primary' },
-    { value: 'other', label: t('config.device.types.other'), color: 'info' },
+    { value: 'inverter', label: getDeviceTypeLabel('inverter'), color: 'warning' },
+    { value: 'power_meter', label: getDeviceTypeLabel('power_meter'), color: 'success' },
+    { value: 'ai_module', label: getDeviceTypeLabel('ai_module'), color: 'info' },
+    { value: 'di_module', label: getDeviceTypeLabel('di_module'), color: 'info' },
+    { value: 'io_module', label: getDeviceTypeLabel('io_module'), color: '' },
+    { value: 'sensor', label: getDeviceTypeLabel('sensor'), color: 'primary' },
+    { value: 'panel_meter', label: getDeviceTypeLabel('panel_meter'), color: 'primary' },
+    { value: 'flow_meter', label: getDeviceTypeLabel('flow_meter'), color: 'info' },
+    { value: 'chiller', label: getDeviceTypeLabel('chiller'), color: 'info' },
+    { value: 'other', label: getDeviceTypeLabel('other'), color: 'info' },
   ]
   return types.filter((type) => getDriverCountByType(type.value) > 0)
 })
@@ -331,12 +335,6 @@ const handleDriverChange = (modelName: string) => {
     form.value.model_file = driver.file_path
     form.value.typeFilter = driver.type
   }
-}
-
-const getDriverTypeLabel = (type: string): string => {
-  // The type comes from Talos; one this build has no name for is shown as sent.
-  const key = `config.device.types.${type}`
-  return te(key) ? t(key) : type
 }
 
 const getDriverTypeColor = (type: string): string => {

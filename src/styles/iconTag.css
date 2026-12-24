@@ -1,0 +1,10 @@
+/*
+ * An el-tag with an icon beside its text, on one line. Imported with <style scoped src>, so it
+ * reaches only the tags that carry the class in the importing component.
+ */
+.icon-tag :deep(.el-tag__content) {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}

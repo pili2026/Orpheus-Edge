@@ -243,17 +243,17 @@ function handleExport() {
       switch (format) {
         case 'json':
           content = logger.exportJSON()
-          filename = `talos-logs-${Date.now()}.json`
+          filename = `gateway-logs-${Date.now()}.json`
           mimeType = 'application/json'
           break
         case 'csv':
           content = logger.exportCSV()
-          filename = `talos-logs-${Date.now()}.csv`
+          filename = `gateway-logs-${Date.now()}.csv`
           mimeType = 'text/csv'
           break
         default:
           content = logger.exportText()
-          filename = `talos-logs-${Date.now()}.txt`
+          filename = `gateway-logs-${Date.now()}.txt`
           mimeType = 'text/plain'
       }
 

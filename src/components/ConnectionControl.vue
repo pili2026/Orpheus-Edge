@@ -9,7 +9,7 @@
     </template>
 
     <!-- Device ID - dropdown -->
-    <el-form :model="form" label-width="100px" label-position="left">
+    <el-form :model="form" label-width="auto" :label-position="tier === 'xs' ? 'top' : 'left'">
       <el-form-item :label="t('connection.deviceId')">
         <el-select
           v-model="form.deviceId"
@@ -74,7 +74,7 @@
       </el-form-item>
 
       <!-- Connect / Disconnect buttons -->
-      <el-form-item>
+      <el-form-item class="connection-actions">
         <el-button
           v-if="canConnect"
           type="primary"
@@ -455,6 +455,17 @@ onBeforeUnmount(() => {
 
   :deep(.el-form-item) {
     margin-bottom: 18px;
+  }
+
+  .connection-actions {
+    :deep(.el-form-item__content) {
+      gap: 8px 12px;
+    }
+
+    // The gap spaces the buttons, also when they wrap.
+    .el-button + .el-button {
+      margin-left: 0;
+    }
   }
 
   :deep(.el-select) {

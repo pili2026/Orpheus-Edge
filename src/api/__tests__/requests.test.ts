@@ -58,7 +58,6 @@ const ROWS: Row[] = [
     undefined,
     () => devicesApi.getById('D1', { includeStatus: true }),
   ],
-  ['POST /api/devices/refresh', 0, undefined, () => devicesApi.refresh()],
   ['GET /api/constraints/D1', 10000, undefined, () => constraintsApi.getByDevice('D1')],
   [
     'POST /api/parameters/read',

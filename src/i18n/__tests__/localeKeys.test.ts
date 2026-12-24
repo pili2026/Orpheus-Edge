@@ -58,12 +58,15 @@ const DYNAMIC_KEYS: Record<string, string[]> = {
   // Open: the type comes from Talos, and `te` guards the read. These are the ones we name.
   'config.device.types.*': [
     'inverter',
+    'vfd',
     'power_meter',
     'ai_module',
     'di_module',
     'io_module',
     'sensor',
     'panel_meter',
+    'flow_meter',
+    'chiller',
     'other',
   ],
   'debugNetwork.wifiStatus.badge.*': VERDICTS,

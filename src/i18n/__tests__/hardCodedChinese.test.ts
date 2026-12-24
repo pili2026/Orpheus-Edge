@@ -26,11 +26,6 @@ const EXCEPTIONS: Exception[] = [
     text: '繁體中文',
     reason: 'language name, shown in its own language',
   },
-  { file: '/src/utils/formatter.ts', fn: 'formatRelativeTime', reason: 'no live caller' },
-  { file: '/src/utils/formatter.ts', fn: 'formatBoolean', reason: 'no live caller' },
-  { file: '/src/utils/formatter.ts', fn: 'formatDeviceStatus', reason: 'no live caller' },
-  { file: '/src/utils/formatter.ts', fn: 'formatErrorMessage', reason: 'no live caller' },
-  { file: '/src/utils/formatter.ts', fn: 'formatConnectionInfo', reason: 'no live caller' },
 ]
 
 interface Finding {

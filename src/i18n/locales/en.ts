@@ -67,7 +67,7 @@ const en = {
         'The device is not responding. Check its power and wiring, then press Connect.',
       connectionLost:
         'The device stopped responding, so monitoring has stopped. Check the device, then press Connect.',
-      deviceNotFound: 'Talos cannot find device {device}. Check the Modbus configuration.',
+      deviceNotFound: 'The gateway cannot find device {device}. Check the Modbus configuration.',
       noParameters: 'Device {device} has no parameters to monitor.',
       reconnectExhausted: 'Cannot reach the monitoring service. Press Connect to try again later.',
     },
@@ -81,7 +81,7 @@ const en = {
     loadDevicesFailed: 'Failed to load device list: {error}',
     selectDeviceFirst: 'Please select a device ID',
     disconnectFailed: 'Failed to disconnect: {error}',
-    pageTitle: '🔌 Talos Device Monitoring System',
+    pageTitle: '🔌 Device Monitoring System',
   },
 
   dataDisplay: {
@@ -336,7 +336,7 @@ const en = {
       invalid: 'The gateway rejected the request.',
       timedOut: 'The save timed out.',
       timedOutDetail:
-        'Talos may have completed the save. Check the list of configured networks before trying again.',
+        'The gateway may have completed the save. Check the list of configured networks before trying again.',
       outcomeUnknown:
         'The network may or may not have been saved. Check the list of configured networks before trying again.',
     },
@@ -493,10 +493,6 @@ const en = {
     gridSaved: 'Grid layout saved',
     listReset: 'List order reset',
     gridReset: 'Grid layout reset',
-    refreshCooldown: 'Please wait {seconds} seconds before refreshing',
-    refreshed: 'Device data refreshed',
-    refreshNotImplemented: 'Refresh API not implemented yet',
-    refreshFailed: 'Refresh failed',
   },
   parameterTool: {
     title: 'Parameter Testing Tool',
@@ -619,18 +615,18 @@ const en = {
       mqttEnabled: 'MQTT Enabled',
       enabled: 'Enabled',
       disabled: 'Disabled',
-      orionConnectivity: 'Orion Connectivity',
+      orionConnectivity: 'Cloud Connectivity',
       reachable: 'Reachable',
       unreachable: 'Unreachable',
       mqttRuntime: 'MQTT Runtime',
       connected: 'Connected',
       disconnected: 'Disconnected',
-      testOrionConnection: 'Test Orion Connection',
+      testOrionConnection: 'Test Cloud Connection',
       registerGateway: 'Register Gateway',
       openMqttConfig: 'Open MQTT Config',
-      notRegisteredWarning: 'Gateway is not registered with Orion',
-      registeredSuccess: 'Gateway is registered with Orion',
-      orionTestTitle: 'Orion test: {status}',
+      notRegisteredWarning: 'Gateway is not registered with the cloud',
+      registeredSuccess: 'Gateway is registered with the cloud',
+      orionTestTitle: 'Cloud test: {status}',
       lastMqttConnectionError: 'Last MQTT connection error',
       registrationReviewHint: 'Review MQTT settings in /config/mqtt.',
       restartGuidance:
@@ -640,7 +636,7 @@ const en = {
         'This gateway is already registered. Registering again may overwrite local MQTT credentials. Continue?',
       reregisterConfirmButton: 'Continue',
       reregisterCancelButton: 'Cancel',
-      testError: 'Unable to test Orion connectivity',
+      testError: 'Unable to test cloud connectivity',
       registerError: 'Gateway registration failed. Please try again.',
       registerSuccessFallback: 'Gateway registration succeeded',
       refreshWarning: 'Gateway registered, but failed to refresh MQTT state',
@@ -649,8 +645,13 @@ const en = {
       timeoutWarning: 'MQTT may take longer to come online; refresh to check status',
       reregisterGateway: 'Re-register',
       alreadyRegisteredTooltip: "Already registered. Use 'Re-register' to rotate MQTT credentials.",
-      testSuccess: 'Orion connectivity test succeeded',
-      testUnknown: 'Orion connectivity state is unknown',
+      testSuccess: 'Cloud connectivity test succeeded',
+      testUnknown: 'Cloud connectivity state is unknown',
+      cloudTestAnswers: {
+        reachable: 'The cloud is reachable',
+        unreachable: 'The cloud cannot be reached',
+        baseUrlNotConfigured: 'The cloud address is not configured',
+      },
     },
     validation: {
       hostnameRequired: 'Hostname is required',
@@ -674,7 +675,7 @@ const en = {
       loadFailed:
         'MQTT config failed to load. Saving is disabled until config is loaded successfully.',
       restartRequired: 'Restart required to apply MQTT config changes.',
-      restartTalos: 'Restart Talos',
+      restartTalos: 'Restart Gateway Service',
       mqttEnabled: 'MQTT Enabled',
       brokerHost: 'Broker Host',
       brokerPort: 'Broker Port',
@@ -697,8 +698,8 @@ const en = {
       loadStatusError: 'Failed to load MQTT status',
       saveSuccess: 'MQTT config saved',
       saveFailed: 'Failed to save MQTT config',
-      restartRequested: 'Talos restart requested',
-      restartFailed: 'Failed to restart Talos',
+      restartRequested: 'Gateway service restart requested',
+      restartFailed: 'Failed to restart the gateway service. Please contact maintenance.',
       runtimeStatus: 'Runtime Status',
       serviceRegistered: 'Service Registered',
       lastConnect: 'Last Connect',
@@ -707,7 +708,7 @@ const en = {
       lastStatusPublishError: 'Last Status Publish Error',
       lastConnectionError: 'Last Connection Error',
       credentialsNotice: 'Credentials are managed by Gateway registration flow.',
-      restartConfirmMessage: 'Restart Talos now to apply MQTT changes?',
+      restartConfirmMessage: 'Restart the gateway service now to apply MQTT changes?',
       restartConfirmTitle: 'Confirm Restart',
     },
     backups: 'Backups',
@@ -802,16 +803,16 @@ const en = {
         'Cannot use this slave ID. Device "{device}" is already using it on this bus.',
 
       types: {
-        vfd: 'VFD',
+        vfd: 'Inverter',
         inverter: 'Inverter',
-        powerMeter: 'Power Meter',
         power_meter: 'Power Meter',
-        analogInput: 'Analog Input',
         ai_module: 'AI Module',
         di_module: 'DI Module',
         io_module: 'I/O Module',
         sensor: 'Sensor',
         panel_meter: 'Panel Meter',
+        flow_meter: 'Flow Meter',
+        chiller: 'Chiller',
         other: 'Other',
       },
 
@@ -864,21 +865,20 @@ const en = {
     talos: {
       restartService: 'Restart Service',
 
-      restartTitle: 'Restart Talos Service',
+      restartTitle: 'Restart Gateway Service',
 
-      alertTitle: 'Configuration updated but not yet applied. Please restart Talos service.',
+      alertTitle: 'Configuration updated but not yet applied. Please restart the gateway service.',
 
-      confirmRestartMessage: 'Are you sure you want to restart Talos service?',
+      confirmRestartMessage: 'Are you sure you want to restart the gateway service?',
 
       restartingTitle: 'Restarting Service',
-      restartingMessage: 'Restarting Talos service, please wait...',
+      restartingMessage: 'Restarting the gateway service, please wait...',
       restartingSubtext: 'New configuration will take effect after restart.',
 
-      restartSuccess: 'Talos service restarted. New configuration is now active.',
+      restartSuccess: 'Gateway service restarted. New configuration is now active.',
       restartWarning:
-        'Talos service restarted but may not be fully active. Please check service status.',
-      restartFailed:
-        'Failed to restart Talos service. Please restart manually: sudo systemctl restart talos.service',
+        'Gateway service restarted but may not be fully active. Please check service status.',
+      restartFailed: 'Failed to restart the gateway service. Please contact maintenance.',
     },
   },
   comingSoon: {
@@ -942,7 +942,7 @@ const en = {
       'This value is managed by connectserver.service. Edit it in the Provision page.',
     reverseSshPortManaged: 'This setting is managed by the Provision page.',
     goToProvision: 'Go to Provision',
-    saveSuccess: 'System config saved. Please restart the Talos service to apply changes.',
+    saveSuccess: 'System config saved. Please restart the gateway service to apply changes.',
     saveFailed: 'Failed to save system config',
     controlInterval: 'Control Evaluation Interval',
     controlIntervalTip: 'Leave empty to inherit monitor interval.',
@@ -993,7 +993,7 @@ const en = {
       unreadableTag: 'Time-window limits unreadable',
       window: 'Window {n}',
       managedNotice:
-        "This instance's time-window limits are managed from cloud Orpheus and shown here read-only. Saving here changes the base limits only; the time-window limits are kept.",
+        "This instance's time-window limits are managed from the cloud platform and shown here read-only. Saving here changes the base limits only; the time-window limits are kept.",
       locked: 'Frequency locked; time-window limits are not applied',
       findings: 'Time-window limit settings have {n} issue(s)',
       unreadable: 'Time-window limit settings could not be read',

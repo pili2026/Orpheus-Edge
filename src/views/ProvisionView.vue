@@ -244,7 +244,7 @@
         v-if="orionTestResult?.message"
         :type="orionTestResult?.reachable === false ? 'warning' : 'info'"
         :title="t('provision.mqttRegistration.orionTestTitle', { status: orionConnectivityLabel })"
-        :description="orionTestResult.message"
+        :description="cloudTestAnswerText(orionTestResult.message)"
         show-icon
         :closable="false"
         style="margin-top: 12px"
@@ -591,6 +591,20 @@ const orionConnectivityLabel = computed(() =>
 )
 
 // ==================== Methods ====================
+
+/** The text for an answer of Talos's cloud test; one this build does not know is shown as sent. */
+const cloudTestAnswerText = (answer: string): string => {
+  switch (answer) {
+    case 'orion_reachable':
+      return t('provision.mqttRegistration.cloudTestAnswers.reachable')
+    case 'orion_unreachable':
+      return t('provision.mqttRegistration.cloudTestAnswers.unreachable')
+    case 'orion_base_url_not_configured':
+      return t('provision.mqttRegistration.cloudTestAnswers.baseUrlNotConfigured')
+    default:
+      return answer
+  }
+}
 
 /**
  * Load current configuration from the server

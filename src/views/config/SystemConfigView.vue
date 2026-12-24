@@ -98,7 +98,7 @@
         :model="form"
         :rules="rules"
         label-width="240px"
-        label-position="left"
+        :label-position="tier === 'xs' ? 'top' : 'left'"
         v-loading="isLoading"
       >
         <el-form-item :label="t('systemConfig.monitorInterval')" prop="monitor_interval_seconds">
@@ -224,6 +224,7 @@ import {
 import { useSystemConfigStore } from '@/stores/system_config'
 import { useConfigIOStore } from '@/stores/config_io'
 import BackupDialog from '@/components/config/BackupDialog.vue'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useTalosRestart } from '@/composables/useTalosRestart'
 import { useRestartStore } from '@/stores/restart'
 
@@ -234,6 +235,7 @@ const configIOStore = useConfigIOStore()
 const restartStore = useRestartStore()
 const { currentConfig, isLoading } = storeToRefs(systemConfigStore)
 const router = useRouter()
+const { tier } = useBreakpoint()
 
 // ===== Restart (shared) =====
 const restartI18n = computed(() => ({
@@ -423,6 +425,8 @@ const handleBackupRestored = async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 20px;
 }
 .header-left h2 {
@@ -432,7 +436,12 @@ const handleBackupRestored = async () => {
 }
 .header-right {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
+}
+/* The gap spaces the buttons; Element Plus's own margin would indent a wrapped row. */
+.header-right .el-button + .el-button {
+  margin-left: 0;
 }
 .settings-card {
   margin-bottom: 20px;

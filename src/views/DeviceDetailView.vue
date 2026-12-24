@@ -31,7 +31,7 @@
             <template #header>
               <span class="card-title">{{ t('deviceDetail.information') }}</span>
             </template>
-            <el-descriptions :column="3" border>
+            <el-descriptions :column="tier === 'xs' ? 1 : 3" border>
               <el-descriptions-item :label="t('connection.deviceId')">
                 {{ currentDevice.deviceId }}
               </el-descriptions-item>
@@ -39,7 +39,7 @@
                 {{ currentDevice.model }}
               </el-descriptions-item>
               <el-descriptions-item :label="t('config.device.type')">
-                {{ currentDevice.type }}
+                {{ getDeviceTypeLabel(currentDevice.type) }}
               </el-descriptions-item>
               <el-descriptions-item :label="t('config.bus.port')">
                 {{ currentDevice.port || t('common.notAvailable') }}
@@ -62,7 +62,6 @@
             <template #header>
               <div class="card-header">
                 <span class="card-title">{{ t('deviceDetail.liveParameters') }}</span>
-                <el-button type="primary" :icon="Refresh" circle @click="handleRefresh" />
               </div>
             </template>
 
@@ -123,7 +122,7 @@
                   v-model="selectedParams"
                   multiple
                   :placeholder="t('deviceDetail.trendsPlaceholder')"
-                  style="width: 300px"
+                  style="width: 300px; max-width: 100%"
                   :max-collapse-tags="3"
                 >
                   <el-option
@@ -149,10 +148,12 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useDashboard } from '@/composables/useDashboard'
+import { useDeviceTypeLabel } from '@/composables/useDeviceTypeLabel'
 import { useUIStore } from '@/stores/ui'
 import { formatLocalizedDateTime } from '@/utils/formatter'
-import { Loading, Refresh, MagicStick, Monitor } from '@element-plus/icons-vue'
+import { Loading, MagicStick, Monitor } from '@element-plus/icons-vue'
 import * as echarts from 'echarts'
 import type { ECharts } from 'echarts'
 
@@ -160,6 +161,8 @@ const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
 const { locale } = storeToRefs(useUIStore())
+const { tier } = useBreakpoint()
+const { getDeviceTypeLabel } = useDeviceTypeLabel()
 
 // Share WebSocket data from Dashboard
 const { devices } = useDashboard()
@@ -327,12 +330,6 @@ const handleBack = () => {
   router.push('/dashboard')
 }
 
-// Refresh (actually updated automatically via WebSocket)
-const handleRefresh = () => {
-  // WebSocket pushes latest data automatically; this is just visual feedback
-  console.log('Refresh requested')
-}
-
 // Format value
 const formatValue = (value: number | undefined) => {
   if (value === undefined || value === null || value === -1) {
@@ -404,6 +401,8 @@ onUnmounted(() => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .info-card,

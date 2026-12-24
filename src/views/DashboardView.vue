@@ -18,11 +18,6 @@
       </div>
 
       <div class="controls">
-        <!-- Refresh button -->
-        <el-button type="primary" :icon="Refresh" :loading="isRefreshing" @click="handleRefresh">
-          {{ t('common.refresh') }}
-        </el-button>
-
         <!-- Layout mode switcher -->
         <el-segmented v-model="layoutMode" :options="layoutOptions" />
 
@@ -160,16 +155,8 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { VueDraggable } from 'vue-draggable-plus'
 import { GridLayout, GridItem } from 'vue-grid-layout'
-import {
-  CircleCheck,
-  CircleClose,
-  Rank,
-  Loading,
-  Refresh,
-  RefreshLeft,
-} from '@element-plus/icons-vue'
+import { CircleCheck, CircleClose, Rank, Loading, RefreshLeft } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { devicesApi } from '@/api/devices'
 import DeviceCard from '@/components/DeviceCard.vue'
 import { useDashboard } from '@/composables/useDashboard'
 
@@ -188,8 +175,6 @@ const layoutOptions = computed(() => [
 const enableDrag = ref(false)
 const displayDevices = ref<any[]>([])
 const gridLayout = ref<any[]>([])
-const isRefreshing = ref(false)
-const lastRefreshTime = ref(0)
 
 const { devices, isConnecting, connectionError, totalDevices, onlineCount, offlineCount } =
   useDashboard()
@@ -243,7 +228,9 @@ watch(
       console.log('[Dashboard] No action taken - no devices')
     }
   },
-  { deep: true, immediate: true },
+  // Not immediate: it would run before the functions below exist. onMounted loads the devices
+  // that are already there.
+  { deep: true },
 )
 
 watch(layoutMode, (newMode) => {
@@ -426,38 +413,6 @@ const handleDeviceClick = (deviceId: string) => {
     router.push(`/device/${deviceId}`)
   }
 }
-
-const handleRefresh = async () => {
-  const now = Date.now()
-  const COOLDOWN = 5000
-
-  if (now - lastRefreshTime.value < COOLDOWN) {
-    const remaining = Math.ceil((COOLDOWN - (now - lastRefreshTime.value)) / 1000)
-    ElMessage.warning(t('dashboard.refreshCooldown', { seconds: remaining }))
-    return
-  }
-
-  isRefreshing.value = true
-  lastRefreshTime.value = now
-
-  try {
-    await devicesApi.refresh()
-    ElMessage.success(t('dashboard.refreshed'))
-  } catch (error: any) {
-    console.error('[Dashboard] Refresh failed:', error)
-
-    // Check if it's 404 (API not implemented yet)
-    if (error.response?.status === 404) {
-      ElMessage.warning(t('dashboard.refreshNotImplemented'))
-    } else {
-      ElMessage.error(t('dashboard.refreshFailed'))
-    }
-  } finally {
-    setTimeout(() => {
-      isRefreshing.value = false
-    }, 500)
-  }
-}
 </script>
 
 <style scoped>
@@ -472,6 +427,8 @@ const handleRefresh = async () => {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
   margin-bottom: 24px;
   padding: 20px;
   background: #fff;
@@ -481,11 +438,13 @@ const handleRefresh = async () => {
 
 .stats {
   display: flex;
-  gap: 60px;
+  flex-wrap: wrap;
+  gap: 12px clamp(24px, 6vw, 60px);
 }
 
 .controls {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   align-items: center;
 }

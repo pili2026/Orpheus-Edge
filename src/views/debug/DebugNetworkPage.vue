@@ -154,7 +154,7 @@
       <!-- Left column: status & diagnosis -->
       <el-col ref="leftColumn" :span="12">
         <!-- Wi-Fi status: one verdict, and the layer it stops at -->
-        <WiFiStatusCard :status="wifiStatus" />
+        <WiFiStatusCard :status="wifiStatus" :details-columns="tier === 'lg' ? 2 : 1" />
 
         <!-- Configured networks (read-only). Last card in this column of
              gateway state; the right-hand column stays the scan list and the

@@ -68,7 +68,7 @@ import type { LayerState, WifiStatus } from '@/utils/wifi_status'
 const props = withDefaults(
   defineProps<{
     status: WifiStatus
-    /** Columns of the details table; the page passes 1 on a phone, where two would not fit. */
+    /** Columns of the details table; the page passes 1 where two would not fit. */
     detailsColumns?: 1 | 2
   }>(),
   { detailsColumns: 2 },

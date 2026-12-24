@@ -58,10 +58,4 @@ export const devicesApi = {
     })
     return data
   },
-
-  /** POST /api/devices/refresh */
-  async refresh(): Promise<void> {
-    // No limit: a write that timed out may still have been applied.
-    await api.post('/devices/refresh', undefined, { timeout: 0 })
-  },
 }

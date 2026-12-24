@@ -16,14 +16,21 @@
              connect form's; a second filled button competes with it.
              D3: loading is a spinner on this control. Nothing in the body is
              swapped for a skeleton or a placeholder while a refresh is in flight. -->
-        <el-button :icon="Refresh" size="small" :loading="loading" @click="loadConfiguredNetworks">
-          {{ t('wifi.configuredNetworks.refreshList') }}
-        </el-button>
-        <!-- Styled like refresh, and after it. The dialog saves a network
-             without connecting; the list is reloaded on either of its events. -->
-        <el-button :icon="Plus" size="small" class="add-network" @click="addDialogOpen = true">
-          {{ t('wifi.addNetwork.open') }}
-        </el-button>
+        <div class="header-actions">
+          <el-button
+            :icon="Refresh"
+            size="small"
+            :loading="loading"
+            @click="loadConfiguredNetworks"
+          >
+            {{ t('wifi.configuredNetworks.refreshList') }}
+          </el-button>
+          <!-- Styled like refresh, and after it. The dialog saves a network
+               without connecting; the list is reloaded on either of its events. -->
+          <el-button :icon="Plus" size="small" class="add-network" @click="addDialogOpen = true">
+            {{ t('wifi.addNetwork.open') }}
+          </el-button>
+        </div>
       </div>
     </template>
 
@@ -582,17 +589,24 @@ onMounted(() => {
 
 .card-header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
+  gap: 8px;
   font-weight: 600;
 }
 
 .header-title {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px 8px;
   /* Keeps the two header controls together at the right. */
   margin-right: auto;
+}
+
+.header-actions {
+  white-space: nowrap;
 }
 
 .load-error {
@@ -622,11 +636,6 @@ onMounted(() => {
  * to one character per line beside them.
  */
 @media not all and (min-width: 768px) {
-  .card-header {
-    flex-wrap: wrap;
-    row-gap: 8px;
-  }
-
   .header-title {
     flex-basis: 100%;
   }

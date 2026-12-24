@@ -25,14 +25,7 @@ export const ROUTES = [
  * Only page content belongs here, never the shell. A listed route that no longer
  * overflows fails the run, so fixed pages must leave this list.
  */
-export const CONTENT_OVERFLOW_SKIPS: Record<string, Record<string, string>> = {
-  'phone-390x844': {
-    // Redirects to /dashboard, so it carries the same overflow.
-    '/': 'T3: DashboardView summary row (Auto/List/Grid segmented control)',
-    '/dashboard': 'T3: DashboardView summary row (Auto/List/Grid segmented control)',
-    '/config/system': 'T4: SystemConfigView export/import/backup button row',
-  },
-}
+export const CONTENT_OVERFLOW_SKIPS: Record<string, Record<string, string>> = {}
 
 /**
  * Assertion (f) skips: project name -> route -> the ticket whose page work removes it.
@@ -220,6 +213,12 @@ export async function settleAnimations(page: Page) {
 
 /** (a), (c), (d) and (f) for the page as it is now; `state` names it in each message. */
 export async function expectPageFits(page: Page, state: string) {
+  await expectNoSidewaysScroll(page, state)
+  expect.soft(await clippedContent(page), `(f) ${state}: clipped content`).toEqual([])
+}
+
+/** (a), (c) and (d) for the page as it is now. */
+async function expectNoSidewaysScroll(page: Page, state: string) {
   const m = await page.evaluate(() => {
     const content = document.querySelector('.app-content')!
     return {
@@ -250,5 +249,24 @@ export async function expectPageFits(page: Page, state: string) {
   if (m.innerWidth === 390) {
     expect.soft(m.small, `(d) ${state}: text fields under 16px`).toEqual([])
   }
-  expect.soft(await clippedContent(page), `(f) ${state}: clipped content`).toEqual([])
+}
+
+/**
+ * (a) to (d) and (f) for a route as it is without a backend. A route in CLIPPED_CONTENT_SKIPS
+ * must still clip, as in the per-route test of responsive.spec.ts.
+ */
+export async function expectRouteFits(page: Page, path: string, projectName: string) {
+  const shell =
+    page.viewportSize()!.width >= 768 ? ['.app-header', '.app-sidebar'] : ['.app-header']
+  expect.soft(await shellOverflow(page, shell), '(b) shell').toEqual([])
+
+  const clipSkip = CLIPPED_CONTENT_SKIPS[projectName]?.[path]
+  if (!clipSkip) return expectPageFits(page, path)
+  await expectNoSidewaysScroll(page, path)
+  expect
+    .soft(
+      await clippedContent(page),
+      `(f) ${path} clips nothing now; remove it from CLIPPED_CONTENT_SKIPS (${clipSkip})`,
+    )
+    .not.toEqual([])
 }
