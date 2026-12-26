@@ -235,8 +235,10 @@ export const useMqttStore = defineStore('mqtt', () => {
   const saveConfig = async (payload: MqttConfigPatch) => {
     saving.value = true
     try {
-      config.value = await mqttApi.patchConfig(payload)
-      restartRequired.value = true
+      const result = await mqttApi.patchConfig(payload)
+      config.value = result.effective_config
+      // Never cleared here: an earlier save may still wait for its restart.
+      if (result.requires_restart) restartRequired.value = true
       ElMessage.success(i18n.global.t('config.mqtt.saveSuccess'))
     } catch (error) {
       ElMessage.error(i18n.global.t('config.mqtt.saveFailed'))

@@ -542,8 +542,8 @@ const handleDeviceSubmit = async (device: ModbusDeviceRequest) => {
     closeDeviceDialog()
     restartStore.markPending('modbus')
   } catch (err: unknown) {
+    // Safe to only log: the store has shown the reason, and the dialog stays open.
     console.error('Failed to save device:', err)
-    ElMessage.error(t('config.device.saveFailed'))
   }
 }
 

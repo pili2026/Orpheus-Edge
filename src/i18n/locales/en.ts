@@ -797,6 +797,19 @@ const en = {
       manualInput: 'Manual Input',
       willAutoFill: 'Will auto-fill after selecting model',
 
+      fixedInEdit:
+        'Model, slave ID and bus cannot be changed here. To change them, delete the device and add it again.',
+      usesBusAfterSave:
+        'This device sets the serial port {port} itself. After saving it uses bus {bus}, which has the same settings. Its connection stays the same.',
+      changesBusAfterSave:
+        'This device uses bus {from} with its own baud rate or timeout. After saving it uses bus {bus}, which has the same settings. Its connection stays the same.',
+      noMatchingBus:
+        'No bus has the connection settings of this device (port {port}, {baudrate} baud, timeout {timeout} s), so it cannot be saved. Add a bus with the same settings first.',
+      unknownBus:
+        'Bus {bus}, which this device names, does not exist, so the device cannot be saved. Add bus {bus} first.',
+      noSerialSettings:
+        'This device has no serial port and no bus, so it cannot be saved. Delete the device and add it again.',
+
       duplicateSlaveId: 'Duplicate Slave ID',
       duplicateSlaveIdDetail: 'Bus "{bus}" already has a device with slave ID {slaveId}: {device}',
       duplicateSlaveIdError:

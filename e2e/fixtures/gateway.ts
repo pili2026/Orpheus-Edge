@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import type { MqttConfig, MqttStatus } from '../../src/api/mqtt'
+import type { MqttConfig, MqttConfigPatchResult, MqttStatus } from '../../src/api/mqtt'
 import type { ProvisionCurrentConfig } from '../../src/types/provision'
 
 // The gateway's own settings, which /config/mqtt and /provision show, for e2e runs without a
@@ -49,7 +49,10 @@ export const provisionConfigResponse: ProvisionCurrentConfig = {
   port_source: 'service',
 }
 
-/** GET /api/mqtt/config, /api/mqtt/status and /api/provision/config of a registered gateway. */
+/**
+ * GET /api/mqtt/config, /api/mqtt/status and /api/provision/config of a registered gateway, and
+ * PATCH /api/mqtt/config, which answers with the configuration after the change.
+ */
 export async function serveGateway(page: Page) {
   for (const [path, json] of [
     ['/api/mqtt/config', mqttConfigResponse],
@@ -58,7 +61,19 @@ export async function serveGateway(page: Page) {
   ] as const) {
     await page.route(
       (url) => url.pathname === path,
-      (route) => route.fulfill({ json }),
+      (route) => (route.request().method() === 'GET' ? route.fulfill({ json }) : route.fallback()),
     )
   }
+  await page.route(
+    (url) => url.pathname === '/api/mqtt/config',
+    (route) => {
+      if (route.request().method() !== 'PATCH') return route.fallback()
+      const json: MqttConfigPatchResult = {
+        success: true,
+        requires_restart: true,
+        effective_config: { ...mqttConfigResponse, ...route.request().postDataJSON() },
+      }
+      return route.fulfill({ json })
+    },
+  )
 }

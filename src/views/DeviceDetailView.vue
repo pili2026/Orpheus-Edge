@@ -215,12 +215,14 @@ const historyData = ref<Map<string, Array<{ timestamp: number; value: number }>>
 // Chart instance
 const chartRef = ref<HTMLElement>()
 let chartInstance: ECharts | null = null
+const chartResizeObserver = new ResizeObserver(() => chartInstance?.resize())
 
 // Initialize chart
 const initChart = () => {
   if (!chartRef.value) return
 
   chartInstance = echarts.init(chartRef.value)
+  chartResizeObserver.observe(chartRef.value)
   updateChart()
 }
 
@@ -236,6 +238,7 @@ const updateChart = () => {
     const history = historyData.value.get(paramName) || []
 
     return {
+      id: paramName,
       name: param?.label || paramName,
       type: 'line',
       smooth: true,
@@ -278,7 +281,8 @@ const updateChart = () => {
     series,
   }
 
-  chartInstance.setOption(option)
+  // A plain merge keeps the lines of deselected parameters. The ids let the others stay as they are.
+  chartInstance.setOption(option, { replaceMerge: ['series'] })
 }
 
 // Watch device data updates
@@ -319,10 +323,13 @@ watch(selectedParams, () => {
 })
 
 // Initialize selected parameters (pick first 3)
+// Once per page open: an empty selection after that is the user's.
+let hasPreselectedParams = false
 watch(
   chartableParams,
   (params) => {
-    if (params.length > 0 && selectedParams.value.length === 0) {
+    if (params.length > 0 && !hasPreselectedParams) {
+      hasPreselectedParams = true
       selectedParams.value = params.slice(0, 3).map((p) => p.name)
     }
   },
@@ -356,6 +363,7 @@ const formatTimestamp = (ts: string) => {
 }
 
 const disposeChart = () => {
+  chartResizeObserver.disconnect()
   chartInstance?.dispose()
   chartInstance = null
 }

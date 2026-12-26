@@ -51,7 +51,11 @@ vi.mock('@/api/mqtt', () => ({
   mqttApi: {
     getConfig: getMqttConfig,
     getStatus: getMqttStatus,
-    patchConfig: vi.fn(async (p: unknown) => p),
+    patchConfig: vi.fn(async (p: unknown) => ({
+      success: true,
+      requires_restart: true,
+      effective_config: p,
+    })),
     restart: vi.fn(async () => ({})),
     registerGateway: registerMqttGateway,
     testOrion: testOrionConnection,

@@ -35,6 +35,14 @@ export interface MqttConfig {
 
 export type MqttConfigPatch = Partial<Omit<MqttConfig, 'credentials'>>
 
+/** The answer to a saved change. */
+export interface MqttConfigPatchResult {
+  success: boolean
+  requires_restart: boolean
+  /** The whole configuration as it is after the save. */
+  effective_config: MqttConfig
+}
+
 export interface MqttStatus {
   registered: boolean
   connected: boolean
@@ -69,8 +77,8 @@ export const mqttApi = {
     return (await api.get<MqttConfig>('/mqtt/config')).data
   },
 
-  async patchConfig(payload: MqttConfigPatch): Promise<MqttConfig> {
-    return (await api.patch<MqttConfig>('/mqtt/config', payload)).data
+  async patchConfig(payload: MqttConfigPatch): Promise<MqttConfigPatchResult> {
+    return (await api.patch<MqttConfigPatchResult>('/mqtt/config', payload)).data
   },
 
   async getStatus(): Promise<MqttStatus> {

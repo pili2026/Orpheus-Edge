@@ -850,6 +850,16 @@ const zhTW = {
       manualInput: '手動輸入',
       willAutoFill: '選擇型號後自動填入',
 
+      fixedInEdit: '型號、從站地址和匯流排不能在這裡修改。需要更換時，請刪除設備後重新新增。',
+      usesBusAfterSave:
+        '此設備目前直接設定串口 {port}。儲存後會改用設定相同的匯流排 {bus}，連線方式不變。',
+      changesBusAfterSave:
+        '此設備使用匯流排 {from}，但有自己的鮑率或超時設定。儲存後會改用設定相同的匯流排 {bus}，連線方式不變。',
+      noMatchingBus:
+        '沒有匯流排符合此設備的連線設定（串口 {port}、鮑率 {baudrate}、超時 {timeout} 秒），目前無法儲存。請先新增設定相同的匯流排。',
+      unknownBus: '找不到此設備指定的匯流排 {bus}，目前無法儲存。請先新增匯流排 {bus}。',
+      noSerialSettings: '此設備沒有設定串口或匯流排，目前無法儲存。請刪除設備後重新新增。',
+
       duplicateSlaveId: '從站地址重複',
       duplicateSlaveIdDetail: '匯流排 "{bus}" 上已有設備使用從站地址 {slaveId}:{device}',
       duplicateSlaveIdError: '無法使用此從站地址。設備 "{device}" 已在此匯流排上使用。',

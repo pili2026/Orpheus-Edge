@@ -240,7 +240,8 @@ describe('ModbusConfigView', () => {
 
       await submitDevice(wrapper)
 
-      expect(message.error).toHaveBeenCalledWith(t.value.config.device.saveFailed)
+      // The store shows the reason; a message from the view would be a second one.
+      expect(message.error).not.toHaveBeenCalled()
       expect(useRestartStore().hasPending).toBe(false)
       expect(bannerVisible(wrapper)).toBe(false)
     })

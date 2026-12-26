@@ -11,6 +11,7 @@
         <el-select
           v-model="form.typeFilter"
           :placeholder="t('config.device.selectTypePlaceholder')"
+          :disabled="isEdit"
           @change="handleTypeFilterChange"
           style="width: 100%"
           clearable
@@ -37,7 +38,7 @@
           v-model="form.selectedDriver"
           filterable
           :placeholder="t('config.device.selectModelPlaceholder')"
-          :disabled="!form.typeFilter && filteredDrivers.length === 0"
+          :disabled="isEdit || (!form.typeFilter && filteredDrivers.length === 0)"
           fit-input-width
           @change="handleDriverChange"
           style="width: 100%"
@@ -101,6 +102,7 @@
       <el-form-item :label="t('config.device.bus')" prop="bus">
         <el-select
           v-model="form.bus"
+          :disabled="isEdit"
           :placeholder="t('config.device.busRequired')"
           style="width: 100%"
         >
@@ -116,16 +118,26 @@
             </div>
           </el-option>
         </el-select>
+        <el-alert
+          v-if="busNotice"
+          :type="busNotice.type"
+          :title="busNotice.text"
+          :closable="false"
+          show-icon
+          class="bus-notice"
+        />
       </el-form-item>
 
       <el-form-item :label="t('config.device.slaveId')" prop="slave_id">
         <el-input-number
           v-model="form.slave_id"
-          :min="1"
-          :max="247"
+          :disabled="isEdit"
+          :min="slaveIdRange.min"
+          :max="slaveIdRange.max"
           controls-position="right"
           style="width: 200px"
         />
+        <div v-if="isEdit" class="form-item-tip">{{ t('config.device.fixedInEdit') }}</div>
 
         <el-alert v-if="duplicateDevice" type="error" :closable="false" style="margin-top: 8px">
           <template #title>
@@ -203,6 +215,7 @@ import { useDeviceTypeLabel } from '@/composables/useDeviceTypeLabel'
 import { useConfigStore } from '@/stores/modbus_config'
 import type { ModbusDevice, ModbusDeviceRequest } from '@/api/modbusConfig'
 import { modbusDriversApi } from '@/api/modbusDrivers'
+import { matchBusForEdit, resolveDevicePort, type EditBusMatch } from '@/utils/device_serial_port'
 
 // ===== Props & Emits =====
 interface Props {
@@ -256,6 +269,21 @@ const form = ref({
 // ===== Computed =====
 const availableBuses = computed(() => configStore.busList)
 
+/** The device being edited; null when adding. */
+const editedDevice = computed(() => (props.isEdit && props.device ? props.device : null))
+
+// No limits when editing: the field would change a stored value outside them, even when disabled.
+const slaveIdRange = computed(() => (props.isEdit ? {} : { min: 1, max: 247 }))
+
+const editBusMatch = computed(() =>
+  editedDevice.value ? matchBusForEdit(editedDevice.value, configStore.buses) : null,
+)
+
+const busNotice = computed(() => {
+  const match = editBusMatch.value
+  return match && describeBusMatch(match)
+})
+
 const availableTypes = computed(() => {
   const types = [
     { value: 'inverter', label: getDeviceTypeLabel('inverter'), color: 'warning' },
@@ -284,21 +312,14 @@ const duplicateDevice = computed(() => {
     return null
   }
 
-  const devices = configStore.devices
-
-  return devices.find((d) => {
-    if (props.isEdit && props.device) {
-      if (d.model === props.device.model && d.slave_id === props.device.slave_id) {
-        return false
-      }
-    }
-
-    return d.bus === form.value.bus && d.slave_id === form.value.slave_id
-  })
+  return configStore.devices.find(
+    editedDevice.value ? isDuplicateOfEditedDevice : isDuplicateOfNewDevice,
+  )
 })
 
 const canSubmit = computed(() => {
-  return form.value.model && form.value.slave_id && form.value.bus && !duplicateDevice.value
+  const hasSlaveId = props.isEdit || form.value.slave_id
+  return form.value.model && hasSlaveId && form.value.bus && !duplicateDevice.value
 })
 
 const getDriverCountByType = (type: string): number => {
@@ -313,6 +334,76 @@ const rules = computed<FormRules>(() => ({
 }))
 
 // ===== Methods =====
+
+const describeBusMatch = (
+  match: EditBusMatch,
+): { type: 'info' | 'warning'; text: string } | null => {
+  switch (match.kind) {
+    case 'named':
+      return null
+    case 'replacesPort':
+      return {
+        type: 'info',
+        text: t('config.device.usesBusAfterSave', { port: match.port, bus: match.busName }),
+      }
+    case 'replacesBus':
+      return {
+        type: 'info',
+        text: t('config.device.changesBusAfterSave', { from: match.namedBus, bus: match.busName }),
+      }
+    case 'noMatch': {
+      const { port, baudrate, timeout } = match.settings
+      return {
+        type: 'warning',
+        text: t('config.device.noMatchingBus', { port, baudrate, timeout }),
+      }
+    }
+    case 'unknownBus':
+      return { type: 'warning', text: t('config.device.unknownBus', { bus: match.namedBus }) }
+    case 'noSerialSettings':
+      return { type: 'warning', text: t('config.device.noSerialSettings') }
+    default: {
+      const unhandled: never = match
+      return unhandled
+    }
+  }
+}
+
+/** The bus to save an edited device with; empty when there is none, which keeps Save disabled. */
+const getBusForSave = (match: EditBusMatch): string => {
+  switch (match.kind) {
+    case 'named':
+    case 'replacesPort':
+    case 'replacesBus':
+      return match.busName
+    case 'noMatch':
+    case 'unknownBus':
+    case 'noSerialSettings':
+      return ''
+    default: {
+      const unhandled: never = match
+      return unhandled
+    }
+  }
+}
+
+/**
+ * Only what Talos itself refuses (create_or_update_device in its src/api/router/modbus_config.py),
+ * so a duplicate that already exists does not block other changes.
+ */
+const isDuplicateOfEditedDevice = (other: ModbusDevice): boolean => {
+  const edited = editedDevice.value
+  const isItself = other.model === edited?.model && other.slave_id === edited.slave_id
+  return !isItself && other.bus === form.value.bus && other.slave_id === form.value.slave_id
+}
+
+/** Two devices also clash on one serial line when only one of them names the bus. */
+const isDuplicateOfNewDevice = (other: ModbusDevice): boolean => {
+  if (other.slave_id !== form.value.slave_id) return false
+  if (other.bus === form.value.bus) return true
+  const port = configStore.buses[form.value.bus]?.port
+  return port !== undefined && resolveDevicePort(other, configStore.buses) === port
+}
 
 const fetchDrivers = async () => {
   try {
@@ -388,14 +479,17 @@ const handleSubmit = async () => {
       }
     }
 
+    // Talos finds an edited device by model and slave id: a changed one would add a second device.
+    const { model, type, model_file, slave_id } = editedDevice.value ?? form.value
+
     // Always send `modes`, even when empty. The Talos endpoint only replaces
     // fields the client supplies, so omitting the key when the user clears
     // every mode would leave the stored modes untouched.
     const deviceData: ModbusDeviceRequest = {
-      model: form.value.model,
-      type: form.value.type,
-      model_file: form.value.model_file,
-      slave_id: form.value.slave_id,
+      model,
+      type,
+      model_file,
+      slave_id,
       bus: form.value.bus,
       modes,
     }
@@ -437,7 +531,7 @@ watch(
       form.value.type = device.type
       form.value.model_file = device.model_file
       form.value.slave_id = device.slave_id
-      form.value.bus = device.bus ?? ''
+      form.value.bus = getBusForSave(matchBusForEdit(device, configStore.buses))
 
       if (device.modes) {
         form.value.modes.name = (device.modes as any).name || ''
@@ -457,6 +551,7 @@ watch(
 watch(
   () => props.visible,
   (visible) => {
+    if (visible) modesExpanded.value = props.isEdit
     if (visible && availableDrivers.value.length === 0) {
       fetchDrivers()
     }
@@ -497,6 +592,13 @@ watch(
   font-size: 12px;
   color: #909399;
   line-height: 1.4;
+}
+
+.bus-notice {
+  margin-top: 8px;
+  line-height: 1.5;
+  /* A by-id port is one long word, wider than the note on a phone. */
+  overflow-wrap: anywhere;
 }
 
 .bus-option {

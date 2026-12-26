@@ -12,12 +12,21 @@ import {
 
 // ===== Internal Helpers =====
 
-type ApiErrorResponse = { detail?: string }
+type ApiErrorResponse = { detail?: unknown }
+
+/**
+ * The reason Talos gives in `detail`: a text, or an object with the text in `message`, as for a
+ * duplicate slave id. Null when it gives none.
+ */
+const getRefusalReason = (detail: unknown): string | null => {
+  const reason =
+    typeof detail === 'object' && detail !== null && 'message' in detail ? detail.message : detail
+  return typeof reason === 'string' && reason.trim() ? reason : null
+}
 
 const getErrorMessage = (err: unknown, fallback: string): string => {
   if (isAxiosError<ApiErrorResponse>(err)) {
-    const detail = err.response?.data?.detail
-    return typeof detail === 'string' && detail.trim() ? detail : fallback
+    return getRefusalReason(err.response?.data?.detail) ?? fallback
   }
   return fallback
 }

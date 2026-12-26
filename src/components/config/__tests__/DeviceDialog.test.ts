@@ -20,6 +20,7 @@ const { messageError, axiosGet } = vi.hoisted(() => ({
 
 const storeState = {
   busList: [{ name: 'bus1', port: '/dev/ttyUSB0', baudrate: 9600, timeout: 1 }],
+  buses: { bus1: { name: 'bus1', port: '/dev/ttyUSB0', baudrate: 9600, timeout: 1 } },
   devices: [] as ModbusDevice[],
   getDeviceDisplayName: (device: ModbusDevice) => device.model,
 }
