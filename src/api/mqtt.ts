@@ -39,9 +39,12 @@ export interface MqttStatus {
   registered: boolean
   connected: boolean
   service_registered: boolean
-  last_connect_time?: string | null
-  last_disconnect_time?: string | null
-  last_status_publish_time?: string | null
+  /** ISO 8601 with offset; null until Talos has connected since it started. */
+  last_connect_at: string | null
+  /** ISO 8601 with offset; null until a connection has ended or failed since Talos started. */
+  last_disconnect_at: string | null
+  /** ISO 8601 with offset; null until a status was published since Talos started. */
+  last_status_publish_at: string | null
   last_status_publish_error?: string | null
   last_connection_error?: string | null
 }

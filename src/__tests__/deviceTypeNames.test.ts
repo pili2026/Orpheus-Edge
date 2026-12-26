@@ -15,6 +15,10 @@ import { installMatchMedia, type MatchMediaStub } from '@/test-utils/matchMedia'
 
 const { get } = vi.hoisted(() => ({ get: vi.fn() }))
 vi.mock('@/api/client', () => ({ default: { get } }))
+// jsdom has no canvas for the device page's chart to draw on.
+vi.mock('echarts', () => ({
+  init: () => ({ setOption: () => {}, clear: () => {}, dispose: () => {} }),
+}))
 vi.mock('vue-router', () => ({
   useRoute: () => ({ params: { deviceId: 'D_7' } }),
   useRouter: () => ({ push: vi.fn() }),
@@ -41,6 +45,9 @@ const deviceOf = (type: string) => ({
   model_file: 'driver/m.yml',
   slave_id: 7,
   bus: 'rtu0',
+  port: null,
+  baudrate: null,
+  timeout: null,
   modes: {},
 })
 const driverOf = (type: string) => ({ model: `M_${type}`, type, description: '', file_path: 'm' })
@@ -105,6 +112,7 @@ async function dialogTypes(type: string) {
 }
 
 async function devicePage(type: string) {
+  get.mockResolvedValue({ data: { buses: {}, devices: [] } })
   const store = useWebSocketStore()
   store.connect()
   FakeWebSocket.last.serverOpen()

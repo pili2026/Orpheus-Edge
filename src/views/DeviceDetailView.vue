@@ -42,7 +42,7 @@
                 {{ getDeviceTypeLabel(currentDevice.type) }}
               </el-descriptions-item>
               <el-descriptions-item :label="t('config.bus.port')">
-                {{ currentDevice.port || t('common.notAvailable') }}
+                {{ devicePort ?? t('common.notAvailable') }}
               </el-descriptions-item>
               <el-descriptions-item :label="t('config.device.slaveId')">
                 {{ currentDevice.slaveId || t('common.notAvailable') }}
@@ -144,11 +144,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { storeToRefs } from 'pinia'
 import { useBreakpoint } from '@/composables/useBreakpoint'
+import { useConfiguredDevicePort } from '@/composables/useConfiguredDevicePort'
 import { useDashboard } from '@/composables/useDashboard'
 import { useDeviceTypeLabel } from '@/composables/useDeviceTypeLabel'
 import { useUIStore } from '@/stores/ui'
@@ -171,6 +172,9 @@ const deviceId = computed(() => route.params.deviceId as string)
 
 // Current device
 const currentDevice = computed(() => devices.value.find((d) => d.deviceId === deviceId.value))
+
+// Serial port: the stream carries none
+const devicePort = useConfiguredDevicePort(currentDevice)
 
 // Device icon
 const deviceIcon = computed(() => {
@@ -351,16 +355,23 @@ const formatTimestamp = (ts: string) => {
   })
 }
 
-onMounted(() => {
-  initChart()
-})
+const disposeChart = () => {
+  chartInstance?.dispose()
+  chartInstance = null
+}
 
-onUnmounted(() => {
-  if (chartInstance) {
-    chartInstance.dispose()
-    chartInstance = null
-  }
-})
+// The container is in the page only while the device is known, so the chart follows it.
+// Post flush: a new container is in the document, with a size, before the chart measures it.
+watch(
+  chartRef,
+  () => {
+    disposeChart()
+    initChart()
+  },
+  { flush: 'post' },
+)
+
+onUnmounted(disposeChart)
 </script>
 
 <style scoped>

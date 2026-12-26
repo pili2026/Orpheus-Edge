@@ -1,5 +1,5 @@
 import { mount, flushPromises } from '@vue/test-utils'
-import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest'
+import { afterAll, afterEach, beforeAll, describe, it, expect, vi, beforeEach } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import AsyncValidator from 'async-validator'
@@ -8,6 +8,17 @@ import ProvisionView from '@/views/ProvisionView.vue'
 import { useUIStore } from '@/stores/ui'
 import en from '@/i18n/locales/en'
 import zhTW from '@/i18n/locales/zh-TW'
+import { installMatchMedia, type MatchMediaStub } from '@/test-utils/matchMedia'
+
+// The view places its form labels by useBreakpoint, which needs matchMedia.
+// Every test here runs at a laptop width.
+let media: MatchMediaStub
+beforeAll(() => {
+  media = installMatchMedia(1366)
+})
+afterAll(() => {
+  media.uninstall()
+})
 
 const PassThroughStub = defineComponent({
   inheritAttrs: false,

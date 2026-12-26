@@ -1,8 +1,19 @@
 import { mount, flushPromises } from '@vue/test-utils'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, ref } from 'vue'
 import i18n from '@/i18n'
 import MqttConfigView from '@/views/config/MqttConfigView.vue'
+import { installMatchMedia, type MatchMediaStub } from '@/test-utils/matchMedia'
+
+// The view places its form labels by useBreakpoint, which needs matchMedia.
+// Every test here runs at a laptop width.
+let media: MatchMediaStub
+beforeAll(() => {
+  media = installMatchMedia(1366)
+})
+afterAll(() => {
+  media.uninstall()
+})
 
 const { confirm } = vi.hoisted(() => ({ confirm: vi.fn(async () => true) }))
 const restartService = vi.fn(async () => undefined)
@@ -92,6 +103,7 @@ vi.mock('element-plus', async () => {
   const actual = await vi.importActual<any>('element-plus')
   return { ...actual, ElMessageBox: { confirm } }
 })
+vi.mock('@/stores/ui', () => ({ useUIStore: () => ({ locale: ref('en') }) }))
 vi.mock('@/stores/mqtt', () => ({
   useMqttStore: () => ({ ...storeState, loadConfig, loadStatus, saveConfig, restartService }),
 }))

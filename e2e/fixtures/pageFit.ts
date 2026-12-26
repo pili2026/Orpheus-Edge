@@ -34,12 +34,7 @@ export const CONTENT_OVERFLOW_SKIPS: Record<string, Record<string, string>> = {}
  * /config/instance is not listed: without a backend its tables do not render, so (f)
  * passes there. The settings pages with data are checked by their own tests below.
  */
-export const CLIPPED_CONTENT_SKIPS: Record<string, Record<string, string>> = {
-  'phone-390x844': {
-    '/config/mqtt': 'T4a — system and MQTT settings on phones: MqttConfigView Runtime Status card',
-    '/provision': 'T2b: ProvisionView edit form and MQTT registration buttons',
-  },
-}
+export const CLIPPED_CONTENT_SKIPS: Record<string, Record<string, string>> = {}
 
 export async function stubBackend(page: Page) {
   await page.route('**/api/**', (route) =>

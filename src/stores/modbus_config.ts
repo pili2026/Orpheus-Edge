@@ -3,7 +3,12 @@ import { defineStore } from 'pinia'
 import { ElMessage } from 'element-plus'
 import i18n from '@/i18n'
 import { isAxiosError } from '@/api/errors'
-import { modbusConfigApi, type ModbusConfig, type ModbusDevice } from '@/api/modbusConfig'
+import {
+  modbusConfigApi,
+  type ModbusConfig,
+  type ModbusDevice,
+  type ModbusDeviceRequest,
+} from '@/api/modbusConfig'
 
 // ===== Internal Helpers =====
 
@@ -107,7 +112,7 @@ export const useConfigStore = defineStore('config', () => {
   /**
    * Create or update a device
    */
-  const createOrUpdateDevice = async (device: ModbusDevice, userEmail?: string) =>
+  const createOrUpdateDevice = async (device: ModbusDeviceRequest, userEmail?: string) =>
     withLoading(async () => {
       try {
         await modbusConfigApi.saveDevice(device, userEmail)

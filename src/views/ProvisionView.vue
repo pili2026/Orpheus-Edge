@@ -92,7 +92,7 @@
         :model="formData"
         :rules="formRules"
         label-width="140px"
-        label-position="left"
+        :label-position="tier === 'xs' ? 'top' : 'left'"
         @submit.prevent="handleSaveConfig"
       >
         <!-- Hostname -->
@@ -284,7 +284,7 @@
         style="margin-top: 12px"
       />
 
-      <el-space style="margin-top: 16px">
+      <el-space wrap style="margin-top: 16px">
         <el-button
           :loading="testingOrion"
           :disabled="testingOrion || registeringGateway"
@@ -337,7 +337,7 @@
       <template #header>
         <div class="card-header">
           <span>{{ t('provision.systemReboot') }}</span>
-          <el-tag type="danger" size="small">
+          <el-tag class="icon-tag" type="danger" size="small">
             <el-icon><Warning /></el-icon>
             {{ t('provision.dangerZone') }}
           </el-tag>
@@ -433,10 +433,12 @@ import {
 } from '@element-plus/icons-vue'
 import { provisionApi } from '@/api/provision'
 import { useMqttStore } from '@/stores/mqtt'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useI18n } from 'vue-i18n'
 import type { ProvisionCurrentConfig, ProvisionSetConfigResult } from '@/types/provision'
 
 const { t } = useI18n()
+const { tier } = useBreakpoint()
 const router = useRouter()
 const mqttStore = useMqttStore()
 const {
@@ -1010,14 +1012,6 @@ watch(
   .page-header h2 {
     font-size: 20px;
   }
-
-  :deep(.el-form-item__label) {
-    width: 100% !important;
-    text-align: left !important;
-  }
-
-  :deep(.el-form-item__content) {
-    margin-left: 0 !important;
-  }
 }
 </style>
+<style scoped src="@/styles/iconTag.css"></style>

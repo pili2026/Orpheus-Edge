@@ -51,3 +51,35 @@ export const spillingOut = (elements: Locator) =>
       })
       .map((el) => el.textContent!.trim()),
   )
+
+/** The matched elements that reach out of the card they are in, on any side. */
+export const outsideTheirCard = (elements: Locator) =>
+  elements.evaluateAll((els) =>
+    els
+      .filter((el) => {
+        const own = el.getBoundingClientRect()
+        const card = el.closest('.el-card')!.getBoundingClientRect()
+        return (
+          own.left < card.left - 0.5 ||
+          own.right > card.right + 0.5 ||
+          own.top < card.top - 0.5 ||
+          own.bottom > card.bottom + 0.5
+        )
+      })
+      .map((el) => el.outerHTML.slice(0, 120)),
+  )
+
+/** The tag's text is one line, and its icon is on that line. */
+export const iconAndTextShareALine = (tag: Locator) =>
+  tag.evaluate((el) => {
+    const icon = el.querySelector('.el-icon')!.getBoundingClientRect()
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    const lines: DOMRect[] = []
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      lines.push(...[...range.getClientRects()].filter((r) => r.width > 0))
+    }
+    const middle = (icon.top + icon.bottom) / 2
+    return lines.length === 1 && lines[0]!.top < middle && middle < lines[0]!.bottom
+  })

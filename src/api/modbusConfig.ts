@@ -22,7 +22,14 @@ export interface ModbusDevice {
   type: string
   model_file: string
   slave_id: number
-  bus: string
+  /** The bus the device names; null when it names none. */
+  bus: string | null
+  /** The device's own serial port; null when it has none, and its bus gives the port. */
+  port: string | null
+  /** The device's own baud rate; null when it has none, and its bus or Talos's default applies. */
+  baudrate: number | null
+  /** The device's own timeout in seconds; null when it has none, as for the baud rate. */
+  timeout: number | null
   modes: Record<string, unknown>
 }
 
@@ -34,6 +41,11 @@ export interface ModbusConfig {
 
 /** The bus fields a save sends; the name goes in the URL. */
 export type ModbusBusRequest = Omit<ModbusBus, 'name'>
+
+/** The device fields a save sends; the serial settings come from the bus. */
+export type ModbusDeviceRequest = Omit<ModbusDevice, 'bus' | 'port' | 'baudrate' | 'timeout'> & {
+  bus: string
+}
 
 const BASE = '/config/modbus'
 
@@ -59,7 +71,7 @@ export const modbusConfigApi = {
   },
 
   /** Create or update a device */
-  async saveDevice(device: ModbusDevice, userEmail?: string): Promise<void> {
+  async saveDevice(device: ModbusDeviceRequest, userEmail?: string): Promise<void> {
     await api.post(`${BASE}/devices`, device, writeOptions(userEmail))
   },
 

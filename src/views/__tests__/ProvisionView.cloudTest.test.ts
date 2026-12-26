@@ -1,5 +1,5 @@
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createPinia, setActivePinia } from 'pinia'
 import ElementPlus, { ElAlert } from 'element-plus'
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios'
@@ -7,6 +7,17 @@ import i18n from '@/i18n'
 import en from '@/i18n/locales/en'
 import zhTW from '@/i18n/locales/zh-TW'
 import ProvisionView from '@/views/ProvisionView.vue'
+import { installMatchMedia, type MatchMediaStub } from '@/test-utils/matchMedia'
+
+// The view places its form labels by useBreakpoint, which needs matchMedia.
+// Every test here runs at a laptop width.
+let media: MatchMediaStub
+beforeAll(() => {
+  media = installMatchMedia(1366)
+})
+afterAll(() => {
+  media.uninstall()
+})
 
 // The cloud test on the provisioning page, over the real store. Talos answers it with 200, or
 // refuses with 400 or 502 and the same body.
