@@ -80,7 +80,7 @@
           ><el-switch v-model="draft.client.clean_session"
         /></el-form-item>
         <el-form-item :label="t('config.mqtt.keepaliveSeconds')"
-          ><el-input-number v-model="draft.client.keepalive_sec" :min="1"
+          ><el-input-number v-model="draft.client.keepalive_sec" :min="MIN_KEEPALIVE_SEC"
         /></el-form-item>
         <el-form-item :label="t('config.mqtt.baseTopicPrefix')"
           ><el-input v-model="draft.topics.base_prefix"
@@ -182,6 +182,9 @@ const {
   configLoadError,
 } = storeToRefs(mqttStore)
 
+/** Talos refuses less: `MQTTClientConfig` in its MQTT config schema. */
+const MIN_KEEPALIVE_SEC = 5
+
 type MqttConfigDraft = Required<MqttConfigPatch>
 
 const normalizeDraft = (source: MqttConfig): MqttConfigDraft => ({
@@ -200,13 +203,9 @@ const normalizeDraft = (source: MqttConfig): MqttConfigDraft => ({
     clean_session: source.client.clean_session,
     keepalive_sec: source.client.keepalive_sec,
   },
-  reconnect: source.reconnect,
-  qos: source.qos,
   topics: {
     base_prefix: source.topics.base_prefix,
   },
-  outbox: source.outbox,
-  status: source.status,
   event: {
     enabled: source.event.enabled,
   },

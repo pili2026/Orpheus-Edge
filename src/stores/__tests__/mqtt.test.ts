@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import zhTW from '@/i18n/locales/zh-TW'
 import type { OrionConnectionResult } from '@/api/mqtt'
 import { useMqttStore } from '@/stores/mqtt'
+import { mqttConfigAnswer } from '@/test-utils/mqttConfigAnswer'
 
 const { elMessageError, elMessageSuccess, elMessageWarning } = vi.hoisted(() => ({
   elMessageError: vi.fn(),
@@ -16,28 +17,7 @@ vi.mock('element-plus', () => ({
 const { getMqttStatus, getMqttConfig, registerMqttGateway, testOrionConnection } = vi.hoisted(
   () => ({
     getMqttStatus: vi.fn(async () => ({ registered: true, connected: true })),
-    getMqttConfig: vi.fn(async () => ({
-      enabled: true,
-      broker: {
-        host: 'h',
-        port: 1883,
-        tls: { enabled: false, ca_cert_path: '', insecure_skip_verify: false },
-      },
-      credentials: {
-        password_configured: true,
-        registered: true,
-        username: 'u',
-        gateway_id: 'g1',
-      },
-      client: { client_id: 'id', clean_session: true, keepalive_sec: 30 },
-      reconnect: {},
-      qos: {},
-      topics: { base_prefix: 'x' },
-      outbox: {},
-      status: {},
-      event: { enabled: true },
-      telemetry: { enabled: false },
-    })),
+    getMqttConfig: vi.fn(async () => mqttConfigAnswer),
     registerMqttGateway: vi.fn(async () => ({ success: true, message: 'ok' })),
     testOrionConnection: vi.fn<() => Promise<OrionConnectionResult>>(async () => ({
       ok: true,
@@ -51,10 +31,10 @@ vi.mock('@/api/mqtt', () => ({
   mqttApi: {
     getConfig: getMqttConfig,
     getStatus: getMqttStatus,
-    patchConfig: vi.fn(async (p: unknown) => ({
+    patchConfig: vi.fn(async () => ({
       success: true,
       requires_restart: true,
-      effective_config: p,
+      effective_config: mqttConfigAnswer,
     })),
     restart: vi.fn(async () => ({})),
     registerGateway: registerMqttGateway,

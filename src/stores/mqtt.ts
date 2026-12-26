@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import i18n from '@/i18n'
-import { isAxiosError } from '@/api/errors'
+import { getRefusalReason, isAxiosError } from '@/api/errors'
 import {
   mqttApi,
   type MqttConfig,
@@ -29,6 +29,24 @@ function refusedCloudTestAnswer(error: unknown): OrionConnectionResult | null {
   const { status, data } = error.response ?? {}
   if (status !== 400 && status !== 502) return null
   return typeof data?.message === 'string' && data.message.trim() ? data : null
+}
+
+/** Time to read a reason of several lines. The user can close it sooner. */
+const REFUSAL_MESSAGE_MS = 8000
+
+/** One message for a save that failed, with the reason when Talos gives one. */
+function showSaveError(error: unknown): void {
+  const reason = getRefusalReason(error)
+  if (reason === null) {
+    ElMessage.error(i18n.global.t('config.mqtt.saveFailed'))
+    return
+  }
+  ElMessage.error({
+    message: i18n.global.t('config.mqtt.saveRefused', { reason }),
+    duration: REFUSAL_MESSAGE_MS,
+    showClose: true,
+    customClass: 'refusal-message',
+  })
 }
 
 export const useMqttStore = defineStore('mqtt', () => {
@@ -241,7 +259,7 @@ export const useMqttStore = defineStore('mqtt', () => {
       if (result.requires_restart) restartRequired.value = true
       ElMessage.success(i18n.global.t('config.mqtt.saveSuccess'))
     } catch (error) {
-      ElMessage.error(i18n.global.t('config.mqtt.saveFailed'))
+      showSaveError(error)
       throw error
     } finally {
       saving.value = false

@@ -4,6 +4,7 @@ import { defineComponent, h, ref } from 'vue'
 import i18n from '@/i18n'
 import MqttConfigView from '@/views/config/MqttConfigView.vue'
 import { installMatchMedia, type MatchMediaStub } from '@/test-utils/matchMedia'
+import { mqttConfigAnswer } from '@/test-utils/mqttConfigAnswer'
 
 // The view places its form labels by useBreakpoint, which needs matchMedia.
 // Every test here runs at a laptop width.
@@ -37,23 +38,8 @@ const storeState = {
 }
 
 const loadConfig = vi.fn(async () => {
-  storeState.config.value = {
-    enabled: true,
-    broker: {
-      host: 'host',
-      port: 1883,
-      tls: { enabled: false, ca_cert_path: '', insecure_skip_verify: false },
-    },
-    credentials: { username: 'u', password_configured: true },
-    client: { client_id: 'cid', clean_session: true, keepalive_sec: 60 },
-    reconnect: {},
-    qos: {},
-    topics: { base_prefix: 'bp' },
-    outbox: {},
-    status: {},
-    event: { enabled: true },
-    telemetry: { enabled: false },
-  }
+  // A copy: a test below changes it.
+  storeState.config.value = structuredClone(mqttConfigAnswer)
   storeState.configLoaded.value = true
 })
 

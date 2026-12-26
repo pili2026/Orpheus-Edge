@@ -322,10 +322,21 @@
           <el-input v-model="busForm.port" :placeholder="t('config.bus.portPlaceholder')" />
         </el-form-item>
         <el-form-item :label="t('config.bus.baudrate')" prop="baudrate">
-          <el-input-number v-model="busForm.baudrate" :min="1200" :max="115200" :step="100" />
+          <el-input-number
+            v-model="busForm.baudrate"
+            :min="BAUDRATE_RANGE.min"
+            :max="BAUDRATE_RANGE.max"
+            :step="100"
+          />
         </el-form-item>
         <el-form-item :label="t('config.bus.timeout')" prop="timeout">
-          <el-input-number v-model="busForm.timeout" :min="0.1" :max="10" :step="0.1" />
+          <el-input-number
+            v-model="busForm.timeout"
+            :min="BUS_TIMEOUT_RANGE_SEC.min"
+            :max="BUS_TIMEOUT_RANGE_SEC.max"
+            :step="0.1"
+          />
+          <div class="form-item-tip">{{ t('config.bus.timeoutHint') }}</div>
         </el-form-item>
       </el-form>
       <template #footer>
@@ -440,6 +451,12 @@ const busForm = ref({ name: '', port: '', baudrate: 9600, timeout: 1.0 })
 const deviceDialogVisible = ref(false)
 const currentDevice = ref<ModbusDevice | undefined>(undefined)
 const isEditDevice = ref(false)
+
+// The limits follow `ModbusBusCreateRequest` in Talos: a timeout over 0 and up to 2.0 s, and any
+// baud rate. A number field changes a stored value outside its limits as soon as it is shown, so
+// the baud rate range spans every rate in use. `config.bus.timeoutHint` names the timeout limits.
+const BUS_TIMEOUT_RANGE_SEC = { min: 0.1, max: 2 }
+const BAUDRATE_RANGE = { min: 300, max: 921600 }
 
 // ===== Validation Rules =====
 const busRules = computed(() => ({
@@ -612,6 +629,14 @@ const getDeviceTypeColor = (type: string): TagType => {
 </script>
 
 <style scoped>
+.form-item-tip {
+  /* The whole row, so it starts below the field and not beside it. */
+  width: 100%;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #909399;
+}
 .config-container {
   padding: 20px;
   max-width: 1400px;

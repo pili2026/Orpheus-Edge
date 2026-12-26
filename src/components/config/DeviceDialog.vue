@@ -67,12 +67,10 @@
       <el-divider content-position="left">{{ t('config.device.autoFilled') }}</el-divider>
 
       <el-form-item :label="t('config.device.model')">
-        <el-input
-          v-model="form.model"
-          readonly
-          disabled
-          :placeholder="t('config.device.willAutoFill')"
-        />
+        <div class="readonly-value">
+          <span v-if="form.model">{{ form.model }}</span>
+          <span v-else class="placeholder-text">{{ t('config.device.willAutoFill') }}</span>
+        </div>
       </el-form-item>
 
       <el-form-item :label="t('config.device.type')">
@@ -83,16 +81,11 @@
       </el-form-item>
 
       <el-form-item :label="t('config.device.driverFile')">
-        <el-input
-          v-model="form.model_file"
-          readonly
-          disabled
-          :placeholder="t('config.device.willAutoFill')"
-        >
-          <template #prefix>
-            <el-icon><Document /></el-icon>
-          </template>
-        </el-input>
+        <div class="readonly-value">
+          <el-icon><Document /></el-icon>
+          <span v-if="form.model_file">{{ form.model_file }}</span>
+          <span v-else class="placeholder-text">{{ t('config.device.willAutoFill') }}</span>
+        </div>
       </el-form-item>
 
       <!-- ===== Manual Input Fields ===== -->
@@ -628,6 +621,28 @@ watch(
   color: #909399;
   margin-top: 4px;
   line-height: 1.4;
+}
+
+/* Looks like a disabled field, but a long name wraps instead of being cut off. */
+.readonly-value {
+  display: flex;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 11px;
+  border: 1px solid var(--el-disabled-border-color);
+  border-radius: var(--el-border-radius-base);
+  background: var(--el-disabled-bg-color);
+  color: var(--el-disabled-text-color);
+  font-size: 14px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.readonly-value .el-icon {
+  flex-shrink: 0;
+  height: 18px;
 }
 
 .placeholder-text {

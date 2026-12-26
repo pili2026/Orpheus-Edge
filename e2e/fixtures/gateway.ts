@@ -1,36 +1,12 @@
 import type { Page } from '@playwright/test'
-import type { MqttConfig, MqttConfigPatchResult, MqttStatus } from '../../src/api/mqtt'
+import type { MqttStatus } from '../../src/api/mqtt'
+import { answerMqttPatch, mqttConfigAnswer } from '../../src/test-utils/mqttConfigAnswer'
 import type { ProvisionCurrentConfig } from '../../src/types/provision'
 
 // The gateway's own settings, which /config/mqtt and /provision show, for e2e runs without a
 // Talos backend. Register them after the blanket 503 stub: Playwright tries the newest route first.
 
-export const mqttConfigResponse: MqttConfig = {
-  enabled: true,
-  broker: {
-    host: 'mqtt.example.com',
-    port: 8883,
-    tls: {
-      enabled: true,
-      ca_cert_path: '/etc/ssl/certs/mqtt_ca.crt',
-      insecure_skip_verify: false,
-    },
-  },
-  credentials: {
-    username: 'gateway-demo-01',
-    password_configured: true,
-    gateway_id: 'gateway-demo-01',
-    registered: true,
-  },
-  client: { client_id: 'gateway-demo-01', clean_session: false, keepalive_sec: 60 },
-  reconnect: {},
-  qos: {},
-  topics: { base_prefix: 'talos' },
-  outbox: {},
-  status: {},
-  event: { enabled: true },
-  telemetry: { enabled: true },
-}
+export const mqttConfigResponse = mqttConfigAnswer
 
 export const mqttStatusResponse: MqttStatus = {
   registered: true,
@@ -51,7 +27,8 @@ export const provisionConfigResponse: ProvisionCurrentConfig = {
 
 /**
  * GET /api/mqtt/config, /api/mqtt/status and /api/provision/config of a registered gateway, and
- * PATCH /api/mqtt/config, which answers with the configuration after the change.
+ * PATCH /api/mqtt/config, which answers with the configuration after the change, or refuses a
+ * field that Talos refuses.
  */
 export async function serveGateway(page: Page) {
   for (const [path, json] of [
@@ -68,12 +45,8 @@ export async function serveGateway(page: Page) {
     (url) => url.pathname === '/api/mqtt/config',
     (route) => {
       if (route.request().method() !== 'PATCH') return route.fallback()
-      const json: MqttConfigPatchResult = {
-        success: true,
-        requires_restart: true,
-        effective_config: { ...mqttConfigResponse, ...route.request().postDataJSON() },
-      }
-      return route.fulfill({ json })
+      const { status, body } = answerMqttPatch(mqttConfigResponse, route.request().postDataJSON())
+      return route.fulfill({ status, json: body })
     },
   )
 }

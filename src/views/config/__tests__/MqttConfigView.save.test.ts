@@ -7,6 +7,7 @@ import en from '@/i18n/locales/en'
 import i18n from '@/i18n'
 import { useMqttStore } from '@/stores/mqtt'
 import { installMatchMedia, type MatchMediaStub } from '@/test-utils/matchMedia'
+import { mqttConfigAnswer } from '@/test-utils/mqttConfigAnswer'
 import MqttConfigView from '@/views/config/MqttConfigView.vue'
 
 // Saving the MQTT settings over the real store, with the answer Talos gives.
@@ -21,7 +22,7 @@ vi.mock('vue-router', () => ({
 enableAutoUnmount(afterEach)
 
 const configOf = (host: string): MqttConfig => ({
-  enabled: true,
+  ...mqttConfigAnswer,
   broker: {
     host,
     port: 8883,
@@ -33,14 +34,6 @@ const configOf = (host: string): MqttConfig => ({
     gateway_id: 'gateway-01',
     registered: true,
   },
-  client: { client_id: 'gateway-01', clean_session: false, keepalive_sec: 60 },
-  reconnect: {},
-  qos: {},
-  topics: { base_prefix: 'talos' },
-  outbox: {},
-  status: {},
-  event: { enabled: true },
-  telemetry: { enabled: true },
 })
 const answer = (requiresRestart: boolean) => ({
   data: {

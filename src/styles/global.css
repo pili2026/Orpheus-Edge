@@ -29,6 +29,15 @@ textarea {
 }
 
 /*
+ * A message with a reason can take several lines on a phone; Element Plus sets them with no space
+ * between. Messages are attached to the body, out of reach of a component's scoped styles.
+ */
+.refusal-message .el-message__content {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/*
  * xs only. iOS Safari zooms the page when a focused field's font-size is under 16px.
  * The negated min-width form matches useBreakpoint's xs exactly (no gap at 767.5px).
  * Each selector mirrors the Element Plus rule that sets the field's font-size.

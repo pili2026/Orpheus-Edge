@@ -33,7 +33,14 @@ export interface MqttConfig {
   telemetry: { enabled: boolean }
 }
 
-export type MqttConfigPatch = Partial<Omit<MqttConfig, 'credentials'>>
+/**
+ * The sections the MQTT page shows. Talos keeps the stored values of a section that is left out,
+ * and refuses the whole save for a field that its `MQTTConfigPatchSchema` does not know. The
+ * other sections of an answer hold such fields, so they are never sent back.
+ */
+export type MqttConfigPatch = Partial<
+  Pick<MqttConfig, 'enabled' | 'broker' | 'client' | 'topics' | 'event' | 'telemetry'>
+>
 
 /** The answer to a saved change. */
 export interface MqttConfigPatchResult {

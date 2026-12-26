@@ -2,34 +2,13 @@ import { ref, computed } from 'vue'
 import { defineStore } from 'pinia'
 import { ElMessage } from 'element-plus'
 import i18n from '@/i18n'
-import { isAxiosError } from '@/api/errors'
+import { getRefusalReason } from '@/api/errors'
 import {
   modbusConfigApi,
   type ModbusConfig,
   type ModbusDevice,
   type ModbusDeviceRequest,
 } from '@/api/modbusConfig'
-
-// ===== Internal Helpers =====
-
-type ApiErrorResponse = { detail?: unknown }
-
-/**
- * The reason Talos gives in `detail`: a text, or an object with the text in `message`, as for a
- * duplicate slave id. Null when it gives none.
- */
-const getRefusalReason = (detail: unknown): string | null => {
-  const reason =
-    typeof detail === 'object' && detail !== null && 'message' in detail ? detail.message : detail
-  return typeof reason === 'string' && reason.trim() ? reason : null
-}
-
-const getErrorMessage = (err: unknown, fallback: string): string => {
-  if (isAxiosError<ApiErrorResponse>(err)) {
-    return getRefusalReason(err.response?.data?.detail) ?? fallback
-  }
-  return fallback
-}
 
 // ===== Store =====
 
@@ -73,7 +52,7 @@ export const useConfigStore = defineStore('config', () => {
         config.value = data
         console.log('[ConfigStore] Config loaded:', data)
       } catch (err: unknown) {
-        const msg = getErrorMessage(err, i18n.global.t('config.common.loadFailed'))
+        const msg = getRefusalReason(err) ?? i18n.global.t('config.common.loadFailed')
         error.value = msg
         ElMessage.error(msg)
         throw err
@@ -95,7 +74,7 @@ export const useConfigStore = defineStore('config', () => {
         ElMessage.success(i18n.global.t('config.bus.saveSuccess'))
         await fetchConfig()
       } catch (err: unknown) {
-        const msg = getErrorMessage(err, i18n.global.t('config.bus.saveFailed'))
+        const msg = getRefusalReason(err) ?? i18n.global.t('config.bus.saveFailed')
         ElMessage.error(msg)
         throw err
       }
@@ -112,7 +91,7 @@ export const useConfigStore = defineStore('config', () => {
         ElMessage.success(i18n.global.t('config.bus.deleteSuccess'))
         await fetchConfig()
       } catch (err: unknown) {
-        const msg = getErrorMessage(err, i18n.global.t('config.bus.deleteFailed'))
+        const msg = getRefusalReason(err) ?? i18n.global.t('config.bus.deleteFailed')
         ElMessage.error(msg)
         throw err
       }
@@ -129,7 +108,7 @@ export const useConfigStore = defineStore('config', () => {
         ElMessage.success(i18n.global.t('config.device.saveSuccess'))
         await fetchConfig()
       } catch (err: unknown) {
-        const msg = getErrorMessage(err, i18n.global.t('config.device.saveFailed'))
+        const msg = getRefusalReason(err) ?? i18n.global.t('config.device.saveFailed')
         ElMessage.error(msg)
         throw err
       }
@@ -146,7 +125,7 @@ export const useConfigStore = defineStore('config', () => {
         ElMessage.success(i18n.global.t('config.device.deleteSuccess'))
         await fetchConfig()
       } catch (err: unknown) {
-        const msg = getErrorMessage(err, i18n.global.t('config.device.deleteFailed'))
+        const msg = getRefusalReason(err) ?? i18n.global.t('config.device.deleteFailed')
         ElMessage.error(msg)
         throw err
       }
