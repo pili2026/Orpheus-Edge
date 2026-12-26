@@ -38,6 +38,7 @@
           filterable
           :placeholder="t('config.device.selectModelPlaceholder')"
           :disabled="!form.typeFilter && filteredDrivers.length === 0"
+          fit-input-width
           @change="handleDriverChange"
           style="width: 100%"
         >
@@ -46,10 +47,13 @@
             :key="driver.model"
             :label="driver.model"
             :value="driver.model"
+            class="driver-item"
           >
             <div class="driver-option">
               <span class="driver-model">{{ driver.model }}</span>
-              <div class="driver-option-desc">{{ driver.description }}</div>
+              <div v-if="driver.description" class="driver-option-desc">
+                {{ driver.description }}
+              </div>
             </div>
           </el-option>
         </el-select>
@@ -197,7 +201,7 @@ import { ElMessage, type FormInstance, type FormRules } from 'element-plus'
 import { Document, ArrowDown, ArrowUp, WarningFilled } from '@element-plus/icons-vue'
 import { useDeviceTypeLabel } from '@/composables/useDeviceTypeLabel'
 import { useConfigStore } from '@/stores/modbus_config'
-import type { ModbusDevice } from '@/api/modbusConfig'
+import type { ModbusDevice, ModbusDeviceRequest } from '@/api/modbusConfig'
 import { modbusDriversApi } from '@/api/modbusDrivers'
 
 // ===== Props & Emits =====
@@ -213,7 +217,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits<{
   (e: 'close'): void
-  (e: 'submit', device: ModbusDevice): void
+  (e: 'submit', device: ModbusDeviceRequest): void
 }>()
 
 // ===== Stores =====
@@ -387,7 +391,7 @@ const handleSubmit = async () => {
     // Always send `modes`, even when empty. The Talos endpoint only replaces
     // fields the client supplies, so omitting the key when the user clears
     // every mode would leave the stored modes untouched.
-    const deviceData: ModbusDevice = {
+    const deviceData: ModbusDeviceRequest = {
       model: form.value.model,
       type: form.value.type,
       model_file: form.value.model_file,
@@ -433,7 +437,7 @@ watch(
       form.value.type = device.type
       form.value.model_file = device.model_file
       form.value.slave_id = device.slave_id
-      form.value.bus = device.bus
+      form.value.bus = device.bus ?? ''
 
       if (device.modes) {
         form.value.modes.name = (device.modes as any).name || ''
@@ -473,6 +477,13 @@ watch(
   color: #909399;
 }
 
+.driver-item {
+  height: auto;
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .driver-option {
   padding: 4px 0;
 }
@@ -486,9 +497,6 @@ watch(
   font-size: 12px;
   color: #909399;
   line-height: 1.4;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .bus-option {

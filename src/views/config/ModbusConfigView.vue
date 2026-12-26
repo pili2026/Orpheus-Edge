@@ -235,7 +235,9 @@
             <ConfigRecordField :label="t('config.device.slaveId')">
               {{ record.slave_id }}
             </ConfigRecordField>
-            <ConfigRecordField :label="t('config.device.bus')">{{ record.bus }}</ConfigRecordField>
+            <ConfigRecordField :label="t('config.device.bus')">
+              {{ getDeviceBusLabel(record) }}
+            </ConfigRecordField>
             <ConfigRecordField :label="t('config.device.purpose')">
               {{ getModeString(record.modes, 'purpose') }}
             </ConfigRecordField>
@@ -271,7 +273,11 @@
             </template>
           </el-table-column>
           <el-table-column prop="slave_id" :label="t('config.device.slaveId')" width="100" />
-          <el-table-column prop="bus" :label="t('config.device.bus')" width="120" />
+          <el-table-column :label="t('config.device.bus')" width="140">
+            <template #default="{ row }">
+              {{ getDeviceBusLabel(row) }}
+            </template>
+          </el-table-column>
           <el-table-column :label="t('config.device.purpose')" width="180">
             <template #default="{ row }">
               {{ getModeString(row.modes, 'purpose') }}
@@ -365,7 +371,7 @@ import { ElMessage, type FormInstance } from 'element-plus'
 import { useDeviceTypeLabel } from '@/composables/useDeviceTypeLabel'
 import { useUIStore } from '@/stores/ui'
 import { useConfigStore } from '@/stores/modbus_config'
-import type { ModbusDevice, ModbusBus } from '@/api/modbusConfig'
+import type { ModbusBus, ModbusDevice, ModbusDeviceRequest } from '@/api/modbusConfig'
 import { useConfigIOStore } from '@/stores/config_io'
 import { useInstanceConfigStore } from '@/stores/instance_config'
 import DeviceDialog from '@/components/config/DeviceDialog.vue'
@@ -376,6 +382,7 @@ import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useTalosRestart } from '@/composables/useTalosRestart'
 import { useRestartStore } from '@/stores/restart'
 import { formatLocalizedDateTime } from '@/utils/formatter'
+import { getDeviceSerialSource } from '@/utils/device_serial_port'
 
 type TagType = 'success' | 'info' | 'warning' | 'danger' | ''
 
@@ -529,7 +536,7 @@ const closeDeviceDialog = () => {
   isEditDevice.value = false
 }
 
-const handleDeviceSubmit = async (device: ModbusDevice) => {
+const handleDeviceSubmit = async (device: ModbusDeviceRequest) => {
   try {
     await configStore.createOrUpdateDevice(device, 'web-user')
     closeDeviceDialog()
@@ -561,6 +568,22 @@ const formatTimestamp = (ts: string) =>
 
 const getDeviceCountForBus = (busName: string) =>
   devices.value.filter((d) => d.bus === busName).length
+
+/** The port when the device has its own, else the bus it names; empty when it has neither. */
+const getDeviceBusLabel = (device: ModbusDevice): string => {
+  const source = getDeviceSerialSource(device)
+  if (!source) return ''
+  switch (source.kind) {
+    case 'port':
+      return source.port
+    case 'bus':
+      return source.busName
+    default: {
+      const unhandled: never = source
+      return unhandled
+    }
+  }
+}
 
 const getDeviceDisplayName = (device: ModbusDevice) => configStore.getDeviceDisplayName(device)
 

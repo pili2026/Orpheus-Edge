@@ -39,7 +39,12 @@
     </el-alert>
 
     <el-card v-loading="loadingConfig">
-      <el-form v-if="draft" :model="draft" label-width="220px">
+      <el-form
+        v-if="draft"
+        :model="draft"
+        label-width="220px"
+        :label-position="tier === 'xs' ? 'top' : 'right'"
+      >
         <el-form-item :label="t('config.mqtt.mqttEnabled')"
           ><el-switch v-model="draft.enabled"
         /></el-form-item>
@@ -118,15 +123,15 @@
         </div>
         <div>
           <strong>{{ t('config.mqtt.lastConnect') }}:</strong>
-          {{ status?.last_connect_time || '-' }}
+          {{ formatStatusTime(status?.last_connect_at) }}
         </div>
         <div>
           <strong>{{ t('config.mqtt.lastDisconnect') }}:</strong>
-          {{ status?.last_disconnect_time || '-' }}
+          {{ formatStatusTime(status?.last_disconnect_at) }}
         </div>
         <div>
           <strong>{{ t('config.mqtt.lastStatusPublish') }}:</strong>
-          {{ status?.last_status_publish_time || '-' }}
+          {{ formatStatusTime(status?.last_status_publish_at) }}
         </div>
         <div>
           <strong>{{ t('config.mqtt.lastStatusPublishError') }}:</strong>
@@ -153,13 +158,18 @@ import { ElMessageBox } from 'element-plus'
 import { storeToRefs } from 'pinia'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useBreakpoint } from '@/composables/useBreakpoint'
 import { useMqttStore } from '@/stores/mqtt'
+import { useUIStore } from '@/stores/ui'
+import { formatLocalizedDateTime } from '@/utils/formatter'
 import type { MqttConfig, MqttConfigPatch } from '@/api/mqtt'
 
 const mqttStore = useMqttStore()
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+const { tier } = useBreakpoint()
+const { locale } = storeToRefs(useUIStore())
 const {
   config,
   status,
@@ -224,6 +234,9 @@ const statusTagType = (value: boolean | null | undefined, falseType: 'warning' |
   if (value === false) return falseType
   return 'info'
 }
+
+const formatStatusTime = (at: string | null | undefined) =>
+  at ? formatLocalizedDateTime(at, locale.value) : '-'
 
 const initDraft = () => {
   if (!config.value) {
@@ -332,5 +345,16 @@ onMounted(refreshAll)
 }
 .mb-16 {
   margin-bottom: 16px;
+}
+
+/* xs only: the negated min-width form matches useBreakpoint's xs exactly. */
+@media not all and (min-width: 768px) {
+  .header-row {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .status-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>

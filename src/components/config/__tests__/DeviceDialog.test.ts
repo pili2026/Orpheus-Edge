@@ -102,6 +102,9 @@ const baseDevice = (modes: Record<string, unknown>): ModbusDevice => ({
   model_file: 'sdm120.yaml',
   slave_id: 3,
   bus: 'bus1',
+  port: null,
+  baudrate: null,
+  timeout: null,
   modes,
 })
 
