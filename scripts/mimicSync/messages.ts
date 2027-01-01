@@ -23,6 +23,8 @@ export function selectMessages(
   const known = new Set(LANGUAGES.flatMap((language) => Object.keys(orpheus[language])))
   const used = new Set(files.flatMap((file) => findUsedKeys(file, known)))
   requireBothLanguages(used, orpheus)
+  refuseListItems(used)
+  refuseLinkedTexts(used, orpheus)
   const added = [...used].filter((key) => !isSharedWithEdge(key, orpheus, edge)).toSorted()
   const pick = (messages: Messages): Messages =>
     Object.fromEntries(Object.entries(messages).filter(([key]) => added.includes(key)))
@@ -83,6 +85,29 @@ function requireBothLanguages(used: Set<string>, orpheus: PerLanguage<Messages>)
   }
 }
 
+/** `steps[0]` is an item of a list, and the copied messages are written without lists. */
+function refuseListItems(used: Set<string>): void {
+  const items = [...used].filter((key) => /\[\d+\]/.test(key))
+  if (items.length > 0) throw new Error(`message ${items.join(', ')} is an item of a list`)
+}
+
+/** A text that links to another message needs that message too, which the copy may not have. */
+function refuseLinkedTexts(used: Set<string>, orpheus: PerLanguage<Messages>): void {
+  for (const language of LANGUAGES) {
+    for (const key of used) {
+      const text = orpheus[language][key] ?? ''
+      if (hasLink(text)) {
+        throw new Error(`message ${key} links to another message in ${language}: "${text}"`)
+      }
+    }
+  }
+}
+
+/** `@:key`, `@.upper:key` and `@:(key)`. Text inside `{'…'}` is literal, so it holds no link. */
+function hasLink(text: string): boolean {
+  return /@(\.[^\s:@]+)?:/.test(text.replace(/\{\s*'(?:[^'\\]|\\.)*'\s*\}/g, ' '))
+}
+
 function isSharedWithEdge(
   key: string,
   orpheus: PerLanguage<Messages>,
@@ -105,7 +130,8 @@ function isSharedWithEdge(
 
 /**
  * A key is used when a string literal is that key, wherever it stands: several components hold
- * keys in tables and hand them to `t()` later. Keys built at run time come from the templates.
+ * keys in tables and hand them to `t()` later. Keys built at run time come from the templates;
+ * a key put together with `+` is refused.
  */
 function findUsedKeys(file: CodeFile, known: Set<string>): string[] {
   const roots = new Set([...known].map((key) => `${key.split('.', 1).join()}.`))
@@ -129,8 +155,16 @@ function findUsedKeys(file: CodeFile, known: Set<string>): string[] {
       used.push(...matches)
     }
   }
+  const visitSum = (node: ts.BinaryExpression): void => {
+    const parts = readOperands(node).map((operand) => resolvePatterns(operand, constants))
+    const isPartOfKey = [...parts.flat(), ...joinParts(parts)].some(startsLikeKey)
+    if (isPartOfKey || isMessageArgument(node)) {
+      throw new Error(`${file.path}: cannot tell which messages ${node.getText()} names`)
+    }
+  }
   const visit = (node: ts.Node): void => {
-    if (ts.isStringLiteralLike(node)) {
+    if (isSum(node)) visitSum(node)
+    else if (ts.isStringLiteralLike(node)) {
       if (known.has(node.text)) used.push(node.text)
       else if (isMessageArgument(node)) throw new Error(`${file.path}: no message "${node.text}"`)
       else if (startsLikeKey(node.text) && node.text.endsWith('.')) {
@@ -153,6 +187,24 @@ function isMessageArgument(node: ts.Node): boolean {
     ts.isParenthesizedExpression(parent) ||
     (ts.isConditionalExpression(parent) && parent.condition !== node)
   return isPassedOn && isMessageArgument(parent)
+}
+
+function isSum(node: ts.Node): node is ts.BinaryExpression {
+  return ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.PlusToken
+}
+
+/** The operands of `a + b + c`, also through parentheses. */
+function readOperands(node: ts.Expression): ts.Expression[] {
+  if (ts.isParenthesizedExpression(node)) return readOperands(node.expression)
+  return isSum(node) ? [...readOperands(node.left), ...readOperands(node.right)] : [node]
+}
+
+/** Every text that the parts give when each has one of its possible texts. */
+function joinParts(parts: string[][]): string[] {
+  return parts.reduce(
+    (starts, texts) => starts.flatMap((start) => texts.map((text) => start + text)),
+    [''],
+  )
 }
 
 function matchesPattern(key: string, pattern: string): boolean {

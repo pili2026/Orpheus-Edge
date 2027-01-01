@@ -115,6 +115,22 @@ describe('a successful run', () => {
     expect(JSON.parse(copy['messages/en.json'] ?? '')).toMatchObject({ mimic: { title: 'Title' } })
   })
 
+  it('takes an escaped @ for a text, an Element Plus variable on a class, and other sums', () => {
+    workspace.change({
+      ...edit('src/i18n/locales/en.ts', "'Title'", `"{'@'}:name and {'@:name'}"`),
+      'src/styles/alert.css': '.mimic-card { --el-color-primary: red; }\n',
+      'src/utils/format.ts': "export const format = (value: number) => 'mimic-' + (value + 1)\n",
+    })
+    workspace.commit()
+    sync('HEAD')
+    const copy = workspace.readCopy()
+
+    expect(JSON.parse(copy['messages/en.json'] ?? '')).toMatchObject({
+      mimic: { title: "{'@'}:name and {'@:name'}" },
+    })
+    expect(copy['styles/alert.css']).toContain('--el-color-primary')
+  })
+
   it('leaves out the named rule of theme.css with its comment, and nothing else', () => {
     sync()
 
@@ -228,6 +244,8 @@ describe('a refused source leaves the old copy unchanged', () => {
   const CANVAS = 'src/mimic/MimicCanvas.vue'
   const LABELS = 'src/mimic/labels.ts'
   const THEME = 'src/styles/theme.css'
+  const ZH = 'src/i18n/locales/zh-TW.ts'
+  const EN = 'src/i18n/locales/en.ts'
   const append = (path: string, text: string): Files => ({ [path]: ORPHEUS_FILES[path] + text })
 
   const CASES: [name: string, change: Record<string, string | null>, message: string][] = [
@@ -315,6 +333,60 @@ describe('a refused source leaves the old copy unchanged', () => {
       },
       'more than one message namespace',
     ],
+    [
+      'an item of a list',
+      {
+        ...edit(CANVAS, 'mimic.title', 'mimic.steps[0]'),
+        ...edit(ZH, 'unused:', "steps: ['一'], unused:"),
+        ...edit(EN, 'unused:', "steps: ['one'], unused:"),
+      },
+      'mimic.steps[0] is an item of a list',
+    ],
+    [
+      'a + in t()',
+      edit(CANVAS, "t('mimic.title')", "t('mimic' + '.' + state)"),
+      "MimicCanvas.vue: cannot tell which messages 'mimic' + '.' + _ctx.state names",
+    ],
+    [
+      'a + in te() behind ( ) and ? :',
+      append(LABELS, "export const a = (b: string) => te((b ? 'common.ok' : (b + 'c')))"),
+      "b + 'c' names",
+    ],
+    [
+      'a + in tm()',
+      append(LABELS, 'export const a = (b: string, c: string) => tm(b + c)'),
+      'b + c names',
+    ],
+    [
+      'a + that starts like a key outside t()',
+      append(LABELS, "export const a = (b: string) => 'mimic.state' + '.' + b"),
+      "labels.ts: cannot tell which messages 'mimic.state' + '.' + b names",
+    ],
+    [
+      'a + with the root of the keys on its own',
+      append(LABELS, "export const a = (b: string) => 'mimic' + ('.' + b)"),
+      "'mimic' + ('.' + b) names",
+    ],
+    [
+      'a start of keys without +',
+      append(LABELS, "export const a = (b: string) => 'mimic.'.concat(b)"),
+      'start with "mimic."',
+    ],
+    [
+      'a link in the Chinese text',
+      edit(ZH, "'標題'", "'@:mimic.unused'"),
+      'message mimic.title links to another message in zh-TW: "@:mimic.unused"',
+    ],
+    [
+      'a link in the English text',
+      edit(EN, "'Title'", "'The @.upper:mimic.unused'"),
+      'mimic.title links to another message in en',
+    ],
+    [
+      'a link with parentheses',
+      edit(EN, "'Title'", "'The @:(mimic.unused)'"),
+      'mimic.title links to another message in en',
+    ],
     // Styles
     [
       'no named rule',
@@ -361,6 +433,21 @@ describe('a refused source leaves the old copy unchanged', () => {
       'a global selector in a scoped style',
       append(CANVAS, '<style scoped>\n:global(p) { top: 0; }\n</style>'),
       ':global',
+    ],
+    [
+      'an Element Plus variable on :root',
+      append('src/styles/alert.css', ':root { --el-color-primary: red; }'),
+      'alert.css: ":root" sets --el-color-primary of Element Plus',
+    ],
+    [
+      'an Element Plus variable on html.dark',
+      append('src/styles/alert.css', 'html.dark { --el-color-primary: red; }'),
+      '"html.dark" sets --el-color-primary',
+    ],
+    [
+      'an import in a style file',
+      append('src/styles/alert.css', "@import '@vue-flow/core/dist/style.css';"),
+      'alert.css: @import "@vue-flow/core/dist/style.css" is not copied',
     ],
     // The source itself
     ['no manifest', { 'src/mimic/manifest.json': null }, 'src/mimic/manifest.json'],

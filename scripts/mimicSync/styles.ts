@@ -111,6 +111,10 @@ function checkSelector(path: string, selector: string, rule: StyleRule): void {
       if (node.type === 'decl' && !node.prop.startsWith('--')) {
         throw new Error(`${path}: "${selector}" sets ${node.prop}, which reaches the whole page`)
       }
+      // The variables of Element Plus colour Edge's own pages too.
+      if (node.type === 'decl' && node.prop.startsWith('--el-')) {
+        throw new Error(`${path}: "${selector}" sets ${node.prop} of Element Plus`)
+      }
     })
     return
   }
