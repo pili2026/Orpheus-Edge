@@ -22,6 +22,7 @@ export default defineConfigWithVueTs(
     '**/coverage/**',
     '**/playwright-report/**',
     '**/test-results/**',
+    'src/mimic-core/**',
   ]),
 
   pluginVue.configs['flat/essential'],
