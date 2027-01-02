@@ -128,7 +128,7 @@ interface Call {
 }
 
 const SOURCES = import.meta.glob<string>(
-  ['/src/**/*.{vue,ts}', '!/src/**/__tests__/**', '!/src/i18n/locales/**'],
+  ['/src/**/*.{vue,ts}', '!/src/**/__tests__/**', '!/src/i18n/locales/**', '!/src/mimic-core/**'],
   { query: '?raw', import: 'default', eager: true },
 )
 

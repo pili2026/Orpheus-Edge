@@ -103,6 +103,28 @@ Run all of them, in this order:
   code comment names the Talos source of that rule.
 - There is no login and no token.
 
+## The mimic copy
+
+`src/mimic-core/` is the mimic of Orpheus. `scripts/mimicSync.ts` writes the whole folder:
+
+```bash
+npm run mimic:sync -- <orpheus checkout> <tag or commit>
+```
+
+- Never edit a file in `src/mimic-core/`. Change the mimic in Orpheus and run the script again.
+- The script reads the commit, not the working tree, and changes only the import paths. It leaves
+  out one rule of `theme.css` (`DROPPED_RULE` in `scripts/mimicSync/styles.ts`) and the messages
+  that Edge already has.
+- `source.json` names the commit, the version tag (`null`: the commit has none) and a checksum for
+  each file.
+- The folder is outside lint, format, `hardCodedChinese.test.ts` and `localeKeys.test.ts`. In their
+  place, the script stops, and leaves the old copy as it was, on: an import it does not know or that
+  leaves the copy, a package that Edge does not have, a message that is missing in one language or
+  differs from Edge's, and a style that reaches elements outside the mimic.
+- `npm run type-check` checks the folder in its own project, `tsconfig.mimic.json`, which allows
+  unchecked index access and ES2022, as Orpheus does. `tsconfig.app.json` and
+  `tsconfig.vitest.json` refer to it.
+
 ## Requests
 
 - `client.ts` sets the `/api` prefix, a 10 s timeout and JSON. Paths in endpoint objects do not

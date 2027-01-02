@@ -1,3 +1,5 @@
 # Files written by a tool are formatted by that tool (ESLint, npm), not by Prettier.
 eslint-suppressions.json
 package-lock.json
+# Written by `npm run mimic:sync`, with the formatting of Orpheus.
+src/mimic-core/
