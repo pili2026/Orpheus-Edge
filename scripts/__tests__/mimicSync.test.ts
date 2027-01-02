@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { renameSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, resolve } from 'node:path'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { syncMimic } from '../mimicSync/syncMimic'
 import { DROPPED_COMMENT, ORPHEUS_FILES, Workspace, type Files } from './mimicSync.fixture'
 
@@ -13,15 +13,29 @@ vi.mock('node:fs', async (importOriginal) => {
   return { ...mocked, default: mocked }
 })
 
+/** Made once, and only copied: no test changes it. */
+let template: Workspace
 let workspace: Workspace
 
-beforeEach(() => {
-  workspace = new Workspace()
+beforeAll(() => {
+  template = Workspace.create()
 })
 
-afterEach(() => {
+beforeEach(() => {
+  workspace = template.copy()
+})
+
+afterEach(async () => {
   vi.mocked(renameSync).mockReset()
   workspace.delete()
+  // The tests are synchronous from start to end, and between them Vitest gives the worker only
+  // microtasks. Without a turn of the event loop the worker does not read the answers of Vitest,
+  // and after 60 s the run fails with "Timeout calling onTaskUpdate".
+  await new Promise((done) => setImmediate(done))
+})
+
+afterAll(() => {
+  template.delete()
 })
 
 function sync(ref = 'v1.0.0') {
@@ -79,7 +93,7 @@ describe('a successful run', () => {
     sync()
     const first = workspace.readCopy()
     workspace.delete()
-    workspace = new Workspace()
+    workspace = template.copy()
     renameSync(`${workspace.edgeRoot}/src/mimic-core`, `${workspace.edgeRoot}/elsewhere`)
 
     sync()

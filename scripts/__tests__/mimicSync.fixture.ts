@@ -1,5 +1,13 @@
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { STYLE_FILES } from '../mimicSync/styles'
@@ -96,22 +104,36 @@ const EDGE_FILES: Files = {
   'src/mimic-core/mimic/Removed.vue': 'a file that the new copy does not have',
 }
 
-/** An Orpheus repository and an Edge folder in a temporary folder. */
+/** An Orpheus repository and an Edge folder in a temporary folder of their own. */
 export class Workspace {
   private readonly root = mkdtempSync(join(tmpdir(), 'mimic-sync-'))
   readonly checkout = join(this.root, 'orpheus')
   readonly edgeRoot = join(this.root, 'edge')
 
-  constructor() {
-    writeFiles(this.edgeRoot, EDGE_FILES)
-    writeFiles(this.checkout, ORPHEUS_FILES)
-    this.git('init', '--quiet')
-    this.git('config', 'user.name', 'Spec')
-    this.git('config', 'user.email', 'spec@example.com')
-    this.git('config', 'commit.gpgsign', 'false')
-    this.git('config', 'core.autocrlf', 'false')
-    this.commit()
-    this.git('tag', '--no-sign', 'v1.0.0')
+  private constructor() {}
+
+  /** Writes both folders and makes the repository, which takes several calls of git. */
+  static create(): Workspace {
+    const workspace = new Workspace()
+    writeFiles(workspace.edgeRoot, EDGE_FILES)
+    writeFiles(workspace.checkout, ORPHEUS_FILES)
+    // No hooks of a template: they are more files to copy than the repository itself.
+    workspace.git('init', '--quiet', '--template=')
+    workspace.git('config', 'user.name', 'Spec')
+    workspace.git('config', 'user.email', 'spec@example.com')
+    workspace.git('config', 'commit.gpgsign', 'false')
+    workspace.git('config', 'core.autocrlf', 'false')
+    workspace.git('config', 'maintenance.auto', 'false')
+    workspace.commit()
+    workspace.git('tag', '--no-sign', 'v1.0.0')
+    return workspace
+  }
+
+  /** A copy in a folder of its own: a change in one of the two does not reach the other. */
+  copy(): Workspace {
+    const workspace = new Workspace()
+    cpSync(this.root, workspace.root, { recursive: true })
+    return workspace
   }
 
   /** Changes files of Orpheus in its working tree; null deletes one. */
